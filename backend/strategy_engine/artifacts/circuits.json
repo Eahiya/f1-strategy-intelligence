@@ -1,0 +1,1060 @@
+{
+ "2023-2025": {
+  "austin": {
+   "allocation": {
+    "HARD": "C1",
+    "MEDIUM": "C3",
+    "SOFT": "C4"
+   },
+   "country": "United States",
+   "max_stint": {
+    "HARD": 39,
+    "MEDIUM": 33,
+    "SOFT": 28
+   },
+   "min_stint": 5,
+   "n_races": 3,
+   "name": "United States Grand Prix",
+   "pit_loss_s": 20.114,
+   "pit_loss_sc_s": 18.164,
+   "race_laps": 56,
+   "sc_mean_laps": 3.0,
+   "sc_per_race": 0.3333333333333333,
+   "vsc_mean_laps": 2.0,
+   "vsc_per_race": 0.3333333333333333
+  },
+  "baku": {
+   "allocation": {
+    "HARD": "C4",
+    "MEDIUM": "C5",
+    "SOFT": "C6"
+   },
+   "country": "Azerbaijan",
+   "max_stint": {
+    "HARD": 49,
+    "MEDIUM": 28,
+    "SOFT": 28
+   },
+   "min_stint": 5,
+   "n_races": 3,
+   "name": "Azerbaijan Grand Prix",
+   "pit_loss_s": 20.233,
+   "pit_loss_sc_s": 18.272,
+   "race_laps": 51,
+   "sc_mean_laps": 3.5,
+   "sc_per_race": 0.6666666666666666,
+   "vsc_mean_laps": 1.0,
+   "vsc_per_race": 0.3333333333333333
+  },
+  "catalunya": {
+   "allocation": {
+    "HARD": "C1",
+    "MEDIUM": "C2",
+    "SOFT": "C3"
+   },
+   "country": "Spain",
+   "max_stint": {
+    "HARD": 35,
+    "MEDIUM": 31,
+    "SOFT": 24
+   },
+   "min_stint": 5,
+   "n_races": 3,
+   "name": "Spanish Grand Prix",
+   "pit_loss_s": 21.779,
+   "pit_loss_sc_s": 19.668,
+   "race_laps": 66,
+   "sc_mean_laps": 6.0,
+   "sc_per_race": 0.3333333333333333,
+   "vsc_mean_laps": 1.9259259259259258,
+   "vsc_per_race": 0.0
+  },
+  "hungaroring": {
+   "allocation": {
+    "HARD": "C3",
+    "MEDIUM": "C4",
+    "SOFT": "C5"
+   },
+   "country": "Hungary",
+   "max_stint": {
+    "HARD": 41,
+    "MEDIUM": 39,
+    "SOFT": 16
+   },
+   "min_stint": 5,
+   "n_races": 3,
+   "name": "Hungarian Grand Prix",
+   "pit_loss_s": 19.972,
+   "pit_loss_sc_s": 18.037,
+   "race_laps": 70,
+   "sc_mean_laps": 4.325581395348837,
+   "sc_per_race": 0.0,
+   "vsc_mean_laps": 1.9259259259259258,
+   "vsc_per_race": 0.0
+  },
+  "imola": {
+   "allocation": {
+    "HARD": "C4",
+    "MEDIUM": "C5",
+    "SOFT": "C6"
+   },
+   "country": "Italy",
+   "max_stint": {
+    "HARD": 50,
+    "MEDIUM": 34,
+    "SOFT": 28
+   },
+   "min_stint": 5,
+   "n_races": 2,
+   "name": "Emilia Romagna Grand Prix",
+   "pit_loss_s": 27.646,
+   "pit_loss_sc_s": 24.966,
+   "race_laps": 63,
+   "sc_mean_laps": 8.0,
+   "sc_per_race": 0.5,
+   "vsc_mean_laps": 3.0,
+   "vsc_per_race": 0.5
+  },
+  "interlagos": {
+   "allocation": {
+    "HARD": "C2",
+    "MEDIUM": "C3",
+    "SOFT": "C4"
+   },
+   "country": "Brazil",
+   "max_stint": {
+    "HARD": 47,
+    "MEDIUM": 37,
+    "SOFT": 27
+   },
+   "min_stint": 5,
+   "n_races": 3,
+   "name": "S\u00e3o Paulo Grand Prix",
+   "pit_loss_s": 21.33,
+   "pit_loss_sc_s": 19.263,
+   "race_laps": 71,
+   "sc_mean_laps": 2.75,
+   "sc_per_race": 1.3333333333333333,
+   "vsc_mean_laps": 1.5,
+   "vsc_per_race": 0.6666666666666666
+  },
+  "jeddah": {
+   "allocation": {
+    "HARD": "C3",
+    "MEDIUM": "C4",
+    "SOFT": "C5"
+   },
+   "country": "Saudi Arabia",
+   "max_stint": {
+    "HARD": 45,
+    "MEDIUM": 34,
+    "SOFT": 16
+   },
+   "min_stint": 5,
+   "n_races": 3,
+   "name": "Saudi Arabian Grand Prix",
+   "pit_loss_s": 19.626,
+   "pit_loss_sc_s": 17.724,
+   "race_laps": 50,
+   "sc_mean_laps": 3.0,
+   "sc_per_race": 1.0,
+   "vsc_mean_laps": 1.9259259259259258,
+   "vsc_per_race": 0.0
+  },
+  "las-vegas": {
+   "allocation": {
+    "HARD": "C3",
+    "MEDIUM": "C4",
+    "SOFT": "C5"
+   },
+   "country": "United States",
+   "max_stint": {
+    "HARD": 34,
+    "MEDIUM": 25,
+    "SOFT": 28
+   },
+   "min_stint": 5,
+   "n_races": 3,
+   "name": "Las Vegas Grand Prix",
+   "pit_loss_s": 21.615,
+   "pit_loss_sc_s": 19.52,
+   "race_laps": 50,
+   "sc_mean_laps": 3.5,
+   "sc_per_race": 0.6666666666666666,
+   "vsc_mean_laps": 2.0,
+   "vsc_per_race": 1.0
+  },
+  "lusail": {
+   "allocation": {
+    "HARD": "C1",
+    "MEDIUM": "C2",
+    "SOFT": "C3"
+   },
+   "country": "Qatar",
+   "max_stint": {
+    "HARD": 25,
+    "MEDIUM": 35,
+    "SOFT": 22
+   },
+   "min_stint": 5,
+   "n_races": 3,
+   "name": "Qatar Grand Prix",
+   "pit_loss_s": 26.079,
+   "pit_loss_sc_s": 23.551,
+   "race_laps": 57,
+   "sc_mean_laps": 5.0,
+   "sc_per_race": 1.3333333333333333,
+   "vsc_mean_laps": 1.9259259259259258,
+   "vsc_per_race": 0.0
+  },
+  "melbourne": {
+   "allocation": {
+    "HARD": "C3",
+    "MEDIUM": "C4",
+    "SOFT": "C5"
+   },
+   "country": "Australia",
+   "max_stint": {
+    "HARD": 43,
+    "MEDIUM": 39,
+    "SOFT": 28
+   },
+   "min_stint": 5,
+   "n_races": 3,
+   "name": "Australian Grand Prix",
+   "pit_loss_s": 14.575,
+   "pit_loss_sc_s": 13.162,
+   "race_laps": 58,
+   "sc_mean_laps": 4.166666666666667,
+   "sc_per_race": 2.0,
+   "vsc_mean_laps": 1.6666666666666667,
+   "vsc_per_race": 1.0
+  },
+  "mexico-city": {
+   "allocation": {
+    "HARD": "C2",
+    "MEDIUM": "C4",
+    "SOFT": "C5"
+   },
+   "country": "Mexico",
+   "max_stint": {
+    "HARD": 49,
+    "MEDIUM": 38,
+    "SOFT": 36
+   },
+   "min_stint": 5,
+   "n_races": 3,
+   "name": "Mexico City Grand Prix",
+   "pit_loss_s": 21.828,
+   "pit_loss_sc_s": 19.712,
+   "race_laps": 71,
+   "sc_mean_laps": 3.5,
+   "sc_per_race": 0.6666666666666666,
+   "vsc_mean_laps": 1.5,
+   "vsc_per_race": 0.6666666666666666
+  },
+  "miami": {
+   "allocation": {
+    "HARD": "C3",
+    "MEDIUM": "C4",
+    "SOFT": "C5"
+   },
+   "country": "United States",
+   "max_stint": {
+    "HARD": 46,
+    "MEDIUM": 32,
+    "SOFT": 28
+   },
+   "min_stint": 5,
+   "n_races": 3,
+   "name": "Miami Grand Prix",
+   "pit_loss_s": 18.921,
+   "pit_loss_sc_s": 17.087,
+   "race_laps": 58,
+   "sc_mean_laps": 5.0,
+   "sc_per_race": 0.3333333333333333,
+   "vsc_mean_laps": 1.6666666666666667,
+   "vsc_per_race": 1.0
+  },
+  "monte-carlo": {
+   "allocation": {
+    "HARD": "C4",
+    "MEDIUM": "C5",
+    "SOFT": "C6"
+   },
+   "country": "Monaco",
+   "max_stint": {
+    "HARD": 78,
+    "MEDIUM": 78,
+    "SOFT": 28
+   },
+   "min_stint": 5,
+   "n_races": 3,
+   "name": "Monaco Grand Prix",
+   "pit_loss_s": 15.878,
+   "pit_loss_sc_s": 14.339,
+   "race_laps": 78,
+   "sc_mean_laps": 4.325581395348837,
+   "sc_per_race": 0.0,
+   "vsc_mean_laps": 3.0,
+   "vsc_per_race": 0.3333333333333333
+  },
+  "montreal": {
+   "allocation": {
+    "HARD": "C4",
+    "MEDIUM": "C5",
+    "SOFT": "C6"
+   },
+   "country": "Canada",
+   "max_stint": {
+    "HARD": 56,
+    "MEDIUM": 36,
+    "SOFT": 28
+   },
+   "min_stint": 5,
+   "n_races": 3,
+   "name": "Canadian Grand Prix",
+   "pit_loss_s": 16.532,
+   "pit_loss_sc_s": 14.93,
+   "race_laps": 70,
+   "sc_mean_laps": 4.75,
+   "sc_per_race": 1.3333333333333333,
+   "vsc_mean_laps": 1.0,
+   "vsc_per_race": 0.3333333333333333
+  },
+  "monza": {
+   "allocation": {
+    "HARD": "C3",
+    "MEDIUM": "C4",
+    "SOFT": "C5"
+   },
+   "country": "Italy",
+   "max_stint": {
+    "HARD": 44,
+    "MEDIUM": 37,
+    "SOFT": 28
+   },
+   "min_stint": 5,
+   "n_races": 3,
+   "name": "Italian Grand Prix",
+   "pit_loss_s": 24.609,
+   "pit_loss_sc_s": 22.224,
+   "race_laps": 53,
+   "sc_mean_laps": 4.325581395348837,
+   "sc_per_race": 0.0,
+   "vsc_mean_laps": 1.9259259259259258,
+   "vsc_per_race": 0.0
+  },
+  "sakhir": {
+   "allocation": {
+    "HARD": "C1",
+    "MEDIUM": "C2",
+    "SOFT": "C3"
+   },
+   "country": "Bahrain",
+   "max_stint": {
+    "HARD": 29,
+    "MEDIUM": 29,
+    "SOFT": 25
+   },
+   "min_stint": 5,
+   "n_races": 3,
+   "name": "Bahrain Grand Prix",
+   "pit_loss_s": 23.106,
+   "pit_loss_sc_s": 20.866,
+   "race_laps": 57,
+   "sc_mean_laps": 4.0,
+   "sc_per_race": 0.3333333333333333,
+   "vsc_mean_laps": 2.0,
+   "vsc_per_race": 0.3333333333333333
+  },
+  "shanghai": {
+   "allocation": {
+    "HARD": "C2",
+    "MEDIUM": "C3",
+    "SOFT": "C4"
+   },
+   "country": "China",
+   "max_stint": {
+    "HARD": 45,
+    "MEDIUM": 22,
+    "SOFT": 28
+   },
+   "min_stint": 5,
+   "n_races": 2,
+   "name": "Chinese Grand Prix",
+   "pit_loss_s": 21.915,
+   "pit_loss_sc_s": 19.791,
+   "race_laps": 56,
+   "sc_mean_laps": 9.0,
+   "sc_per_race": 0.5,
+   "vsc_mean_laps": 1.0,
+   "vsc_per_race": 0.5
+  },
+  "silverstone": {
+   "allocation": {
+    "HARD": "C2",
+    "MEDIUM": "C3",
+    "SOFT": "C4"
+   },
+   "country": "United Kingdom",
+   "max_stint": {
+    "HARD": 28,
+    "MEDIUM": 33,
+    "SOFT": 25
+   },
+   "min_stint": 5,
+   "n_races": 3,
+   "name": "British Grand Prix",
+   "pit_loss_s": 19.409,
+   "pit_loss_sc_s": 17.528,
+   "race_laps": 52,
+   "sc_mean_laps": 7.0,
+   "sc_per_race": 0.6666666666666666,
+   "vsc_mean_laps": 6.0,
+   "vsc_per_race": 0.3333333333333333
+  },
+  "singapore": {
+   "allocation": {
+    "HARD": "C3",
+    "MEDIUM": "C4",
+    "SOFT": "C5"
+   },
+   "country": "Singapore",
+   "max_stint": {
+    "HARD": 47,
+    "MEDIUM": 43,
+    "SOFT": 28
+   },
+   "min_stint": 5,
+   "n_races": 3,
+   "name": "Singapore Grand Prix",
+   "pit_loss_s": 27.142,
+   "pit_loss_sc_s": 24.511,
+   "race_laps": 62,
+   "sc_mean_laps": 3.0,
+   "sc_per_race": 0.3333333333333333,
+   "vsc_mean_laps": 2.0,
+   "vsc_per_race": 0.3333333333333333
+  },
+  "spa-francorchamps": {
+   "allocation": {
+    "HARD": "C1",
+    "MEDIUM": "C3",
+    "SOFT": "C4"
+   },
+   "country": "Belgium",
+   "max_stint": {
+    "HARD": 32,
+    "MEDIUM": 32,
+    "SOFT": 24
+   },
+   "min_stint": 5,
+   "n_races": 3,
+   "name": "Belgian Grand Prix",
+   "pit_loss_s": 16.495,
+   "pit_loss_sc_s": 14.896,
+   "race_laps": 44,
+   "sc_mean_laps": 4.325581395348837,
+   "sc_per_race": 0.0,
+   "vsc_mean_laps": 1.9259259259259258,
+   "vsc_per_race": 0.0
+  },
+  "spielberg": {
+   "allocation": {
+    "HARD": "C3",
+    "MEDIUM": "C4",
+    "SOFT": "C5"
+   },
+   "country": "Austria",
+   "max_stint": {
+    "HARD": 35,
+    "MEDIUM": 31,
+    "SOFT": 15
+   },
+   "min_stint": 5,
+   "n_races": 3,
+   "name": "Austrian Grand Prix",
+   "pit_loss_s": 20.87,
+   "pit_loss_sc_s": 18.847,
+   "race_laps": 72,
+   "sc_mean_laps": 3.0,
+   "sc_per_race": 0.6666666666666666,
+   "vsc_mean_laps": 2.0,
+   "vsc_per_race": 0.6666666666666666
+  },
+  "suzuka": {
+   "allocation": {
+    "HARD": "C1",
+    "MEDIUM": "C2",
+    "SOFT": "C3"
+   },
+   "country": "Japan",
+   "max_stint": {
+    "HARD": 32,
+    "MEDIUM": 26,
+    "SOFT": 20
+   },
+   "min_stint": 5,
+   "n_races": 3,
+   "name": "Japanese Grand Prix",
+   "pit_loss_s": 21.067,
+   "pit_loss_sc_s": 19.025,
+   "race_laps": 53,
+   "sc_mean_laps": 4.0,
+   "sc_per_race": 0.3333333333333333,
+   "vsc_mean_laps": 1.0,
+   "vsc_per_race": 0.3333333333333333
+  },
+  "yas-marina-circuit": {
+   "allocation": {
+    "HARD": "C3",
+    "MEDIUM": "C4",
+    "SOFT": "C5"
+   },
+   "country": "United Arab Emirates",
+   "max_stint": {
+    "HARD": 44,
+    "MEDIUM": 26,
+    "SOFT": 28
+   },
+   "min_stint": 5,
+   "n_races": 3,
+   "name": "Abu Dhabi Grand Prix",
+   "pit_loss_s": 21.645,
+   "pit_loss_sc_s": 19.547,
+   "race_laps": 58,
+   "sc_mean_laps": 4.325581395348837,
+   "sc_per_race": 0.0,
+   "vsc_mean_laps": 2.0,
+   "vsc_per_race": 0.3333333333333333
+  },
+  "zandvoort": {
+   "allocation": {
+    "HARD": "C2",
+    "MEDIUM": "C3",
+    "SOFT": "C4"
+   },
+   "country": "Netherlands",
+   "max_stint": {
+    "HARD": 52,
+    "MEDIUM": 32,
+    "SOFT": 37
+   },
+   "min_stint": 5,
+   "n_races": 3,
+   "name": "Dutch Grand Prix",
+   "pit_loss_s": 21.64,
+   "pit_loss_sc_s": 19.543,
+   "race_laps": 72,
+   "sc_mean_laps": 4.75,
+   "sc_per_race": 1.3333333333333333,
+   "vsc_mean_laps": 2.0,
+   "vsc_per_race": 0.3333333333333333
+  }
+ },
+ "2026": {
+  "austin": {
+   "allocation": {
+    "HARD": "C2",
+    "MEDIUM": "C3",
+    "SOFT": "C4"
+   },
+   "country": "United States",
+   "max_stint": {
+    "HARD": 41,
+    "MEDIUM": 25,
+    "SOFT": 29
+   },
+   "min_stint": 5,
+   "n_races": 1,
+   "name": "United States Grand Prix",
+   "pit_loss_s": 20.446,
+   "pit_loss_sc_s": 18.465,
+   "race_laps": 56,
+   "sc_mean_laps": 5.333333333333333,
+   "sc_per_race": 0.0,
+   "vsc_mean_laps": 2.0,
+   "vsc_per_race": 2.0
+  },
+  "baku": {
+   "allocation": {
+    "HARD": "C3",
+    "MEDIUM": "C4",
+    "SOFT": "C5"
+   },
+   "country": "Azerbaijan",
+   "max_stint": {
+    "HARD": 47,
+    "MEDIUM": 32,
+    "SOFT": 31
+   },
+   "min_stint": 5,
+   "n_races": 1,
+   "name": "Azerbaijan Grand Prix",
+   "pit_loss_s": 24.828,
+   "pit_loss_sc_s": 22.421,
+   "race_laps": 51,
+   "sc_mean_laps": 8.0,
+   "sc_per_race": 1.0,
+   "vsc_mean_laps": 1.9230769230769231,
+   "vsc_per_race": 0.0
+  },
+  "catalunya": {
+   "allocation": null,
+   "country": "Spain",
+   "max_stint": {
+    "HARD": 31,
+    "MEDIUM": 25,
+    "SOFT": 23
+   },
+   "min_stint": 5,
+   "n_races": 1,
+   "name": "Barcelona Grand Prix",
+   "pit_loss_s": 23.441,
+   "pit_loss_sc_s": 21.169,
+   "race_laps": 66,
+   "sc_mean_laps": 5.333333333333333,
+   "sc_per_race": 0.0,
+   "vsc_mean_laps": 2.5,
+   "vsc_per_race": 2.0
+  },
+  "hungaroring": {
+   "allocation": {
+    "HARD": "C3",
+    "MEDIUM": "C4",
+    "SOFT": "C5"
+   },
+   "country": "Hungary",
+   "max_stint": {
+    "HARD": 38,
+    "MEDIUM": 30,
+    "SOFT": 33
+   },
+   "min_stint": 5,
+   "n_races": 1,
+   "name": "Hungarian Grand Prix",
+   "pit_loss_s": 21.527,
+   "pit_loss_sc_s": 19.441,
+   "race_laps": 70,
+   "sc_mean_laps": 5.333333333333333,
+   "sc_per_race": 0.0,
+   "vsc_mean_laps": 2.0,
+   "vsc_per_race": 1.0
+  },
+  "interlagos": {
+   "allocation": {
+    "HARD": "C3",
+    "MEDIUM": "C4",
+    "SOFT": "C5"
+   },
+   "country": "Brazil",
+   "max_stint": {
+    "HARD": 47,
+    "MEDIUM": 38,
+    "SOFT": 45
+   },
+   "min_stint": 5,
+   "n_races": 1,
+   "name": "Brazilian Grand Prix",
+   "pit_loss_s": 22.167,
+   "pit_loss_sc_s": 20.019,
+   "race_laps": 71,
+   "sc_mean_laps": 5.333333333333333,
+   "sc_per_race": 0.0,
+   "vsc_mean_laps": 1.9230769230769231,
+   "vsc_per_race": 0.0
+  },
+  "kuala-lumpur": {
+   "allocation": {
+    "HARD": "C2",
+    "MEDIUM": "C3",
+    "SOFT": "C4"
+   },
+   "country": "Bahrain",
+   "max_stint": {
+    "HARD": 32,
+    "MEDIUM": 44,
+    "SOFT": 40
+   },
+   "min_stint": 5,
+   "n_races": 1,
+   "name": "Bahrain Grand Prix in Malaysia",
+   "pit_loss_s": 25.52,
+   "pit_loss_sc_s": 23.047,
+   "race_laps": 55,
+   "sc_mean_laps": 5.5,
+   "sc_per_race": 2.0,
+   "vsc_mean_laps": 2.0,
+   "vsc_per_race": 1.0
+  },
+  "las-vegas": {
+   "allocation": {
+    "HARD": "C3",
+    "MEDIUM": "C4",
+    "SOFT": "C5"
+   },
+   "country": "United States",
+   "max_stint": {
+    "HARD": 47,
+    "MEDIUM": 31,
+    "SOFT": 31
+   },
+   "min_stint": 5,
+   "n_races": 1,
+   "name": "Las Vegas Grand Prix",
+   "pit_loss_s": 22.167,
+   "pit_loss_sc_s": 20.019,
+   "race_laps": 50,
+   "sc_mean_laps": 7.0,
+   "sc_per_race": 1.0,
+   "vsc_mean_laps": 1.9230769230769231,
+   "vsc_per_race": 0.0
+  },
+  "lusail": {
+   "allocation": {
+    "HARD": "C1",
+    "MEDIUM": "C2",
+    "SOFT": "C3"
+   },
+   "country": "Qatar",
+   "max_stint": {
+    "HARD": 27,
+    "MEDIUM": 22,
+    "SOFT": 37
+   },
+   "min_stint": 5,
+   "n_races": 1,
+   "name": "Qatar Grand Prix",
+   "pit_loss_s": 26.805,
+   "pit_loss_sc_s": 24.207,
+   "race_laps": 58,
+   "sc_mean_laps": 5.333333333333333,
+   "sc_per_race": 0.0,
+   "vsc_mean_laps": 2.0,
+   "vsc_per_race": 1.0
+  },
+  "madring": {
+   "allocation": {
+    "HARD": "C2",
+    "MEDIUM": "C3",
+    "SOFT": "C4"
+   },
+   "country": "Spain",
+   "max_stint": {
+    "HARD": 48,
+    "MEDIUM": 17,
+    "SOFT": 20
+   },
+   "min_stint": 5,
+   "n_races": 1,
+   "name": "Spanish Grand Prix",
+   "pit_loss_s": 25.524,
+   "pit_loss_sc_s": 23.05,
+   "race_laps": 57,
+   "sc_mean_laps": 5.333333333333333,
+   "sc_per_race": 0.0,
+   "vsc_mean_laps": 2.0,
+   "vsc_per_race": 1.0
+  },
+  "melbourne": {
+   "allocation": {
+    "HARD": "C3",
+    "MEDIUM": "C4",
+    "SOFT": "C5"
+   },
+   "country": "Australia",
+   "max_stint": {
+    "HARD": 47,
+    "MEDIUM": 26,
+    "SOFT": 25
+   },
+   "min_stint": 5,
+   "n_races": 1,
+   "name": "Australian Grand Prix",
+   "pit_loss_s": 20.178,
+   "pit_loss_sc_s": 18.222,
+   "race_laps": 58,
+   "sc_mean_laps": 5.333333333333333,
+   "sc_per_race": 0.0,
+   "vsc_mean_laps": 2.3333333333333335,
+   "vsc_per_race": 3.0
+  },
+  "mexico-city": {
+   "allocation": {
+    "HARD": "C3",
+    "MEDIUM": "C4",
+    "SOFT": "C5"
+   },
+   "country": "Mexico",
+   "max_stint": {
+    "HARD": 47,
+    "MEDIUM": 37,
+    "SOFT": 41
+   },
+   "min_stint": 5,
+   "n_races": 1,
+   "name": "Mexico City Grand Prix",
+   "pit_loss_s": 23.365,
+   "pit_loss_sc_s": 21.1,
+   "race_laps": 71,
+   "sc_mean_laps": 2.5,
+   "sc_per_race": 2.0,
+   "vsc_mean_laps": 2.0,
+   "vsc_per_race": 1.0
+  },
+  "miami": {
+   "allocation": {
+    "HARD": "C3",
+    "MEDIUM": "C4",
+    "SOFT": "C5"
+   },
+   "country": "United States",
+   "max_stint": {
+    "HARD": 41,
+    "MEDIUM": 34,
+    "SOFT": 37
+   },
+   "min_stint": 5,
+   "n_races": 1,
+   "name": "Miami Grand Prix",
+   "pit_loss_s": 18.806,
+   "pit_loss_sc_s": 16.983,
+   "race_laps": 57,
+   "sc_mean_laps": 6.0,
+   "sc_per_race": 1.0,
+   "vsc_mean_laps": 1.9230769230769231,
+   "vsc_per_race": 0.0
+  },
+  "monte-carlo": {
+   "allocation": {
+    "HARD": "C3",
+    "MEDIUM": "C4",
+    "SOFT": "C5"
+   },
+   "country": "Monaco",
+   "max_stint": {
+    "HARD": 57,
+    "MEDIUM": 55,
+    "SOFT": 55
+   },
+   "min_stint": 5,
+   "n_races": 1,
+   "name": "Monaco Grand Prix",
+   "pit_loss_s": 18.966,
+   "pit_loss_sc_s": 17.128,
+   "race_laps": 78,
+   "sc_mean_laps": 8.0,
+   "sc_per_race": 1.0,
+   "vsc_mean_laps": 1.9230769230769231,
+   "vsc_per_race": 0.0
+  },
+  "montreal": {
+   "allocation": {
+    "HARD": "C3",
+    "MEDIUM": "C4",
+    "SOFT": "C5"
+   },
+   "country": "Canada",
+   "max_stint": {
+    "HARD": 47,
+    "MEDIUM": 47,
+    "SOFT": 37
+   },
+   "min_stint": 5,
+   "n_races": 1,
+   "name": "Canadian Grand Prix",
+   "pit_loss_s": 25.916,
+   "pit_loss_sc_s": 23.405,
+   "race_laps": 68,
+   "sc_mean_laps": 5.333333333333333,
+   "sc_per_race": 0.0,
+   "vsc_mean_laps": 1.6666666666666667,
+   "vsc_per_race": 3.0
+  },
+  "monza": {
+   "allocation": {
+    "HARD": "C3",
+    "MEDIUM": "C4",
+    "SOFT": "C5"
+   },
+   "country": "Italy",
+   "max_stint": {
+    "HARD": 50,
+    "MEDIUM": 50,
+    "SOFT": 37
+   },
+   "min_stint": 5,
+   "n_races": 1,
+   "name": "Italian Grand Prix",
+   "pit_loss_s": 30.653,
+   "pit_loss_sc_s": 27.682,
+   "race_laps": 53,
+   "sc_mean_laps": 5.333333333333333,
+   "sc_per_race": 0.0,
+   "vsc_mean_laps": 2.0,
+   "vsc_per_race": 1.0
+  },
+  "shanghai": {
+   "allocation": {
+    "HARD": "C2",
+    "MEDIUM": "C3",
+    "SOFT": "C4"
+   },
+   "country": "China",
+   "max_stint": {
+    "HARD": 47,
+    "MEDIUM": 21,
+    "SOFT": 37
+   },
+   "min_stint": 5,
+   "n_races": 1,
+   "name": "Chinese Grand Prix",
+   "pit_loss_s": 31.192,
+   "pit_loss_sc_s": 28.168,
+   "race_laps": 56,
+   "sc_mean_laps": 4.0,
+   "sc_per_race": 1.0,
+   "vsc_mean_laps": 1.9230769230769231,
+   "vsc_per_race": 0.0
+  },
+  "silverstone": {
+   "allocation": {
+    "HARD": "C1",
+    "MEDIUM": "C2",
+    "SOFT": "C3"
+   },
+   "country": "United Kingdom",
+   "max_stint": {
+    "HARD": 28,
+    "MEDIUM": 29,
+    "SOFT": 6
+   },
+   "min_stint": 5,
+   "n_races": 1,
+   "name": "British Grand Prix",
+   "pit_loss_s": 21.283,
+   "pit_loss_sc_s": 19.22,
+   "race_laps": 52,
+   "sc_mean_laps": 5.0,
+   "sc_per_race": 1.0,
+   "vsc_mean_laps": 1.0,
+   "vsc_per_race": 2.0
+  },
+  "singapore": {
+   "allocation": {
+    "HARD": "C3",
+    "MEDIUM": "C4",
+    "SOFT": "C5"
+   },
+   "country": "Singapore",
+   "max_stint": {
+    "HARD": 47,
+    "MEDIUM": 39,
+    "SOFT": 43
+   },
+   "min_stint": 5,
+   "n_races": 1,
+   "name": "Singapore Grand Prix",
+   "pit_loss_s": 23.159,
+   "pit_loss_sc_s": 20.915,
+   "race_laps": 62,
+   "sc_mean_laps": 5.333333333333333,
+   "sc_per_race": 0.0,
+   "vsc_mean_laps": 2.0,
+   "vsc_per_race": 2.0
+  },
+  "spa-francorchamps": {
+   "allocation": {
+    "HARD": "C2",
+    "MEDIUM": "C3",
+    "SOFT": "C4"
+   },
+   "country": "Belgium",
+   "max_stint": {
+    "HARD": 30,
+    "MEDIUM": 20,
+    "SOFT": 37
+   },
+   "min_stint": 5,
+   "n_races": 1,
+   "name": "Belgian Grand Prix",
+   "pit_loss_s": 20.745,
+   "pit_loss_sc_s": 18.734,
+   "race_laps": 45,
+   "sc_mean_laps": 4.0,
+   "sc_per_race": 1.0,
+   "vsc_mean_laps": 1.5,
+   "vsc_per_race": 2.0
+  },
+  "spielberg": {
+   "allocation": {
+    "HARD": "C3",
+    "MEDIUM": "C4",
+    "SOFT": "C5"
+   },
+   "country": "Austria",
+   "max_stint": {
+    "HARD": 32,
+    "MEDIUM": 25,
+    "SOFT": 24
+   },
+   "min_stint": 5,
+   "n_races": 1,
+   "name": "Austrian Grand Prix",
+   "pit_loss_s": 21.261,
+   "pit_loss_sc_s": 19.2,
+   "race_laps": 71,
+   "sc_mean_laps": 5.333333333333333,
+   "sc_per_race": 0.0,
+   "vsc_mean_laps": 2.0,
+   "vsc_per_race": 2.0
+  },
+  "suzuka": {
+   "allocation": {
+    "HARD": "C1",
+    "MEDIUM": "C2",
+    "SOFT": "C3"
+   },
+   "country": "Japan",
+   "max_stint": {
+    "HARD": 36,
+    "MEDIUM": 28,
+    "SOFT": 37
+   },
+   "min_stint": 5,
+   "n_races": 1,
+   "name": "Japanese Grand Prix",
+   "pit_loss_s": 22.713,
+   "pit_loss_sc_s": 20.511,
+   "race_laps": 53,
+   "sc_mean_laps": 6.0,
+   "sc_per_race": 1.0,
+   "vsc_mean_laps": 1.9230769230769231,
+   "vsc_per_race": 0.0
+  },
+  "zandvoort": {
+   "allocation": {
+    "HARD": "C2",
+    "MEDIUM": "C3",
+    "SOFT": "C4"
+   },
+   "country": "Netherlands",
+   "max_stint": {
+    "HARD": 35,
+    "MEDIUM": 29,
+    "SOFT": 29
+   },
+   "min_stint": 5,
+   "n_races": 1,
+   "name": "Dutch Grand Prix",
+   "pit_loss_s": 19.16,
+   "pit_loss_sc_s": 17.303,
+   "race_laps": 72,
+   "sc_mean_laps": 5.333333333333333,
+   "sc_per_race": 0.0,
+   "vsc_mean_laps": 2.0,
+   "vsc_per_race": 2.0
+  }
+ }
+}

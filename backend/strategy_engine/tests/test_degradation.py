@@ -59,3 +59,27 @@ def test_bootstrap_shape():
     m = fit(make_lap_table(n_races=3), n_boot=15)
     assert len(m["bootstrap"]["2023-2025"]["monza"]["MEDIUM"]) == 15
     assert len(m["bootstrap"]["2023-2025"]["monza"]["MEDIUM"][0]) == 3
+
+
+def test_rare_grade_falls_back_to_its_label():
+    common = make_lap_table(n_races=6)
+    common["grade"] = common.compound.map({"MEDIUM": "C3", "HARD": "C2"})
+    rare = make_lap_table(n_races=1, circuit="lusail", session_offset=500, seed=3)
+    rare["grade"] = rare.compound.map({"MEDIUM": "C6", "HARD": "C2"})
+    laps = pd.concat([common, rare], ignore_index=True)
+    model = fit_model(laps, circuit_facts(laps, None), n_boot=5)
+    assert "C6" not in model["global"]["2023-2025"]
+    assert model["circuits"]["2023-2025"]["lusail"]["MEDIUM"]["key"] == "MEDIUM"
+    assert model["circuits"]["2023-2025"]["monza"]["MEDIUM"]["key"] == "C3"
+    # the fallback pools every MEDIUM stint in the era, not just the rare circuit's
+    assert model["global"]["2023-2025"]["MEDIUM"]["n_stints"] == 7 * 12
+
+
+def test_status_factor_averages_partially_neutralised_laps():
+    from strategy_engine.model.degradation import _status_factor
+    rows = [dict(session_key=1, driver="A", lap=l, lap_time=100.0, clean=True, track_status="GREEN",
+                 pit_in=False, pit_out=False, pit_lane=False) for l in range(1, 11)]
+    for l, t in ((11, 100.0), (12, 100.0), (13, 160.0)):  # VSC called late in lap 11; full on 13
+        rows.append(dict(session_key=1, driver="A", lap=l, lap_time=t, clean=False, track_status="VSC",
+                         pit_in=False, pit_out=False, pit_lane=False))
+    assert abs(_status_factor(pd.DataFrame(rows), "VSC") - 1.2) < 1e-9

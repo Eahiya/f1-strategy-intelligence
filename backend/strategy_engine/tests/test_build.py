@@ -112,3 +112,14 @@ def test_vsc_short_wording_detected():
                          {"lap_number": 12, "category": "SafetyCar", "flag": None, "message": "VSC ENDING"}]
     df = build_lap_table(REF, raw, "2023-2025")
     assert [row(df, "NOR", l).track_status for l in (10, 11, 12, 13)] == ["GREEN", "VSC", "VSC", "GREEN"]
+
+
+def test_vsc_upgraded_to_safety_car_ends_at_deployment():
+    raw = make_raw_race()
+    raw.race_control += [
+        {"lap_number": 10, "category": "SafetyCar", "flag": None, "message": "VIRTUAL SAFETY CAR DEPLOYED"},
+        {"lap_number": 11, "category": "SafetyCar", "flag": None, "message": "SAFETY CAR DEPLOYED"},
+        {"lap_number": 14, "category": "SafetyCar", "flag": None, "message": "SAFETY CAR IN THIS LAP"}]
+    df = build_lap_table(REF, raw, "2023-2025")
+    assert [row(df, "VER", l).track_status for l in (9, 10, 11, 14, 15, 20)] == \
+        ["GREEN", "VSC", "SC", "SC", "GREEN", "GREEN"]

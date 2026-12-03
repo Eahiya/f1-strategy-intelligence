@@ -47,13 +47,13 @@ def _stints(laps: pd.DataFrame) -> pd.DataFrame:
     return st
 
 
-def _completed_stints(laps: pd.DataFrame) -> pd.DataFrame:
-    """Dry stints ended by a strategic stop: not a tyre change forced by a red flag."""
+def _completed_stints(laps: pd.DataFrame, require_stop: bool = True) -> pd.DataFrame:
+    """Dry stints not ended by a red flag; with require_stop, only those ended by a pit stop."""
     st = _stints(laps)
     status = laps.drop_duplicates(["session_key", "lap"]).set_index(["session_key", "lap"]).track_status
     def red_end(r):
         return "RED" in (status.get((r.session_key, r["last"])), status.get((r.session_key, r["last"] + 1)))
-    st = st[st.ended_by_pit & st.compound.isin(DRY_COMPOUNDS)]
+    st = st[(st.ended_by_pit | (not require_stop)) & st.compound.isin(DRY_COMPOUNDS)]
     return st[~st.apply(red_end, axis=1)] if len(st) else st
 
 
@@ -126,6 +126,8 @@ def _allocation(allocations, circuit, seasons):
 
 def circuit_facts(laps: pd.DataFrame, allocations: pd.DataFrame) -> dict:
     completed = _completed_stints(laps)
+    # Tyre life comes from every dry stint, final stints included: they are often the longest.
+    all_dry = _completed_stints(laps, require_stop=False)
     pits = _pit_losses(laps)
     # Lap times under a safety car say little about one car's loss (it shows up as the gap to the
     # queue), so per-circuit SC samples are too noisy to use. The SC/green ratio is pit-lane physics,
@@ -136,8 +138,9 @@ def circuit_facts(laps: pd.DataFrame, allocations: pd.DataFrame) -> dict:
     facts = {}
     for era, el in laps.groupby("era"):
         era_completed = completed[completed.era == era]
-        era_p95 = {c: int(np.ceil(np.percentile(era_completed[era_completed.compound == c].length, 95)))
-                   for c in DRY_COMPOUNDS if (era_completed.compound == c).any()}
+        era_dry = all_dry[all_dry.era == era]
+        era_p95 = {c: int(np.ceil(np.percentile(era_dry[era_dry.compound == c].length, 95)))
+                   for c in DRY_COMPOUNDS if (era_dry.compound == c).any()}
         min_stint = max(5, int(np.percentile(era_completed.length, 5))) if len(era_completed) else 5
         era_pits = pits[pits.era == era]
         green = era_pits[~era_pits.under_sc]
@@ -145,7 +148,7 @@ def circuit_facts(laps: pd.DataFrame, allocations: pd.DataFrame) -> dict:
         era_vsc_len = [x for ls in vsc[vsc.era == era].lengths for x in ls]
         facts[era] = {}
         for circuit, cl in el.groupby("circuit"):
-            cs = era_completed[era_completed.circuit == circuit]
+            cs = era_dry[era_dry.circuit == circuit]
             max_stint = {}
             for c in DRY_COMPOUNDS:
                 local = cs[cs.compound == c].length

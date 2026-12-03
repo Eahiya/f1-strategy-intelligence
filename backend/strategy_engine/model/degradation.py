@@ -16,6 +16,8 @@ from strategy_engine.model.linear import RaceFit, fit_race, key_of
 
 BP_GRID = range(8, 46)
 PARAMS = ("offset", "b1", "b2")
+STATUS_RATIO_CLIP = (0.9, 2.0)
+MIN_KEY_STINTS = 40  # a Pirelli grade seen in fewer stints in an era is pooled under its label instead
 
 
 def _clean(laps: pd.DataFrame) -> pd.DataFrame:
@@ -80,7 +82,14 @@ def _status_factor(laps: pd.DataFrame, status: str) -> Optional[float]:
         s = d[(d.track_status == status) & ~in_pit].lap_time.dropna()
         if pd.notna(green) and len(s):
             ratios.extend((s / green).tolist())
-    return float(np.median(ratios)) if ratios else None
+    # Neutralisations usually start or end mid-lap, so many labelled laps are only partly slowed:
+    # the mean ratio (clipped against timing artefacts) is the average cost of a labelled lap.
+    return float(np.mean(np.clip(ratios, *STATUS_RATIO_CLIP))) if ratios else None
+
+
+def entries_key(per: dict, cl) -> str:
+    """The fitted key (grade or label) a circuit/label's race fits were made under."""
+    return per[cl[0]][cl[1]][-1]["key"]
 
 
 def fit_model(laps: pd.DataFrame, facts: dict, exclude_session: Optional[int] = None, n_boot: int = 200,
@@ -121,10 +130,16 @@ def fit_model(laps: pd.DataFrame, facts: dict, exclude_session: Optional[int] = 
                     est["offset"], s2["offset"] = None, None
                 local[(c, label)], se2[(c, label)], nst[(c, label)] = est, s2, n
                 keys[(c, label)] = entries[-1]["key"]
+        key_stints = {}
+        for cl, k in keys.items():
+            key_stints[k] = key_stints.get(k, 0) + nst[cl]
+        keys = {cl: (k if key_stints[k] >= MIN_KEY_STINTS else cl[1]) for cl, k in keys.items()}
 
         # era-global per key and per label
         glob = {}
-        for group_of in (lambda cl: keys[cl], lambda cl: cl[1]):
+        # Labels first: a key that equals a label (no grade, or a rare grade folded into its label)
+        # must use the label pool over every circuit, not a pool of just the circuits keyed that way.
+        for group_of in (lambda cl: cl[1], lambda cl: keys[cl]):
             groups = {}
             for cl in local:
                 groups.setdefault(group_of(cl), []).append(cl)
@@ -143,8 +158,8 @@ def fit_model(laps: pd.DataFrame, facts: dict, exclude_session: Optional[int] = 
                                                  - np.mean([se2[cl][p] for cl in m])))
                     else:
                         tau2[p] = 0.0
-                bp_key = g if g in bps else keys[members[0]]
-                glob[g] = {**{p: round(params[p], 5) for p in PARAMS}, "breakpoint": int(bps[bp_key]),
+                bp = bps.get(g, bps.get(entries_key(per, members[0]), int(np.median(list(bps.values())))))
+                glob[g] = {**{p: round(params[p], 5) for p in PARAMS}, "breakpoint": int(bp),
                            "tau2": tau2, "n_stints": int(sum(nst[cl] for cl in members))}
         model["global"][era] = {g: {k: v for k, v in p.items() if k != "tau2"} for g, p in glob.items()}
 

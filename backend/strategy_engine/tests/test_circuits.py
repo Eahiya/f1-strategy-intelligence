@@ -88,8 +88,9 @@ def test_stint_containing_red_flag_change_is_not_a_completed_stint():
     laps = table(*many)
     laps.loc[(laps.session_key == 10) & (laps.lap == 1), "pit_in"] = True
     laps.loc[(laps.session_key == 10) & (laps.stint == 2), "stint"] = 1
-    f = circuit_facts(laps, no_alloc())["2023-2025"]["spa"]
-    assert f["max_stint"]["HARD"] == 20
+    from strategy_engine.data.circuits import _completed_stints
+    done = _completed_stints(laps)
+    assert not ((done.session_key == 10) & (done.length == 30)).any()
 
 
 def test_stop_with_out_lap_under_sc_is_not_a_green_stop():
@@ -112,3 +113,10 @@ def test_stint_ended_by_red_flag_is_not_a_completed_stint():
     from strategy_engine.data.circuits import _completed_stints
     lengths = _completed_stints(table(*many, red)).query("compound == 'HARD'").length
     assert (lengths == 20).all() and len(lengths) == 12  # 4 races x 3 drivers; the red-flag stint is out
+
+
+def test_max_stint_counts_final_stints():
+    races = [(ref(10 + i, "spa", rnd=i), make_raw_race(stints=(("MEDIUM", 1, 10, 0), ("HARD", 11, 30, 0))))
+             for i in range(4)]
+    f = circuit_facts(table(*races), no_alloc())["2023-2025"]["spa"]
+    assert f["max_stint"]["HARD"] == 20

@@ -21,8 +21,9 @@ def _status_by_lap(race_control: list, race_laps: int) -> dict:
     msgs = sorted((m for m in race_control if m.get("lap_number") is not None), key=lambda m: m["lap_number"])
     red_laps = sorted({m["lap_number"] for m in msgs if _is_red(m)})
 
-    def window(start_msg, end_msg, label):
-        start_msg, end_msg = tuple(start_msg), tuple(end_msg)
+    def window(start_msg, end_msg, label, superseded_by=()):
+        # superseded_by: messages that end this window early (a VSC upgraded to a full SC).
+        start_msg, end_msg = tuple(start_msg), tuple(end_msg) + tuple(superseded_by)
         # A window closes at its end message or, failing that, at the next red flag (the race is
         # suspended and restarts from a fresh state); an unclosed window runs to the flag.
         start = None
@@ -37,7 +38,8 @@ def _status_by_lap(race_control: list, race_laps: int) -> dict:
             if msg.startswith(start_msg):
                 start = lap
             elif start is not None and (msg.startswith(end_msg) or _is_red(m)):
-                close(lap if msg.startswith(end_msg) else lap - 1)
+                ends_here = msg.startswith(end_msg) and not msg.startswith(tuple(superseded_by))
+                close(lap if ends_here else lap - 1)
                 start = None
         if start is not None:
             close(race_laps)
@@ -47,7 +49,8 @@ def _status_by_lap(race_control: list, race_laps: int) -> dict:
             if l in status:
                 status[l] = "RED"
     window(["SAFETY CAR DEPLOYED"], ["SAFETY CAR IN THIS LAP"], "SC")
-    window(["VIRTUAL SAFETY CAR DEPLOYED", "VSC DEPLOYED"], ["VIRTUAL SAFETY CAR ENDING", "VSC ENDING"], "VSC")
+    window(["VIRTUAL SAFETY CAR DEPLOYED", "VSC DEPLOYED"], ["VIRTUAL SAFETY CAR ENDING", "VSC ENDING"], "VSC",
+           superseded_by=["SAFETY CAR DEPLOYED"])
     return status
 
 
