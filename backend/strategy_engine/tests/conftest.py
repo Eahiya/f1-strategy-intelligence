@@ -94,3 +94,25 @@ def make_lap_table(params=None, n_races=6, seed=0, circuit="monza", era="2023-20
     df.loc[df.pit_out & df.drop_reason.isna(), "drop_reason"] = "pit_out"
     df["clean"] = df.drop_reason.isna()
     return df
+
+
+def tiny_model(b1=0.05, b2=0.2, bp=20, offsets=None, resid=0.0, n_boot=10, labels=("MEDIUM", "HARD"),
+               pit_loss=22.0, pit_loss_sc=11.0, sc=0.0, race_laps=50, circuit="monza", era="2023-2025",
+               max_stint=None, allocation=None, fuel=0.06):
+    """Hand-built (model, facts) pair for simulator/optimizer tests."""
+    offsets = offsets or {"SOFT": -0.8, "MEDIUM": 0.0, "HARD": 0.6}
+    b1s = b1 if isinstance(b1, dict) else {l: b1 for l in ("SOFT", "MEDIUM", "HARD")}
+    params = {l: {"offset": offsets[l], "b1": b1s[l], "b2": b2, "breakpoint": bp, "weight_local": 1.0,
+                  "n_stints": 50, "key": l} for l in labels}
+    glob = {l: {"offset": offsets[l], "b1": b1s[l], "b2": b2, "breakpoint": bp, "n_stints": 50}
+            for l in ("SOFT", "MEDIUM", "HARD")}
+    model = {"fuel_s_per_lap": {era: fuel}, "global": {era: glob}, "circuits": {era: {circuit: params}},
+             "residual_sd": {era: {circuit: resid}}, "base_lap": {era: {circuit: 80.0}},
+             "bootstrap": {era: {circuit: {l: [[p["offset"], p["b1"], p["b2"]]] * n_boot for l, p in params.items()}}},
+             "breakpoints": {era: {l: bp for l in labels}}, "sc_lap_factor": 1.4, "vsc_lap_factor": 1.3}
+    facts = {era: {circuit: {"name": circuit, "country": "", "race_laps": race_laps, "n_races": 3,
+                             "pit_loss_s": pit_loss, "pit_loss_sc_s": pit_loss_sc, "sc_per_race": sc,
+                             "vsc_per_race": 0.0, "sc_mean_laps": 4.0, "vsc_mean_laps": 2.0,
+                             "allocation": allocation,
+                             "max_stint": max_stint or {"SOFT": 25, "MEDIUM": 35, "HARD": 45}, "min_stint": 5}}}
+    return model, facts
