@@ -76,3 +76,28 @@ def test_limitations_report_lost_baselines_and_undercoverage():
     text = " ".join(limitations(r))
     assert "linear baseline" in text and "1.020" in text
     assert "66%" in text and "80%" in text
+
+
+def _race(rows, R=6):
+    """rows: driver -> (finish_pos, [(lap, stint, compound), ...])"""
+    recs = [{"driver": d, "team": "T", "finish_pos": pos, "race_laps": R, "lap": lap, "stint": st,
+             "compound": c, "lap_time": 90.0} for d, (pos, laps) in rows.items() for lap, st, c in laps]
+    return pd.DataFrame(recs)
+
+
+def test_actual_strategies_merges_unlabelled_final_lap_into_last_stint():
+    # OpenF1 often logs the winner's last lap with no stint (stint 0, UNKNOWN).
+    laps = [(1, 1, "MEDIUM"), (2, 1, "MEDIUM"), (3, 2, "HARD"), (4, 2, "HARD"), (5, 2, "HARD"), (6, 0, "UNKNOWN")]
+    a = backtest._actual_strategies(_race({"ANT": (1, laps)}))[0]
+    assert [s["compound"] for s in a["stints"]] == ["MEDIUM", "HARD"]
+    assert a["stints"][-1] == {"compound": "HARD", "laps": 4, "first": 3, "last": 6}
+
+
+def test_actual_strategies_keeps_top_ten_whose_final_lap_is_missing():
+    # Non-winners routinely lack the final lap in OpenF1; they are still top-ten strategies.
+    full = [(l, 1 if l <= 3 else 2, "MEDIUM" if l <= 3 else "HARD") for l in range(1, 7)]
+    short = full[:-1]
+    out = backtest._actual_strategies(_race({"ANT": (1, full), "RUS": (2, short), "XXX": (11, full)}))
+    assert [a["driver"] for a in out] == ["ANT", "RUS"]
+    assert out[0]["race_time"] == 540.0
+    assert out[1]["race_time"] is None  # incomplete laps cannot be compared with a full race time

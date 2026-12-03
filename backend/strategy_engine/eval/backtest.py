@@ -67,19 +67,25 @@ def _err(pred, actual):
 
 
 def _actual_strategies(race: pd.DataFrame):
+    """Strategies of the classified top ten. OpenF1 often omits a finisher's last lap, or logs it with no stint
+    (stint 0, UNKNOWN): unlabelled laps join the neighbouring stint, and only a complete lap record gets a
+    race time (used for calibration)."""
     out = []
-    finished = race.groupby("driver").lap.max()
     R = int(race.race_laps.iloc[0])
     for drv, d in race.sort_values("lap").groupby("driver"):
         pos = d.finish_pos.iloc[0]
-        if pd.isna(pos) or pos > 10 or finished[drv] < R:
+        if pd.isna(pos) or pos > 10:
             continue
+        unlabelled = d.compound.eq("UNKNOWN")
+        stint_id = d.stint.where(~unlabelled).ffill().bfill()
         stints = []
-        for _, s in d.groupby("stint", sort=True):
-            stints.append({"compound": s.compound.iloc[0], "laps": int(len(s)), "first": int(s.lap.min()),
-                           "last": int(s.lap.max())})
+        for _, s in d.groupby(stint_id, sort=False):
+            stints.append({"compound": s.compound[s.compound.ne("UNKNOWN")].iloc[0]
+                           if s.compound.ne("UNKNOWN").any() else "UNKNOWN",
+                           "laps": int(len(s)), "first": int(s.lap.min()), "last": int(s.lap.max())})
+        complete = d.lap.max() >= R and d.lap_time.notna().all()
         out.append({"driver": drv, "team": d.team.iloc[0], "finish_pos": int(pos), "stints": stints,
-                    "race_time": float(d.lap_time.sum()) if d.lap_time.notna().all() else None})
+                    "race_time": float(d.lap_time.sum()) if complete else None})
     return sorted(out, key=lambda x: x["finish_pos"])
 
 
