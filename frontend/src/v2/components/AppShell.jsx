@@ -3,11 +3,13 @@ import { NavLink, useSearchParams } from 'react-router-dom';
 import { getEras, useAsync } from '../api';
 
 const NAV = [
-  { to: '/lab', label: 'Strategy Lab', hint: 'Best plan for a circuit' },
-  { to: '/tires', label: 'Tyre Model', hint: 'Degradation fitted to real laps' },
-  { to: '/replay', label: 'Race Replay', hint: 'Model vs what teams did' },
-  { to: '/report', label: 'Model Report', hint: 'Data, metrics, limits' },
+  { to: '/lab', label: 'Strategy Lab', short: 'Strategy' },
+  { to: '/tires', label: 'Tyre Model', short: 'Tyres' },
+  { to: '/replay', label: 'Race Replay', short: 'Replay' },
+  { to: '/report', label: 'Model Report', short: 'Report' },
 ];
+
+const ERA_LABEL = { '2026': '2026 cars', '2023-2025': '2023–25 cars' };
 
 export function useEra() {
   const [params, setParams] = useSearchParams();
@@ -21,50 +23,56 @@ export function useEra() {
   return { era, eras: eras.data?.eras || [], setEra, erasError: eras.error, retryEras: eras.retry };
 }
 
+function EraSwitch({ era, eras, setEra }) {
+  if (!eras.length) return null;
+  return (
+    <div className="flex items-center gap-2">
+      <span className="muted text-[13px] hidden sm:inline" id="era-label">Regulations</span>
+      <div role="radiogroup" aria-labelledby="era-label" aria-label="Regulation era"
+           className="flex rounded-md border border-[var(--rule-strong)] overflow-hidden">
+        {[...eras].sort().map((e) => (
+          <button key={e} type="button" role="radio" aria-checked={e === era} onClick={() => setEra(e)}
+                  className={`px-3 py-1.5 text-[13px] num font-semibold whitespace-nowrap ${
+                    e === era ? 'bg-[var(--text)] text-[#0e1114]' : 'text-[var(--muted)] hover:text-[var(--text)]'}`}>
+            {ERA_LABEL[e] || e}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export default function AppShell({ children }) {
   const { era, eras, setEra } = useEra();
   const [params] = useSearchParams();
   const search = params.get('era') ? `?era=${params.get('era')}` : '';
   return (
-    <div className="v2 flex flex-col md:flex-row">
-      <aside className="md:w-[232px] md:min-h-screen border-b md:border-b-0 md:border-r border-[var(--rule)] px-4 py-5 flex md:flex-col gap-6 md:gap-8 md:sticky md:top-0 md:self-start">
-        <div>
-          <div className="display text-[22px] font-bold leading-none">
+    <div className="v2">
+      <header className="sticky top-0 z-20 bg-[var(--bg)]/95 backdrop-blur border-b border-[var(--rule)]">
+        <div className="max-w-[1480px] mx-auto px-4 md:px-8 flex flex-wrap items-center gap-x-8 gap-y-2 pt-3 md:pt-0">
+          <a href="/lab" className="display text-[22px] font-bold leading-none no-underline md:py-4">
             Pit<span className="text-[var(--red)]">wall</span>
-          </div>
-          <div className="muted text-[13px] mt-1 hidden md:block">Race strategy from real lap data</div>
-        </div>
-        <nav className="flex md:flex-col gap-1 overflow-x-auto" aria-label="Main">
-          {NAV.map((n) => (
-            <NavLink
-              key={n.to}
-              to={`${n.to}${search}`}
-              className={({ isActive }) =>
-                `rounded-md px-3 py-2 whitespace-nowrap border-l-2 ${
-                  isActive ? 'border-[var(--red)] bg-[var(--panel)]' : 'border-transparent hover:bg-[var(--panel)]'
-                }`
-              }
-            >
-              <div className="font-medium">{n.label}</div>
-              <div className="muted text-[12px] hidden md:block">{n.hint}</div>
-            </NavLink>
-          ))}
-        </nav>
-        <label className="md:mt-auto text-[13px] muted flex flex-col gap-1 shrink-0">
-          Regulations
-          <select value={era || ''} onChange={(e) => setEra(e.target.value)} aria-label="Regulation era">
-            {eras.map((e) => (
-              <option key={e} value={e}>
-                {e === '2026' ? '2026 cars' : `${e} cars`}
-              </option>
+          </a>
+          <div className="ml-auto md:order-last"><EraSwitch era={era} eras={eras} setEra={setEra} /></div>
+          <nav className="flex w-full md:w-auto -mx-1" aria-label="Main">
+            {NAV.map((n) => (
+              <NavLink key={n.to} to={`${n.to}${search}`}
+                       className={({ isActive }) =>
+                         `px-3 py-3 md:py-[18px] text-[15px] font-medium border-b-2 -mb-px whitespace-nowrap ${
+                           isActive ? 'border-[var(--red)] text-[var(--text)]'
+                             : 'border-transparent text-[var(--muted)] hover:text-[var(--text)]'}`}>
+                <span className="hidden sm:inline">{n.label}</span>
+                <span className="sm:hidden">{n.short}</span>
+              </NavLink>
             ))}
-          </select>
-        </label>
-      </aside>
-      <main className="flex-1 min-w-0 px-4 md:px-8 py-6 md:py-8">
+          </nav>
+        </div>
+      </header>
+      <main className="max-w-[1480px] mx-auto px-4 md:px-8 py-6 md:py-8">
         {children}
-        <footer className="muted text-[12px] mt-12 pt-4 border-t border-[var(--rule)]">
-          Lap data from OpenF1, results from Jolpica (Ergast), tyre allocations from race reports on Wikipedia.{' '}
+        <footer className="muted text-[12px] mt-16 pt-4 border-t border-[var(--rule)] flex flex-wrap gap-x-6 gap-y-1">
+          <span>Lap data from OpenF1, results from Jolpica (Ergast), tyre allocations from race reports on Wikipedia.</span>
+          <span>Unofficial project, not associated with Formula 1.</span>
           <a href="/legacy" className="underline">Old dashboard</a>
         </footer>
       </main>

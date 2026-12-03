@@ -1,12 +1,13 @@
 @import url('https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap');
 
 .v2 {
-  --bg: #111316;
-  --panel: #191c20;
-  --panel-2: #20242a;
-  --rule: #2b3036;
-  --text: #e7e9ec;
-  --muted: #8e959e;
+  --bg: #0e1114;
+  --panel: #151a1f;
+  --panel-2: #1c2228;
+  --rule: #252c33;
+  --rule-strong: #3a434c;
+  --text: #e9ecef;
+  --muted: #8b949e;
   --red: #e10600;
   --good: #5ccf8a;
   --bad: #ff7a6b;
@@ -21,6 +22,7 @@
   font-family: 'Barlow Semi Condensed', 'Barlow', sans-serif;
   letter-spacing: 0.005em;
 }
+.v2 h1 { text-wrap: balance; }
 .v2 .num {
   font-family: 'Barlow Semi Condensed', 'Barlow', sans-serif;
   font-variant-numeric: tabular-nums;
@@ -28,7 +30,7 @@
 .v2 .panel {
   background: var(--panel);
   border: 1px solid var(--rule);
-  border-radius: 10px;
+  border-radius: 8px;
 }
 .v2 .muted { color: var(--muted); }
 .v2 a { color: inherit; }
@@ -39,22 +41,26 @@
   border: 1px solid var(--rule);
   color: var(--text);
   border-radius: 6px;
-  padding: 6px 10px;
+  padding: 7px 10px;
 }
 .v2 .btn {
-  border: 1px solid var(--rule);
+  border: 1px solid var(--rule-strong);
   border-radius: 6px;
-  padding: 6px 14px;
+  padding: 7px 14px;
   background: var(--panel-2);
   color: var(--text);
   font-weight: 500;
 }
 .v2 .btn:hover { border-color: var(--muted); }
+.v2 .btn:disabled { opacity: 0.6; cursor: progress; }
 .v2 .btn-primary { background: var(--red); border-color: var(--red); color: #fff; }
-.v2 .btn-primary:hover { background: #c40500; }
+.v2 .btn-primary:hover { background: #c40500; border-color: #c40500; }
 .v2 .reading { max-width: 68ch; }
-.v2 .recharts-cartesian-axis-tick text { fill: var(--muted); font-size: 12px; }
-.v2 .recharts-text.recharts-label { fill: var(--muted); font-size: 12px; }
+.v2 .section-title { font-size: 18px; font-weight: 600; line-height: 1.25; }
+.v2 .recharts-cartesian-axis-tick text { fill: var(--muted); font-size: 12px; font-family: 'Barlow', sans-serif; }
+.v2 .recharts-text.recharts-label { fill: var(--muted); font-size: 12px; font-family: 'Barlow', sans-serif; }
+.v2 .recharts-tooltip-wrapper { font-family: 'Barlow', sans-serif; font-size: 13px; }
+.v2 .rail { scrollbar-width: thin; scrollbar-color: var(--rule-strong) transparent; }
 @media (prefers-reduced-motion: reduce) {
   .v2 * { transition: none !important; animation: none !important; }
 }

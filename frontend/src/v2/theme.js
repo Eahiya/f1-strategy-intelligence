@@ -8,7 +8,9 @@ export const COMPOUND_COLORS = {
 
 export const COMPOUND_NAMES = { SOFT: 'Soft', MEDIUM: 'Medium', HARD: 'Hard', INTERMEDIATE: 'Inter', WET: 'Wet' };
 
-export const SERIES = ['#E7E9EC', '#7FB2E5', '#C79BF2'];
+export const SERIES = ['#E9ECEF', '#6FA8DC', '#B98AE6'];
+
+export const TOOLTIP = { background: '#1c2228', border: '1px solid #3a434c', borderRadius: 6, color: '#e9ecef' };
 
 export function formatRaceTime(s) {
   if (s == null || !Number.isFinite(s)) return '–';
@@ -18,7 +20,20 @@ export function formatRaceTime(s) {
   return h ? `${h}:${String(m).padStart(2, '0')}:${sec}` : `${m}:${sec}`;
 }
 
-export const formatGap = (s) => (s == null ? '–' : s < 0.05 ? 'fastest' : `+${s.toFixed(1)} s`);
+export const formatGap = (s) => (s == null ? '–' : `+${Math.max(0, s).toFixed(1)} s`);
+
+/** Clock time without tenths, e.g. 1:15:55, for ranges where tenths are noise. */
+export function formatClock(s) {
+  if (s == null || !Number.isFinite(s)) return '–';
+  const t = Math.round(s);
+  const h = Math.floor(t / 3600);
+  const m = Math.floor((t % 3600) / 60);
+  const sec = String(t % 60).padStart(2, '0');
+  return h ? `${h}:${String(m).padStart(2, '0')}:${sec}` : `${m}:${sec}`;
+}
+
+/** Plans closer than this on average are presented as a tie (matches the backend explanation). */
+export const TIE_S = 0.5;
 export const formatPct = (p, digits = 0) => (p == null ? '–' : `${(p * 100).toFixed(digits)}%`);
 export const formatSec = (s, digits = 1) => (s == null ? '–' : `${s.toFixed(digits)} s`);
 

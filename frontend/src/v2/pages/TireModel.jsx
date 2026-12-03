@@ -2,28 +2,36 @@ import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { getCircuits, getDegradation, useAsync } from '../api';
 import { useEra } from '../components/AppShell';
-import CircuitPicker from '../components/CircuitPicker';
+import RailLayout from '../components/Rail';
+import { TyreGlyph } from '../components/Tyre';
 import DegradationChart from '../components/DegradationChart';
 import { AsyncView, ErrorState, LoadingState } from '../components/States';
-import { COMPOUND_COLORS, COMPOUND_NAMES } from '../theme';
+import { COMPOUND_NAMES } from '../theme';
 
 function CompoundFacts({ label, c, era }) {
   const pooled = Math.round((1 - c.weight_local) * 100);
+  const { b1, b2, breakpoint, offset } = c.params;
+  const signed = (v, d) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(d)}`;
   return (
-    <div className="panel p-4">
+    <div className="panel p-5">
       <div className="flex items-center gap-2">
-        <span className="w-3 h-3 rounded-full" style={{ background: COMPOUND_COLORS[label] }} />
-        <h3 className="text-[18px] font-semibold">{COMPOUND_NAMES[label]}{c.grade ? ` (${c.grade})` : ''}</h3>
+        <TyreGlyph compound={label} size={24} />
+        <h3 className="text-[19px] font-semibold">{COMPOUND_NAMES[label]}</h3>
+        {c.grade && <span className="muted num text-[14px]">Pirelli {c.grade}</span>}
       </div>
-      <dl className="grid grid-cols-2 gap-x-4 gap-y-2 mt-3 text-[14px]">
-        <dt className="muted">Wear per lap</dt><dd className="num">{c.params.b1.toFixed(3)} s</dd>
-        <dt className="muted">Extra after the cliff</dt><dd className="num">{c.params.b2.toFixed(3)} s/lap</dd>
-        <dt className="muted">Cliff at</dt><dd className="num">{c.params.breakpoint} laps</dd>
-        <dt className="muted">Pace vs medium, new</dt><dd className="num">{c.params.offset > 0 ? '+' : ''}{c.params.offset.toFixed(2)} s</dd>
+      <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-2 mt-4 text-[14px]">
+        <dt className="muted">Pace when new, vs medium</dt><dd className="num text-right">{signed(offset, 2)} s</dd>
+        <dt className="muted">Wear before the cliff</dt><dd className="num text-right">{signed(b1, 3)} s/lap</dd>
+        <dt className="muted">Cliff after</dt><dd className="num text-right">{breakpoint} laps</dd>
+        <dt className="muted">Extra wear after it</dt><dd className="num text-right">{signed(b2, 3)} s/lap</dd>
       </dl>
-      <p className="muted text-[13px] mt-3">
+      {b1 < 0 && (
+        <p className="muted text-[13px] mt-3">Laps get slightly quicker at first: the tyre is still coming in, which
+          the fit reads as negative wear.</p>
+      )}
+      <p className="muted text-[13px] mt-3 border-t border-[var(--rule)] pt-3">
         {c.n_stints
-          ? `${c.n_stints} stints here. The estimate is ${pooled}% pooled toward the ${era} average for ${c.pooled_toward}.`
+          ? `${c.n_stints} stints at this circuit; ${pooled}% of the estimate is borrowed from the ${era} average for ${c.pooled_toward}.`
           : `No stints on this tyre here, so the ${era} average for ${c.pooled_toward} is used.`}
       </p>
     </div>
@@ -41,18 +49,18 @@ function Curves({ era, circuit }) {
         return (
           <div className="flex flex-col gap-6">
             <header>
-              <h1 className="text-[40px] md:text-[52px] font-bold leading-none">{d.name}</h1>
-              <p className="muted mt-2 reading">
-                Lines are the fitted wear curves with an 80% band from re-sampling races. Dots are real clean laps,
-                fuel-corrected and aligned to the curve at the start of each stint.
+              <h1 className="text-[40px] md:text-[56px] font-bold leading-[0.95]">{d.name}</h1>
+              <p className="muted mt-3 reading">
+                How much slower each lap gets as a tyre ages. Lines are the fitted curves, shaded bands the 80% range
+                from re-fitting on resampled races, and dots real clean laps with the fuel effect removed.
               </p>
             </header>
             <div className="flex flex-wrap gap-2" role="group" aria-label="Tyres shown">
               {labels.map((l) => (
                 <button key={l} type="button" aria-pressed={shown.includes(l)}
-                        className={`btn flex items-center gap-2 ${shown.includes(l) ? '' : 'opacity-50'}`}
+                        className={`btn flex items-center gap-2 ${shown.includes(l) ? 'border-[var(--muted)]' : 'opacity-45'}`}
                         onClick={() => setShown((s) => (s.includes(l) ? s.filter((x) => x !== l) : [...s, l]))}>
-                  <span className="w-3 h-3 rounded-full" style={{ background: COMPOUND_COLORS[l] }} />
+                  <TyreGlyph compound={l} size={18} />
                   {COMPOUND_NAMES[l]}
                 </button>
               ))}
@@ -78,14 +86,14 @@ export default function TireModel() {
   const list = circuits.data || [];
   const selected = list.find((c) => c.id === params.get('circuit')) || list.find((c) => c.id === 'monza') || list[0];
   if (erasError) return <ErrorState error={erasError} onRetry={retryEras} />;
-  if (!era) return <LoadingState />;
+  if (circuits.error) return <ErrorState error={circuits.error} onRetry={circuits.retry} />;
+  if (!era || (!circuits.data && circuits.loading)) return <LoadingState label="Loading circuits" />;
+  const items = list.map((c) => ({ id: c.id, title: c.name,
+                                   sub: `${c.country}, ${c.n_races} ${c.n_races === 1 ? 'race' : 'races'} of data` }));
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-6 lg:gap-8">
-      <AsyncView state={circuits} label="Loading circuits">
-        {(cs) => <CircuitPicker circuits={cs} value={selected?.id}
-                                onChange={(id) => { const n = new URLSearchParams(params); n.set('circuit', id); setParams(n); }} />}
-      </AsyncView>
-      <div className="min-w-0">{selected && <Curves era={era} circuit={selected.id} />}</div>
-    </div>
+    <RailLayout label="Circuit" items={items} value={selected?.id}
+                onChange={(id) => { const n = new URLSearchParams(params); n.set('circuit', id); setParams(n); }}>
+      {selected && <Curves era={era} circuit={selected.id} />}
+    </RailLayout>
   );
 }
