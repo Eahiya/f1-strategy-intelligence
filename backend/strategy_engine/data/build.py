@@ -70,7 +70,8 @@ def build_lap_table(ref: RaceRef, raw: RawRace, era: str) -> pd.DataFrame:
         pos = res.get("position")
         rows.append({
             "season": ref.season, "round": ref.round, "era": era, "circuit": ref.circuit,
-            "session_key": ref.session_key, "driver": drv.get("name_acronym") or str(num),
+            "session_key": ref.session_key, "circuit_name": ref.circuit_name,
+            "country": ref.country, "driver": drv.get("name_acronym") or str(num),
             "team": drv.get("team_name") or (res.get("Constructor") or {}).get("name", ""),
             "lap": lap, "lap_time": l.get("lap_duration"),
             "compound": (stint or {}).get("compound") or "UNKNOWN", "grade": None,

@@ -17,6 +17,7 @@ class RaceRef:
     circuit_name: str
     country: str
     date: str
+    wiki_url: str = ""
 
 
 @dataclass
@@ -62,7 +63,8 @@ def discover_races(openf1, jolpica, seasons: List[int], today: date) -> List[Rac
                 season=season, round=int(match["round"]), session_key=s["session_key"],
                 meeting_key=s["meeting_key"], circuit=circuit_slug(s["circuit_short_name"]),
                 circuit_name=match.get("raceName", s["circuit_short_name"]),
-                country=s.get("country_name", ""), date=str(day)))
+                country=s.get("country_name", ""), date=str(day),
+                wiki_url=match.get("url", "")))
     return sorted(races, key=lambda r: (r.season, r.round))
 
 
