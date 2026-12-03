@@ -1,7 +1,7 @@
 {
-  "name": "F1 Strategy Intelligence",
-  "short_name": "F1 Strategy",
-  "description": "Elite AI-powered F1 race strategy optimization system",
+  "name": "Pitwall: F1 race strategy",
+  "short_name": "Pitwall",
+  "description": "F1 race strategy from real lap data",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0a0a0f",
@@ -9,7 +9,11 @@
   "orientation": "portrait",
   "scope": "/",
   "lang": "en",
-  "categories": ["sports", "productivity", "utilities"],
+  "categories": [
+    "sports",
+    "productivity",
+    "utilities"
+  ],
   "icons": [
     {
       "src": "/icons/download.png",
@@ -62,18 +66,28 @@
   ],
   "shortcuts": [
     {
-      "name": "Quick Simulation",
-      "short_name": "Simulate",
-      "description": "Run a quick strategy simulation",
-      "url": "/quick",
-      "icons": [{ "src": "/icons/download.png", "sizes": "96x96" }]
+      "name": "Strategy Lab",
+      "short_name": "Strategy",
+      "description": "Best plan for a circuit",
+      "url": "/lab",
+      "icons": [
+        {
+          "src": "/icons/download.png",
+          "sizes": "96x96"
+        }
+      ]
     },
     {
-      "name": "Dashboard",
-      "short_name": "Dashboard",
-      "description": "View strategy dashboard",
-      "url": "/",
-      "icons": [{ "src": "/icons/download.png", "sizes": "96x96" }]
+      "name": "Race Replay",
+      "short_name": "Replay",
+      "description": "Model plan against the top ten",
+      "url": "/replay",
+      "icons": [
+        {
+          "src": "/icons/download.png",
+          "sizes": "96x96"
+        }
+      ]
     }
   ]
 }
