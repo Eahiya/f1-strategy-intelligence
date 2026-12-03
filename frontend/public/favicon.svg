@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Pitwall">
+  <circle cx="256" cy="256" r="252" fill="#07090b"/>
+  <circle cx="256" cy="256" r="198" fill="none" stroke="#e10600" stroke-width="44"/>
+  <circle cx="256" cy="256" r="160" fill="#1c2228"/>
+  <path fill="#E9ECEF" fill-rule="evenodd" d="M184 152H270A66 66 0 0 1 270 284H232V360H184Z M232 196H266A22 22 0 0 1 266 240H232Z"/>
+</svg>

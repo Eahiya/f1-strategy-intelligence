@@ -4,8 +4,8 @@
   "description": "F1 race strategy from real lap data",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0a0a0f",
-  "theme_color": "#e10600",
+  "background_color": "#0e1114",
+  "theme_color": "#0e1114",
   "orientation": "portrait",
   "scope": "/",
   "lang": "en",
@@ -16,52 +16,25 @@
   ],
   "icons": [
     {
-      "src": "/icons/download.png",
-      "sizes": "72x72",
-      "type": "image/png",
-      "purpose": "maskable any"
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
     },
     {
-      "src": "/icons/download.png",
-      "sizes": "96x96",
-      "type": "image/png",
-      "purpose": "maskable any"
-    },
-    {
-      "src": "/icons/download.png",
-      "sizes": "128x128",
-      "type": "image/png",
-      "purpose": "maskable any"
-    },
-    {
-      "src": "/icons/download.png",
-      "sizes": "144x144",
-      "type": "image/png",
-      "purpose": "maskable any"
-    },
-    {
-      "src": "/icons/download.png",
-      "sizes": "152x152",
-      "type": "image/png",
-      "purpose": "maskable any"
-    },
-    {
-      "src": "/icons/download.png",
+      "src": "/icons/icon-192.png",
       "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "maskable any"
+      "type": "image/png"
     },
     {
-      "src": "/icons/download.png",
-      "sizes": "384x384",
-      "type": "image/png",
-      "purpose": "maskable any"
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
     },
     {
-      "src": "/icons/download.png",
+      "src": "/icons/maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "maskable any"
+      "purpose": "maskable"
     }
   ],
   "shortcuts": [
@@ -72,8 +45,8 @@
       "url": "/lab",
       "icons": [
         {
-          "src": "/icons/download.png",
-          "sizes": "96x96"
+          "src": "/icons/icon-192.png",
+          "sizes": "192x192"
         }
       ]
     },
@@ -84,8 +57,8 @@
       "url": "/replay",
       "icons": [
         {
-          "src": "/icons/download.png",
-          "sizes": "96x96"
+          "src": "/icons/icon-192.png",
+          "sizes": "192x192"
         }
       ]
     }
