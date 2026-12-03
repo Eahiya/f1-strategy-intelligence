@@ -1,0 +1,40 @@
+name: Strategy engine
+
+on:
+  push:
+    paths:
+      - 'backend/strategy_engine/**'
+      - 'frontend/**'
+      - '.github/workflows/engine.yml'
+  pull_request:
+    paths:
+      - 'backend/strategy_engine/**'
+      - 'frontend/**'
+
+jobs:
+  engine-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install engine dependencies
+        run: pip install pandas==2.2.0 numpy==1.26.3 scikit-learn==1.4.0 lightgbm==4.3.0 pyarrow==23.0.1 httpx==0.26.0 fastapi==0.109.0 pydantic==2.6.0 pytest==8.0.0
+      - name: Run engine tests
+        working-directory: backend
+        run: pytest strategy_engine/tests -q
+
+  frontend-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+        working-directory: frontend
+      - run: CI=true npm run build
+        working-directory: frontend

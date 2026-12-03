@@ -1,0 +1,76 @@
+// Smoke test for the v2 screens. Uses the globally installed `playwright` package.
+// Usage: BASE_URL=http://localhost:3000 node scripts/smoke.mjs
+import { createRequire } from 'module';
+
+const require = createRequire(import.meta.url);
+const { chromium } = require('playwright');
+
+const BASE = (process.env.BASE_URL || 'http://localhost:3000').replace(/\/$/, '');
+const ERAS = (process.env.ERAS || '2026,2023-2025').split(',');
+const PAGES = ['/lab', '/tires', '/replay', '/report'];
+const BAD = /\bNaN\b|\bundefined\b|\bnull\b|Infinity/;
+
+const failures = [];
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+page.on('pageerror', (e) => failures.push(`page error: ${e.message}`));
+
+for (const era of ERAS) {
+  for (const path of PAGES) {
+    const url = `${BASE}${path}?era=${era}`;
+    await page.goto(url, { waitUntil: 'networkidle' });
+    await page.waitForTimeout(1500);
+    await page.waitForFunction(() => !document.querySelector('[role="status"]'), null, { timeout: 30000 }).catch(() => {
+      failures.push(`${url}: still loading after 30 s`);
+    });
+    const text = await page.locator('main').innerText();
+    if (BAD.test(text)) failures.push(`${url}: placeholder value found: "${text.match(BAD)[0]}"`);
+    if (await page.locator('[data-testid="error-state"]').count()) failures.push(`${url}: error state shown`);
+    if (text.trim().length < 200) failures.push(`${url}: page looks empty`);
+    console.log(`checked ${url}`);
+  }
+}
+
+const settle = async () => {
+  await page.waitForTimeout(800);
+  await page.waitForFunction(() => !document.querySelector('[role="status"]'), null, { timeout: 30000 }).catch(() => {});
+};
+const navigate = async (path) => {
+  await page.evaluate((p) => { window.history.pushState({}, '', p); window.dispatchEvent(new PopStateEvent('popstate')); }, path);
+  await settle();
+};
+
+// A pit lap typed for a long race must not carry over to a shorter one.
+await page.goto(`${BASE}/lab?era=2023-2025&circuit=monte-carlo`, { waitUntil: 'networkidle' });
+await settle();
+await page.locator('input[type="number"]').first().fill('60');
+await navigate('/lab?era=2023-2025&circuit=spa-francorchamps');
+await page.getByRole('button', { name: 'Simulate plan' }).click();
+await settle();
+if (await page.locator('[role="alert"]').count()) {
+  failures.push(`own plan after a circuit change: ${await page.locator('[role="alert"]').first().innerText()}`);
+}
+console.log('checked own plan resets on a circuit change');
+
+// Switching era on Race Replay shows a race from the new era; a malformed race id falls back.
+await page.goto(`${BASE}/replay?era=2023-2025&race=2024-8`, { waitUntil: 'networkidle' });
+await settle();
+await page.getByRole('radio', { name: '2026 cars' }).click();
+await settle();
+const sub = await page.locator('main header .muted').first().innerText().catch(() => '');
+if (!sub.startsWith('2026')) failures.push(`replay after era switch shows "${sub}", expected a 2026 race`);
+await page.goto(`${BASE}/replay?era=2026&race=x`, { waitUntil: 'networkidle' });
+await settle();
+if (!(await page.locator('main h1').count())) failures.push('replay with a malformed race id shows no race');
+console.log('checked replay follows the era');
+
+await page.goto(`${BASE}/legacy`, { waitUntil: 'networkidle' });
+if (!page.url().endsWith('/lab')) failures.push(`/legacy: expected a redirect to /lab, got ${page.url()}`);
+console.log('checked /legacy redirects to /lab');
+
+await browser.close();
+if (failures.length) {
+  console.error(`\n${failures.length} problem(s):\n- ${failures.join('\n- ')}`);
+  process.exit(1);
+}
+console.log('\nAll screens OK');

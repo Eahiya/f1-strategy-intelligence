@@ -1,0 +1,51 @@
+{
+ "races": 92,
+ "steps": [
+  {
+   "remaining": 101247,
+   "removed": 1876,
+   "step": "lap1"
+  },
+  {
+   "remaining": 97588,
+   "removed": 3659,
+   "step": "pit_in"
+  },
+  {
+   "remaining": 94215,
+   "removed": 3373,
+   "step": "pit_out"
+  },
+  {
+   "remaining": 93958,
+   "removed": 257,
+   "step": "null_time"
+  },
+  {
+   "remaining": 89233,
+   "removed": 4725,
+   "step": "track_status"
+  },
+  {
+   "remaining": 87364,
+   "removed": 1869,
+   "step": "restart"
+  },
+  {
+   "remaining": 83783,
+   "removed": 3581,
+   "step": "wet_compound"
+  },
+  {
+   "remaining": 79922,
+   "removed": 3861,
+   "step": "wet_race"
+  },
+  {
+   "remaining": 79411,
+   "removed": 511,
+   "step": "outlier"
+  }
+ ],
+ "total_laps": 103123
+}

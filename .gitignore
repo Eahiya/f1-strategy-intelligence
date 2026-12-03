@@ -107,3 +107,5 @@ data/*.pkl
 # =========================
 monitoring/data/
 monitoring/grafana/data/
+.superpowers/
+backend/data/raw/
