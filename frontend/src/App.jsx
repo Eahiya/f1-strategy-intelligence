@@ -13,6 +13,12 @@ import SyntheticBanner from './notifications/SyntheticBanner';
 import ErrorBoundary from './components/ErrorBoundary';
 import { NavigationSidebar } from './components/f1';
 import DashboardContent from './pages/Dashboard';
+import './v2/v2.css';
+import AppShell from './v2/components/AppShell';
+import StrategyLab from './v2/pages/StrategyLab';
+import TireModel from './v2/pages/TireModel';
+import RaceReplay from './v2/pages/RaceReplay';
+import ModelReport from './v2/pages/ModelReport';
 import { LiveRaceWeekend, HeadToHeadComparison, WeatherForecastPanel, MultiCarSimulation, OpponentAnalysisPanel, HistoricalStrategyBrowser } from './components/f1';
 
 const TAB_COMPONENTS = {
@@ -50,28 +56,41 @@ const DashboardWithNav = () => {
   );
 };
 
-const App = () => {
-  return (
-    <ErrorBoundary>
-      <SettingsProvider>
-        <NotificationProvider>
-          <AuthProvider>
-            <RaceProvider>
-              <SyntheticBannerProvider>
-                <Router>
-                <Routes>
-                  <Route path="/" element={<DashboardWithNav />} />
-                  <Route path="*" element={<Navigate to="/" replace />} />
-                </Routes>
-              </Router>
-              <SyntheticBanner />
-            </SyntheticBannerProvider>
-            </RaceProvider>
-          </AuthProvider>
-        </NotificationProvider>
-      </SettingsProvider>
-    </ErrorBoundary>
-  );
-};
+const LegacyApp = () => (
+  <SettingsProvider>
+    <NotificationProvider>
+      <AuthProvider>
+        <RaceProvider>
+          <SyntheticBannerProvider>
+            <DashboardWithNav />
+            <SyntheticBanner />
+          </SyntheticBannerProvider>
+        </RaceProvider>
+      </AuthProvider>
+    </NotificationProvider>
+  </SettingsProvider>
+);
+
+const page = (Component) => (
+  <AppShell>
+    <Component />
+  </AppShell>
+);
+
+const App = () => (
+  <ErrorBoundary>
+    <Router>
+      <Routes>
+        <Route path="/" element={<Navigate to="/lab" replace />} />
+        <Route path="/lab" element={page(StrategyLab)} />
+        <Route path="/tires" element={page(TireModel)} />
+        <Route path="/replay" element={page(RaceReplay)} />
+        <Route path="/report" element={page(ModelReport)} />
+        <Route path="/legacy/*" element={<LegacyApp />} />
+        <Route path="*" element={<Navigate to="/lab" replace />} />
+      </Routes>
+    </Router>
+  </ErrorBoundary>
+);
 
 export default App;

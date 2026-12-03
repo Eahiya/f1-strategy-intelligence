@@ -1,0 +1,60 @@
+@import url('https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap');
+
+.v2 {
+  --bg: #111316;
+  --panel: #191c20;
+  --panel-2: #20242a;
+  --rule: #2b3036;
+  --text: #e7e9ec;
+  --muted: #8e959e;
+  --red: #e10600;
+  --good: #5ccf8a;
+  --bad: #ff7a6b;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Barlow', system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  min-height: 100vh;
+}
+.v2 h1, .v2 h2, .v2 h3, .v2 .display {
+  font-family: 'Barlow Semi Condensed', 'Barlow', sans-serif;
+  letter-spacing: 0.005em;
+}
+.v2 .num {
+  font-family: 'Barlow Semi Condensed', 'Barlow', sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.v2 .panel {
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+}
+.v2 .muted { color: var(--muted); }
+.v2 a { color: inherit; }
+.v2 :focus-visible { outline: 2px solid var(--red); outline-offset: 2px; border-radius: 4px; }
+.v2 input[type='range'] { accent-color: var(--red); width: 100%; }
+.v2 select, .v2 .field {
+  background: var(--panel-2);
+  border: 1px solid var(--rule);
+  color: var(--text);
+  border-radius: 6px;
+  padding: 6px 10px;
+}
+.v2 .btn {
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: 6px 14px;
+  background: var(--panel-2);
+  color: var(--text);
+  font-weight: 500;
+}
+.v2 .btn:hover { border-color: var(--muted); }
+.v2 .btn-primary { background: var(--red); border-color: var(--red); color: #fff; }
+.v2 .btn-primary:hover { background: #c40500; }
+.v2 .reading { max-width: 68ch; }
+.v2 .recharts-cartesian-axis-tick text { fill: var(--muted); font-size: 12px; }
+.v2 .recharts-text.recharts-label { fill: var(--muted); font-size: 12px; }
+@media (prefers-reduced-motion: reduce) {
+  .v2 * { transition: none !important; animation: none !important; }
+}
