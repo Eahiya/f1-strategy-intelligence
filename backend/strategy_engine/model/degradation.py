@@ -196,9 +196,14 @@ def fit_model(laps: pd.DataFrame, facts: dict, exclude_session: Optional[int] = 
                 if len(entries) >= 2:
                     sample = [entries[i] for i in rng.integers(0, len(entries), len(entries))]
                     e_est = _circuit_estimate(sample)[0]
+                    # Offsets come only from races that identify them, as in the point estimate.
+                    valid = [e for e in sample if e.get("offset_valid", True)]
+                    e_est["offset"] = _circuit_estimate(valid)[0]["offset"] if valid else est["offset"]
                 else:
                     e = entries[0]
                     e_est = {p: e[p] + rng.normal(0, e[f"se_{p}"]) for p in PARAMS}
+                    if not e.get("offset_valid", True):
+                        e_est["offset"] = est["offset"]
                 draws.append([round(float(weights[p] * (e_est[p] if est[p] is not None else g[p])
                                            + (1 - weights[p]) * g[p]), 5) for p in PARAMS])
             boots.setdefault(c, {})[label] = draws
