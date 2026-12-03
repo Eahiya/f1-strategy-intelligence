@@ -380,7 +380,7 @@
      "SOFT"
     ],
     "label": "H-H-S",
-    "mean": 5687.455,
+    "mean": 5675.491,
     "pit_laps": [
      20,
      40
@@ -11301,7 +11301,7 @@
    ],
    "circuit": "sakhir",
    "era": "2023-2025",
-   "first_stop_error": 13.0,
+   "first_stop_error": 14.0,
    "lap_mae": 0.7952,
    "name": "Bahrain Grand Prix",
    "recommended": {
@@ -11311,10 +11311,10 @@
      "SOFT"
     ],
     "label": "M-M-S",
-    "mean": 5640.752,
+    "mean": 5642.985,
     "pit_laps": [
-     25,
-     50
+     26,
+     52
     ],
     "stops": 2
    },
@@ -21601,7 +21601,7 @@
   }
  ],
  "pit_window": {
-  "mae_laps": 9.66,
+  "mae_laps": 9.67,
   "median_laps": 7.0
  },
  "stop_count": {
