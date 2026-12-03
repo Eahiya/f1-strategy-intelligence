@@ -137,8 +137,8 @@ Leave-one-race-out over the 84 dry races (`backtest.json`).
 | Check | Result |
 |---|---|
 | Stop count matches what most of the top ten did | **57%** of races (47 of 83 with a recorded top ten) |
-| Recommended first stop vs top-ten median first stop | 9.6 laps apart on average, 7 laps median |
-| Real race times inside the simulated 80% range | **68%** of 533 drivers (a calibrated model would give 80%) |
+| Recommended first stop vs top-ten median first stop | 9.7 laps apart on average, 7 laps median |
+| Real race times inside the simulated 80% range | **67%** of 533 drivers (a calibrated model would give 80%) |
 
 Stop-count confusion (rows: what most of the top ten did; columns: model recommendation):
 

@@ -49,8 +49,8 @@ Leave-one-race-out backtest over 84 dry races.
 |---|---|
 | Tyre wear: error predicting lap-by-lap slowdown within a stint | 1.037 s, vs 1.018 s for a linear wear rate, 1.069 s for "no wear" and 0.948 s for a LightGBM challenger |
 | Stop count matches most of the top ten | 57% of races |
-| Recommended first stop vs top-ten median | 9.6 laps apart on average, 7 laps median |
-| Real race times inside the simulated 80% range | 68% (a calibrated model would give 80%) |
+| Recommended first stop vs top-ten median | 9.7 laps apart on average, 7 laps median |
+| Real race times inside the simulated 80% range | 67% (a calibrated model would give 80%) |
 
 ## Limitations
 

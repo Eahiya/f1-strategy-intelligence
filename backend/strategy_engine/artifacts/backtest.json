@@ -1,6 +1,6 @@
 {
  "calibration": {
-  "inside_p10_p90": 0.6811,
+  "inside_p10_p90": 0.6717,
   "n": 533
  },
  "excluded": [
@@ -96,7 +96,7 @@
   "The recommended stop count differed from what most top-10 finishers did in 37 races (e.g. 2023 Australian Grand Prix, 2023 Canadian Grand Prix, 2023 Austrian Grand Prix, 2023 Japanese Grand Prix, 2023 Qatar Grand Prix, 2023 United States Grand Prix, 2023 S\u00e3o Paulo Grand Prix, 2023 Las Vegas Grand Prix).",
   "The LightGBM challenger predicts within-stint lap-time change more accurately (MAE 0.948 s vs 1.037 s), but it has no explicit tyre curve, so the parametric model is used for simulation.",
   "The parametric tyre model does not beat the linear baseline on held-out lap-time change (MAE 1.037 s vs 1.018 s): within-stint change is small next to lap-to-lap noise, and long stints flatten out more than a fitted curve expects.",
-  "The simulated race-time range is too narrow: 68% of actual race times fell inside p10-p90, where a calibrated model would hold 80%.",
+  "The simulated race-time range is too narrow: 67% of actual race times fell inside p10-p90, where a calibrated model would hold 80%.",
   "Fuel effect and cliff breakpoints are estimated once per era on all races, so held-out races share those two quantities with training (mild optimism).",
   "Safety-car timing is random in the simulation; real teams react to the actual safety car, which explains many stop-count mismatches."
  ],
@@ -1130,7 +1130,7 @@
      "MEDIUM"
     ],
     "label": "H-M",
-    "mean": 5618.821,
+    "mean": 5618.779,
     "pit_laps": [
      29
     ],
@@ -2396,10 +2396,10 @@
    "recommended": {
     "compounds": [
      "HARD",
-     "MEDIUM"
+     "SOFT"
     ],
-    "label": "H-M",
-    "mean": 5069.905,
+    "label": "H-S",
+    "mean": 5066.299,
     "pit_laps": [
      28
     ],
@@ -2940,19 +2940,19 @@
    ],
    "circuit": "spa-francorchamps",
    "era": "2023-2025",
-   "first_stop_error": 6.5,
+   "first_stop_error": 7.5,
    "lap_mae": 1.7806,
    "name": "Belgian Grand Prix",
    "recommended": {
     "compounds": [
+     "SOFT",
      "HARD",
-     "MEDIUM",
      "HARD"
     ],
-    "label": "H-M-H",
-    "mean": 4751.771,
+    "label": "S-H-H",
+    "mean": 4751.639,
     "pit_laps": [
-     19,
+     5,
      24
     ],
     "stops": 2
@@ -4294,7 +4294,7 @@
      "MEDIUM"
     ],
     "label": "S-M",
-    "mean": 5659.2,
+    "mean": 5659.245,
     "pit_laps": [
      24
     ],
@@ -4881,7 +4881,7 @@
      "HARD"
     ],
     "label": "S-H-H",
-    "mean": 5420.449,
+    "mean": 5420.446,
     "pit_laps": [
      11,
      42
@@ -6750,18 +6750,18 @@
    ],
    "circuit": "shanghai",
    "era": "2023-2025",
-   "first_stop_error": 29.0,
+   "first_stop_error": 25.0,
    "lap_mae": 0.9724,
    "name": "Chinese Grand Prix",
    "recommended": {
     "compounds": [
      "HARD",
-     "MEDIUM"
+     "SOFT"
     ],
-    "label": "H-M",
-    "mean": 5712.099,
+    "label": "H-S",
+    "mean": 5707.903,
     "pit_laps": [
-     42
+     38
     ],
     "stops": 1
    },
@@ -7205,7 +7205,7 @@
      "MEDIUM"
     ],
     "label": "H-M",
-    "mean": 5314.924,
+    "mean": 5314.943,
     "pit_laps": [
      29
     ],
@@ -9195,7 +9195,7 @@
      "MEDIUM"
     ],
     "label": "H-M",
-    "mean": 5576.081,
+    "mean": 5576.046,
     "pit_laps": [
      38
     ],
@@ -9629,7 +9629,7 @@
      "MEDIUM"
     ],
     "label": "S-M",
-    "mean": 5735.977,
+    "mean": 5736.028,
     "pit_laps": [
      28
     ],
@@ -10803,20 +10803,20 @@
    ],
    "circuit": "shanghai",
    "era": "2023-2025",
-   "first_stop_error": 2.5,
+   "first_stop_error": 5.5,
    "lap_mae": 1.0764,
    "name": "Chinese Grand Prix",
    "recommended": {
     "compounds": [
-     "MEDIUM",
+     "SOFT",
      "HARD",
      "HARD"
     ],
-    "label": "M-H-H",
-    "mean": 5885.305,
+    "label": "S-H-H",
+    "mean": 5875.932,
     "pit_laps": [
-     12,
-     34
+     20,
+     38
     ],
     "stops": 2
    },
@@ -12293,10 +12293,10 @@
    "recommended": {
     "compounds": [
      "MEDIUM",
-     "SOFT"
+     "HARD"
     ],
-    "label": "M-S",
-    "mean": 6176.194,
+    "label": "M-H",
+    "mean": 6173.955,
     "pit_laps": [
      73
     ],
@@ -13454,7 +13454,7 @@
      "HARD"
     ],
     "label": "S-H",
-    "mean": 4859.888,
+    "mean": 4859.856,
     "pit_laps": [
      12
     ],
@@ -13953,20 +13953,20 @@
    ],
    "circuit": "zandvoort",
    "era": "2023-2025",
-   "first_stop_error": 1.0,
+   "first_stop_error": 2.0,
    "lap_mae": 0.6219,
    "name": "Dutch Grand Prix",
    "recommended": {
     "compounds": [
-     "HARD",
-     "MEDIUM",
+     "SOFT",
+     "SOFT",
      "HARD"
     ],
-    "label": "H-M-H",
-    "mean": 5690.977,
+    "label": "S-S-H",
+    "mean": 5680.21,
     "pit_laps": [
-     24,
-     49
+     25,
+     50
     ],
     "stops": 2
    },
@@ -14834,11 +14834,11 @@
    "name": "United States Grand Prix",
    "recommended": {
     "compounds": [
-     "MEDIUM",
-     "HARD"
+     "SOFT",
+     "MEDIUM"
     ],
-    "label": "M-H",
-    "mean": 5735.673,
+    "label": "S-M",
+    "mean": 5735.532,
     "pit_laps": [
      27
     ],
@@ -15359,7 +15359,7 @@
      "SOFT"
     ],
     "label": "H-H-S",
-    "mean": 5572.212,
+    "mean": 5572.201,
     "pit_laps": [
      26,
      53
@@ -21601,7 +21601,7 @@
   }
  ],
  "pit_window": {
-  "mae_laps": 9.64,
+  "mae_laps": 9.66,
   "median_laps": 7.0
  },
  "stop_count": {
