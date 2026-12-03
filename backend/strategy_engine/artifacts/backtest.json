@@ -1,6 +1,6 @@
 {
  "calibration": {
-  "inside_p10_p90": 0.6585,
+  "inside_p10_p90": 0.6811,
   "n": 533
  },
  "excluded": [
@@ -86,17 +86,17 @@
    "rmse": 1.383
   },
   "model": {
-   "mae": 1.0445,
+   "mae": 1.037,
    "n": 75122,
-   "rmse": 1.4885
+   "rmse": 1.4909
   }
  },
  "limitations": [
   "8 of 92 races were excluded from fitting and evaluation (wet running or no clean laps).",
-  "The recommended stop count differed from what most top-10 finishers did in 46 races (e.g. 2023 Saudi Arabian Grand Prix, 2023 Australian Grand Prix, 2023 Azerbaijan Grand Prix, 2023 Austrian Grand Prix, 2023 British Grand Prix, 2023 Hungarian Grand Prix, 2023 Belgian Grand Prix, 2023 Italian Grand Prix).",
-  "The LightGBM challenger predicts within-stint lap-time change more accurately (MAE 0.948 s vs 1.044 s), but it has no explicit tyre curve, so the parametric model is used for simulation.",
-  "The parametric tyre model does not beat the linear baseline on held-out lap-time change (MAE 1.044 s vs 1.018 s): within-stint change is small next to lap-to-lap noise, and long stints flatten out more than a fitted curve expects.",
-  "The simulated race-time range is too narrow: 66% of actual race times fell inside p10-p90, where a calibrated model would hold 80%.",
+  "The recommended stop count differed from what most top-10 finishers did in 44 races (e.g. 2023 Saudi Arabian Grand Prix, 2023 Australian Grand Prix, 2023 Miami Grand Prix, 2023 Austrian Grand Prix, 2023 British Grand Prix, 2023 Italian Grand Prix, 2023 Singapore Grand Prix, 2023 Japanese Grand Prix).",
+  "The LightGBM challenger predicts within-stint lap-time change more accurately (MAE 0.948 s vs 1.037 s), but it has no explicit tyre curve, so the parametric model is used for simulation.",
+  "The parametric tyre model does not beat the linear baseline on held-out lap-time change (MAE 1.037 s vs 1.018 s): within-stint change is small next to lap-to-lap noise, and long stints flatten out more than a fitted curve expects.",
+  "The simulated race-time range is too narrow: 68% of actual race times fell inside p10-p90, where a calibrated model would hold 80%.",
   "Fuel effect and cliff breakpoints are estimated once per era on all races, so held-out races share those two quantities with training (mild optimism).",
   "Safety-car timing is random in the simulation; real teams react to the actual safety car, which explains many stop-count mismatches."
  ],
@@ -370,8 +370,8 @@
    ],
    "circuit": "sakhir",
    "era": "2023-2025",
-   "first_stop_error": 11.0,
-   "lap_mae": 0.6066,
+   "first_stop_error": 7.0,
+   "lap_mae": 0.4977,
    "name": "Bahrain Grand Prix",
    "recommended": {
     "compounds": [
@@ -380,10 +380,10 @@
      "SOFT"
     ],
     "label": "H-H-S",
-    "mean": 5652.879,
+    "mean": 5687.455,
     "pit_laps": [
-     24,
-     48
+     20,
+     40
     ],
     "stops": 2
    },
@@ -424,8 +424,8 @@
    ],
    "circuit": "jeddah",
    "era": "2023-2025",
-   "first_stop_error": 21.0,
-   "lap_mae": 1.5225,
+   "first_stop_error": 25.0,
+   "lap_mae": 1.2442,
    "name": "Saudi Arabian Grand Prix",
    "recommended": {
     "compounds": [
@@ -433,9 +433,9 @@
      "MEDIUM"
     ],
     "label": "H-M",
-    "mean": 4876.093,
+    "mean": 4847.576,
     "pit_laps": [
-     30
+     26
     ],
     "stops": 1
    },
@@ -556,20 +556,22 @@
    ],
    "circuit": "melbourne",
    "era": "2023-2025",
-   "first_stop_error": 16.0,
-   "lap_mae": 1.3859,
+   "first_stop_error": 44.0,
+   "lap_mae": 2.1542,
    "name": "Australian Grand Prix",
    "recommended": {
     "compounds": [
-     "HARD",
+     "MEDIUM",
+     "SOFT",
      "SOFT"
     ],
-    "label": "H-S",
-    "mean": 5062.216,
+    "label": "M-S-S",
+    "mean": 5072.45,
     "pit_laps": [
-     43
+     15,
+     36
     ],
-    "stops": 1
+    "stops": 2
    },
    "round": 3,
    "season": 2023,
@@ -779,27 +781,25 @@
    ],
    "circuit": "baku",
    "era": "2023-2025",
-   "first_stop_error": 9.0,
-   "lap_mae": 1.2568,
+   "first_stop_error": 18.0,
+   "lap_mae": 0.6464,
    "name": "Azerbaijan Grand Prix",
    "recommended": {
     "compounds": [
-     "MEDIUM",
-     "MEDIUM",
-     "SOFT"
+     "HARD",
+     "MEDIUM"
     ],
-    "label": "M-M-S",
-    "mean": 5641.946,
+    "label": "H-M",
+    "mean": 5618.821,
     "pit_laps": [
-     20,
-     39
+     29
     ],
-    "stops": 2
+    "stops": 1
    },
    "round": 4,
    "season": 2023,
    "session_key": 9070,
-   "stop_match": false
+   "stop_match": true
   },
   {
    "actual_first_stop_median": 58.0,
@@ -833,27 +833,25 @@
    ],
    "circuit": "miami",
    "era": "2023-2025",
-   "first_stop_error": 46.0,
-   "lap_mae": 0.9123,
+   "first_stop_error": 34.0,
+   "lap_mae": 0.8971,
    "name": "Miami Grand Prix",
    "recommended": {
     "compounds": [
      "SOFT",
-     "HARD",
      "HARD"
     ],
-    "label": "S-H-H",
-    "mean": 5503.159,
+    "label": "S-H",
+    "mean": 5475.876,
     "pit_laps": [
-     12,
-     35
+     24
     ],
-    "stops": 2
+    "stops": 1
    },
    "round": 5,
    "season": 2023,
    "session_key": 9078,
-   "stop_match": true
+   "stop_match": false
   },
   {
    "actual_first_stop_median": 19.0,
@@ -1112,20 +1110,20 @@
    ],
    "circuit": "catalunya",
    "era": "2023-2025",
-   "first_stop_error": 7.0,
-   "lap_mae": 0.6958,
+   "first_stop_error": 6.0,
+   "lap_mae": 0.6936,
    "name": "Spanish Grand Prix",
    "recommended": {
     "compounds": [
-     "HARD",
-     "HARD",
+     "MEDIUM",
+     "SOFT",
      "SOFT"
     ],
-    "label": "H-H-S",
-    "mean": 5370.399,
+    "label": "M-S-S",
+    "mean": 5399.526,
     "pit_laps": [
-     26,
-     51
+     25,
+     46
     ],
     "stops": 2
    },
@@ -1173,21 +1171,21 @@
    "circuit": "montreal",
    "era": "2023-2025",
    "first_stop_error": 53.0,
-   "lap_mae": 0.9724,
+   "lap_mae": 0.9974,
    "name": "Canadian Grand Prix",
    "recommended": {
     "compounds": [
-     "MEDIUM",
-     "MEDIUM",
      "SOFT",
-     "SOFT"
+     "SOFT",
+     "SOFT",
+     "MEDIUM"
     ],
-    "label": "M-M-S-S",
-    "mean": 5561.915,
+    "label": "S-S-S-M",
+    "mean": 5564.51,
     "pit_laps": [
      18,
      36,
-     53
+     54
     ],
     "stops": 3
    },
@@ -1241,7 +1239,7 @@
    "circuit": "spielberg",
    "era": "2023-2025",
    "first_stop_error": 58.0,
-   "lap_mae": 0.5558,
+   "lap_mae": 0.5263,
    "name": "Austrian Grand Prix",
    "recommended": {
     "compounds": [
@@ -1251,7 +1249,7 @@
      "MEDIUM"
     ],
     "label": "S-S-S-M",
-    "mean": 5186.016,
+    "mean": 5180.851,
     "pit_laps": [
      14,
      28,
@@ -1548,29 +1546,27 @@
    ],
    "circuit": "hungaroring",
    "era": "2023-2025",
-   "first_stop_error": 4.0,
-   "lap_mae": 0.7531,
+   "first_stop_error": 2.0,
+   "lap_mae": 0.7463,
    "name": "Hungarian Grand Prix",
    "recommended": {
     "compounds": [
-     "HARD",
      "SOFT",
-     "SOFT",
-     "SOFT"
+     "MEDIUM",
+     "MEDIUM"
     ],
-    "label": "H-S-S-S",
-    "mean": 5841.711,
+    "label": "S-M-M",
+    "mean": 5829.938,
     "pit_laps": [
-     22,
-     38,
-     54
+     16,
+     43
     ],
-    "stops": 3
+    "stops": 2
    },
    "round": 11,
    "season": 2023,
    "session_key": 9133,
-   "stop_match": false
+   "stop_match": true
   },
   {
    "actual_first_stop_median": 12.5,
@@ -1823,25 +1819,27 @@
    ],
    "circuit": "spa-francorchamps",
    "era": "2023-2025",
-   "first_stop_error": 7.5,
-   "lap_mae": 1.7208,
+   "first_stop_error": 6.5,
+   "lap_mae": 1.7806,
    "name": "Belgian Grand Prix",
    "recommended": {
     "compounds": [
+     "HARD",
      "MEDIUM",
      "HARD"
     ],
-    "label": "M-H",
-    "mean": 4847.833,
+    "label": "H-M-H",
+    "mean": 4751.771,
     "pit_laps": [
-     20
+     19,
+     24
     ],
-    "stops": 1
+    "stops": 2
    },
    "round": 12,
    "season": 2023,
    "session_key": 9141,
-   "stop_match": false
+   "stop_match": true
   },
   {
    "actual_first_stop_median": 52.0,
@@ -2100,18 +2098,18 @@
    ],
    "circuit": "monza",
    "era": "2023-2025",
-   "first_stop_error": 35.0,
-   "lap_mae": 0.8017,
+   "first_stop_error": 22.0,
+   "lap_mae": 0.7951,
    "name": "Italian Grand Prix",
    "recommended": {
     "compounds": [
-     "SOFT",
-     "HARD"
+     "HARD",
+     "MEDIUM"
     ],
-    "label": "S-H",
-    "mean": 4463.894,
+    "label": "H-M",
+    "mean": 4463.217,
     "pit_laps": [
-     17
+     30
     ],
     "stops": 1
    },
@@ -2208,27 +2206,25 @@
    ],
    "circuit": "singapore",
    "era": "2023-2025",
-   "first_stop_error": 50.0,
-   "lap_mae": 1.5542,
+   "first_stop_error": 29.0,
+   "lap_mae": 1.5403,
    "name": "Singapore Grand Prix",
    "recommended": {
     "compounds": [
-     "HARD",
-     "SOFT",
+     "MEDIUM",
      "SOFT"
     ],
-    "label": "H-S-S",
-    "mean": 6154.171,
+    "label": "M-S",
+    "mean": 6120.357,
     "pit_laps": [
-     13,
-     38
+     34
     ],
-    "stops": 2
+    "stops": 1
    },
    "round": 15,
    "season": 2023,
    "session_key": 9165,
-   "stop_match": true
+   "stop_match": false
   },
   {
    "actual_first_stop_median": 54.0,
@@ -2268,8 +2264,8 @@
    ],
    "circuit": "suzuka",
    "era": "2023-2025",
-   "first_stop_error": 30.0,
-   "lap_mae": 0.876,
+   "first_stop_error": 28.0,
+   "lap_mae": 0.8569,
    "name": "Japanese Grand Prix",
    "recommended": {
     "compounds": [
@@ -2277,9 +2273,9 @@
      "HARD"
     ],
     "label": "M-H",
-    "mean": 5116.895,
+    "mean": 5122.065,
     "pit_laps": [
-     24
+     26
     ],
     "stops": 1
    },
@@ -2332,18 +2328,18 @@
    ],
    "circuit": "lusail",
    "era": "2023-2025",
-   "first_stop_error": 36.0,
-   "lap_mae": 0.7875,
+   "first_stop_error": 26.0,
+   "lap_mae": 0.7285,
    "name": "Qatar Grand Prix",
    "recommended": {
     "compounds": [
-     "SOFT",
-     "MEDIUM"
+     "MEDIUM",
+     "HARD"
     ],
-    "label": "S-M",
-    "mean": 5219.407,
+    "label": "M-H",
+    "mean": 5175.305,
     "pit_laps": [
-     22
+     32
     ],
     "stops": 1
    },
@@ -2615,18 +2611,18 @@
    ],
    "circuit": "austin",
    "era": "2023-2025",
-   "first_stop_error": 9.0,
-   "lap_mae": 0.7415,
+   "first_stop_error": 7.0,
+   "lap_mae": 0.7766,
    "name": "United States Grand Prix",
    "recommended": {
     "compounds": [
-     "HARD",
+     "SOFT",
      "MEDIUM"
     ],
-    "label": "H-M",
-    "mean": 5659.602,
+    "label": "S-M",
+    "mean": 5659.2,
     "pit_laps": [
-     26
+     24
     ],
     "stops": 1
    },
@@ -2674,28 +2670,26 @@
    "circuit": "mexico-city",
    "era": "2023-2025",
    "first_stop_error": 52.0,
-   "lap_mae": 0.8935,
+   "lap_mae": 0.9874,
    "name": "Mexico City Grand Prix",
    "recommended": {
     "compounds": [
+     "MEDIUM",
      "SOFT",
-     "SOFT",
-     "SOFT",
-     "MEDIUM"
+     "SOFT"
     ],
-    "label": "S-S-S-M",
-    "mean": 5948.473,
+    "label": "M-S-S",
+    "mean": 5944.23,
     "pit_laps": [
      20,
-     40,
-     61
+     45
     ],
-    "stops": 3
+    "stops": 2
    },
    "round": 19,
    "season": 2023,
    "session_key": 9181,
-   "stop_match": true
+   "stop_match": false
   },
   {
    "actual_first_stop_median": 2.0,
@@ -2977,29 +2971,27 @@
    ],
    "circuit": "interlagos",
    "era": "2023-2025",
-   "first_stop_error": 20.0,
-   "lap_mae": 0.7596,
+   "first_stop_error": 9.0,
+   "lap_mae": 0.7527,
    "name": "S\u00e3o Paulo Grand Prix",
    "recommended": {
     "compounds": [
+     "SOFT",
      "HARD",
-     "HARD",
-     "HARD",
-     "MEDIUM"
+     "HARD"
     ],
-    "label": "H-H-H-M",
-    "mean": 5206.16,
+    "label": "S-H-H",
+    "mean": 5420.449,
     "pit_laps": [
-     22,
-     44,
-     66
+     11,
+     42
     ],
-    "stops": 3
+    "stops": 2
    },
    "round": 20,
    "season": 2023,
    "session_key": 9205,
-   "stop_match": true
+   "stop_match": false
   },
   {
    "actual_first_stop_median": 51.0,
@@ -3095,8 +3087,8 @@
    ],
    "circuit": "las-vegas",
    "era": "2023-2025",
-   "first_stop_error": 18.0,
-   "lap_mae": 1.0871,
+   "first_stop_error": 24.0,
+   "lap_mae": 1.24,
    "name": "Las Vegas Grand Prix",
    "recommended": {
     "compounds": [
@@ -3104,9 +3096,9 @@
      "SOFT"
     ],
     "label": "H-S",
-    "mean": 5011.401,
+    "mean": 5017.434,
     "pit_laps": [
-     33
+     27
     ],
     "stops": 1
    },
@@ -3153,20 +3145,20 @@
    ],
    "circuit": "yas-marina-circuit",
    "era": "2023-2025",
-   "first_stop_error": 37.0,
-   "lap_mae": 0.6,
+   "first_stop_error": 36.0,
+   "lap_mae": 0.62,
    "name": "Abu Dhabi Grand Prix",
    "recommended": {
     "compounds": [
      "SOFT",
      "SOFT",
-     "HARD"
+     "MEDIUM"
     ],
-    "label": "S-S-H",
-    "mean": 5185.78,
+    "label": "S-S-M",
+    "mean": 5185.93,
     "pit_laps": [
-     22,
-     44
+     23,
+     46
     ],
     "stops": 2
    },
@@ -3432,20 +3424,20 @@
    ],
    "circuit": "sakhir",
    "era": "2023-2025",
-   "first_stop_error": 2.0,
-   "lap_mae": 0.6947,
+   "first_stop_error": 9.0,
+   "lap_mae": 0.5795,
    "name": "Bahrain Grand Prix",
    "recommended": {
     "compounds": [
      "MEDIUM",
-     "HARD",
-     "HARD"
+     "MEDIUM",
+     "SOFT"
     ],
-    "label": "M-H-H",
-    "mean": 5645.82,
+    "label": "M-M-S",
+    "mean": 5683.204,
     "pit_laps": [
-     10,
-     33
+     21,
+     42
     ],
     "stops": 2
    },
@@ -3652,7 +3644,7 @@
    "circuit": "jeddah",
    "era": "2023-2025",
    "first_stop_error": 27.0,
-   "lap_mae": 0.9765,
+   "lap_mae": 0.8614,
    "name": "Saudi Arabian Grand Prix",
    "recommended": {
     "compounds": [
@@ -3660,7 +3652,7 @@
      "SOFT"
     ],
     "label": "H-S",
-    "mean": 4864.673,
+    "mean": 4865.014,
     "pit_laps": [
      34
     ],
@@ -3904,15 +3896,15 @@
    "circuit": "melbourne",
    "era": "2023-2025",
    "first_stop_error": 30.0,
-   "lap_mae": 0.8791,
+   "lap_mae": 0.8768,
    "name": "Australian Grand Prix",
    "recommended": {
     "compounds": [
      "HARD",
-     "MEDIUM"
+     "SOFT"
     ],
-    "label": "H-M",
-    "mean": 5093.986,
+    "label": "H-S",
+    "mean": 5091.254,
     "pit_laps": [
      43
     ],
@@ -4173,18 +4165,18 @@
    ],
    "circuit": "suzuka",
    "era": "2023-2025",
-   "first_stop_error": 13.0,
-   "lap_mae": 0.8715,
+   "first_stop_error": 16.0,
+   "lap_mae": 0.9037,
    "name": "Japanese Grand Prix",
    "recommended": {
     "compounds": [
-     "MEDIUM",
-     "HARD"
+     "HARD",
+     "MEDIUM"
     ],
-    "label": "M-H",
-    "mean": 5165.813,
+    "label": "H-M",
+    "mean": 5166.452,
     "pit_laps": [
-     24
+     27
     ],
     "stops": 1
    },
@@ -4438,8 +4430,8 @@
    ],
    "circuit": "shanghai",
    "era": "2023-2025",
-   "first_stop_error": 30.0,
-   "lap_mae": 0.9723,
+   "first_stop_error": 29.0,
+   "lap_mae": 0.9724,
    "name": "Chinese Grand Prix",
    "recommended": {
     "compounds": [
@@ -4447,9 +4439,9 @@
      "MEDIUM"
     ],
     "label": "H-M",
-    "mean": 5713.469,
+    "mean": 5712.099,
     "pit_laps": [
-     43
+     42
     ],
     "stops": 1
    },
@@ -4490,8 +4482,8 @@
    ],
    "circuit": "miami",
    "era": "2023-2025",
-   "first_stop_error": 31.0,
-   "lap_mae": 0.7351,
+   "first_stop_error": 36.0,
+   "lap_mae": 0.6771,
    "name": "Miami Grand Prix",
    "recommended": {
     "compounds": [
@@ -4499,9 +4491,9 @@
      "HARD"
     ],
     "label": "S-H",
-    "mean": 5488.631,
+    "mean": 5479.393,
     "pit_laps": [
-     27
+     22
     ],
     "stops": 1
    },
@@ -4694,27 +4686,25 @@
    ],
    "circuit": "imola",
    "era": "2023-2025",
-   "first_stop_error": 1.0,
-   "lap_mae": 0.7524,
+   "first_stop_error": 4.0,
+   "lap_mae": 0.6974,
    "name": "Emilia Romagna Grand Prix",
    "recommended": {
     "compounds": [
-     "MEDIUM",
-     "MEDIUM",
-     "SOFT"
+     "HARD",
+     "MEDIUM"
     ],
-    "label": "M-M-S",
-    "mean": 5303.516,
+    "label": "H-M",
+    "mean": 5314.924,
     "pit_laps": [
-     24,
-     47
+     29
     ],
-    "stops": 2
+    "stops": 1
    },
    "round": 7,
    "season": 2024,
    "session_key": 9515,
-   "stop_match": false
+   "stop_match": true
   },
   {
    "actual_first_stop_median": null,
@@ -4815,19 +4805,19 @@
    "circuit": "monte-carlo",
    "era": "2023-2025",
    "first_stop_error": null,
-   "lap_mae": 3.5429,
+   "lap_mae": 3.5235,
    "name": "Monaco Grand Prix",
    "recommended": {
     "compounds": [
+     "MEDIUM",
      "HARD",
-     "SOFT",
-     "SOFT",
-     "SOFT"
+     "HARD",
+     "HARD"
     ],
-    "label": "H-S-S-S",
-    "mean": 5959.938,
+    "label": "M-H-H-H",
+    "mean": 6023.274,
     "pit_laps": [
-     11,
+     12,
      34,
      56
     ],
@@ -5101,20 +5091,20 @@
    ],
    "circuit": "catalunya",
    "era": "2023-2025",
-   "first_stop_error": 1.5,
-   "lap_mae": 0.7541,
+   "first_stop_error": 7.5,
+   "lap_mae": 0.7202,
    "name": "Spanish Grand Prix",
    "recommended": {
     "compounds": [
-     "SOFT",
      "HARD",
-     "HARD"
+     "HARD",
+     "SOFT"
     ],
-    "label": "S-H-H",
-    "mean": 5377.555,
+    "label": "H-H-S",
+    "mean": 5399.806,
     "pit_laps": [
-     14,
-     40
+     23,
+     46
     ],
     "stops": 2
    },
@@ -5161,22 +5151,22 @@
    ],
    "circuit": "spielberg",
    "era": "2023-2025",
-   "first_stop_error": 58.0,
-   "lap_mae": 0.721,
+   "first_stop_error": 51.0,
+   "lap_mae": 0.6314,
    "name": "Austrian Grand Prix",
    "recommended": {
     "compounds": [
+     "MEDIUM",
      "SOFT",
      "SOFT",
-     "SOFT",
-     "HARD"
+     "MEDIUM"
     ],
-    "label": "S-S-S-H",
-    "mean": 5178.151,
+    "label": "M-S-S-M",
+    "mean": 5172.228,
     "pit_laps": [
-     14,
-     28,
-     43
+     21,
+     36,
+     50
     ],
     "stops": 3
    },
@@ -5436,29 +5426,27 @@
    ],
    "circuit": "hungaroring",
    "era": "2023-2025",
-   "first_stop_error": 5.0,
-   "lap_mae": 0.8951,
+   "first_stop_error": 3.0,
+   "lap_mae": 0.9192,
    "name": "Hungarian Grand Prix",
    "recommended": {
     "compounds": [
-     "SOFT",
+     "MEDIUM",
      "HARD",
-     "SOFT",
-     "SOFT"
+     "MEDIUM"
     ],
-    "label": "S-H-S-S",
-    "mean": 5862.97,
+    "label": "M-H-M",
+    "mean": 5850.911,
     "pit_laps": [
-     16,
-     38,
-     54
+     24,
+     46
     ],
-    "stops": 3
+    "stops": 2
    },
    "round": 13,
    "season": 2024,
    "session_key": 9566,
-   "stop_match": false
+   "stop_match": true
   },
   {
    "actual_first_stop_median": 11.5,
@@ -5717,27 +5705,25 @@
    ],
    "circuit": "spa-francorchamps",
    "era": "2023-2025",
-   "first_stop_error": 6.5,
-   "lap_mae": 0.6285,
+   "first_stop_error": 8.5,
+   "lap_mae": 0.6337,
    "name": "Belgian Grand Prix",
    "recommended": {
     "compounds": [
      "MEDIUM",
-     "HARD",
      "HARD"
     ],
-    "label": "M-H-H",
-    "mean": 4389.179,
+    "label": "M-H",
+    "mean": 4922.927,
     "pit_laps": [
-     5,
-     24
+     20
     ],
-    "stops": 2
+    "stops": 1
    },
    "round": 14,
    "season": 2024,
    "session_key": 9574,
-   "stop_match": true
+   "stop_match": false
   },
   {
    "actual_first_stop_median": 27.5,
@@ -5910,20 +5896,20 @@
    ],
    "circuit": "zandvoort",
    "era": "2023-2025",
-   "first_stop_error": 1.5,
-   "lap_mae": 0.6664,
+   "first_stop_error": 3.5,
+   "lap_mae": 0.6471,
    "name": "Dutch Grand Prix",
    "recommended": {
     "compounds": [
-     "MEDIUM",
+     "HARD",
      "HARD",
      "MEDIUM"
     ],
-    "label": "M-H-M",
-    "mean": 5704.408,
+    "label": "H-H-M",
+    "mean": 5711.252,
     "pit_laps": [
-     26,
-     46
+     24,
+     49
     ],
     "stops": 2
    },
@@ -6165,18 +6151,18 @@
    ],
    "circuit": "monza",
    "era": "2023-2025",
-   "first_stop_error": 14.5,
-   "lap_mae": 0.6763,
+   "first_stop_error": 4.5,
+   "lap_mae": 0.6711,
    "name": "Italian Grand Prix",
    "recommended": {
     "compounds": [
-     "HARD",
-     "SOFT"
+     "MEDIUM",
+     "HARD"
     ],
-    "label": "H-S",
-    "mean": 4516.061,
+    "label": "M-H",
+    "mean": 4517.289,
     "pit_laps": [
-     30
+     20
     ],
     "stops": 1
    },
@@ -6388,18 +6374,18 @@
    ],
    "circuit": "baku",
    "era": "2023-2025",
-   "first_stop_error": 15.0,
-   "lap_mae": 1.354,
+   "first_stop_error": 25.0,
+   "lap_mae": 1.0124,
    "name": "Azerbaijan Grand Prix",
    "recommended": {
     "compounds": [
-     "MEDIUM",
-     "SOFT"
+     "HARD",
+     "MEDIUM"
     ],
-    "label": "M-S",
-    "mean": 5599.26,
+    "label": "H-M",
+    "mean": 5576.081,
     "pit_laps": [
-     28
+     38
     ],
     "stops": 1
    },
@@ -6548,27 +6534,25 @@
    ],
    "circuit": "singapore",
    "era": "2023-2025",
-   "first_stop_error": 20.0,
-   "lap_mae": 0.8123,
+   "first_stop_error": 5.0,
+   "lap_mae": 0.8407,
    "name": "Singapore Grand Prix",
    "recommended": {
     "compounds": [
-     "HARD",
-     "SOFT",
+     "MEDIUM",
      "SOFT"
     ],
-    "label": "H-S-S",
-    "mean": 6198.497,
+    "label": "M-S",
+    "mean": 6172.553,
     "pit_laps": [
-     9,
-     36
+     34
     ],
-    "stops": 2
+    "stops": 1
    },
    "round": 18,
    "season": 2024,
    "session_key": 9606,
-   "stop_match": false
+   "stop_match": true
   },
   {
    "actual_first_stop_median": 29.0,
@@ -6767,18 +6751,18 @@
    ],
    "circuit": "austin",
    "era": "2023-2025",
-   "first_stop_error": 4.0,
-   "lap_mae": 0.8361,
+   "first_stop_error": 1.0,
+   "lap_mae": 0.8465,
    "name": "United States Grand Prix",
    "recommended": {
     "compounds": [
-     "MEDIUM",
-     "HARD"
+     "SOFT",
+     "MEDIUM"
     ],
-    "label": "M-H",
-    "mean": 5723.762,
+    "label": "S-M",
+    "mean": 5735.977,
     "pit_laps": [
-     33
+     28
     ],
     "stops": 1
    },
@@ -6952,19 +6936,19 @@
    ],
    "circuit": "mexico-city",
    "era": "2023-2025",
-   "first_stop_error": 7.5,
-   "lap_mae": 0.6494,
+   "first_stop_error": 8.5,
+   "lap_mae": 0.6705,
    "name": "Mexico City Grand Prix",
    "recommended": {
     "compounds": [
      "SOFT",
-     "HARD",
+     "MEDIUM",
      "SOFT"
     ],
-    "label": "S-H-S",
-    "mean": 6027.43,
+    "label": "S-M-S",
+    "mean": 6030.907,
     "pit_laps": [
-     23,
+     22,
      48
     ],
     "stops": 2
@@ -7237,8 +7221,8 @@
    ],
    "circuit": "las-vegas",
    "era": "2023-2025",
-   "first_stop_error": 21.5,
-   "lap_mae": 0.8221,
+   "first_stop_error": 23.5,
+   "lap_mae": 0.8657,
    "name": "Las Vegas Grand Prix",
    "recommended": {
     "compounds": [
@@ -7246,9 +7230,9 @@
      "SOFT"
     ],
     "label": "H-S",
-    "mean": 5041.119,
+    "mean": 5028.732,
     "pit_laps": [
-     32
+     34
     ],
     "stops": 1
    },
@@ -7466,18 +7450,18 @@
    ],
    "circuit": "lusail",
    "era": "2023-2025",
-   "first_stop_error": 13.0,
-   "lap_mae": 0.9917,
+   "first_stop_error": 0.0,
+   "lap_mae": 0.9735,
    "name": "Qatar Grand Prix",
    "recommended": {
     "compounds": [
-     "SOFT",
-     "MEDIUM"
+     "MEDIUM",
+     "HARD"
     ],
-    "label": "S-M",
-    "mean": 5254.266,
+    "label": "M-H",
+    "mean": 5238.953,
     "pit_laps": [
-     22
+     35
     ],
     "stops": 1
    },
@@ -7695,27 +7679,25 @@
    ],
    "circuit": "yas-marina-circuit",
    "era": "2023-2025",
-   "first_stop_error": 0.5,
-   "lap_mae": 0.548,
+   "first_stop_error": 5.5,
+   "lap_mae": 0.5054,
    "name": "Abu Dhabi Grand Prix",
    "recommended": {
     "compounds": [
      "SOFT",
-     "SOFT",
      "HARD"
     ],
-    "label": "S-S-H",
-    "mean": 5225.247,
+    "label": "S-H",
+    "mean": 5222.628,
     "pit_laps": [
-     22,
-     43
+     28
     ],
-    "stops": 2
+    "stops": 1
    },
    "round": 24,
    "season": 2024,
    "session_key": 9662,
-   "stop_match": false
+   "stop_match": true
   },
   {
    "actual_first_stop_median": 14.5,
@@ -7915,7 +7897,7 @@
    "circuit": "shanghai",
    "era": "2023-2025",
    "first_stop_error": 2.5,
-   "lap_mae": 1.0847,
+   "lap_mae": 1.0764,
    "name": "Chinese Grand Prix",
    "recommended": {
     "compounds": [
@@ -7924,7 +7906,7 @@
      "HARD"
     ],
     "label": "M-H-H",
-    "mean": 5886.476,
+    "mean": 5885.305,
     "pit_laps": [
      12,
      34
@@ -8133,20 +8115,20 @@
    ],
    "circuit": "suzuka",
    "era": "2023-2025",
-   "first_stop_error": 2.0,
-   "lap_mae": 1.2911,
+   "first_stop_error": 5.0,
+   "lap_mae": 1.4356,
    "name": "Japanese Grand Prix",
    "recommended": {
     "compounds": [
-     "HARD",
+     "SOFT",
      "HARD",
      "SOFT"
     ],
-    "label": "H-H-S",
-    "mean": 5258.706,
+    "label": "S-H-S",
+    "mean": 5270.715,
     "pit_laps": [
-     20,
-     39
+     17,
+     36
     ],
     "stops": 2
    },
@@ -8412,25 +8394,27 @@
    ],
    "circuit": "sakhir",
    "era": "2023-2025",
-   "first_stop_error": 17.0,
-   "lap_mae": 0.8556,
+   "first_stop_error": 13.0,
+   "lap_mae": 0.7952,
    "name": "Bahrain Grand Prix",
    "recommended": {
     "compounds": [
      "MEDIUM",
-     "HARD"
+     "MEDIUM",
+     "SOFT"
     ],
-    "label": "M-H",
-    "mean": 5620.423,
+    "label": "M-M-S",
+    "mean": 5640.752,
     "pit_laps": [
-     29
+     25,
+     50
     ],
-    "stops": 1
+    "stops": 2
    },
    "round": 4,
    "season": 2025,
    "session_key": 10014,
-   "stop_match": false
+   "stop_match": true
   },
   {
    "actual_first_stop_median": 21.5,
@@ -8629,8 +8613,8 @@
    ],
    "circuit": "jeddah",
    "era": "2023-2025",
-   "first_stop_error": 12.5,
-   "lap_mae": 0.6088,
+   "first_stop_error": 16.5,
+   "lap_mae": 0.6071,
    "name": "Saudi Arabian Grand Prix",
    "recommended": {
     "compounds": [
@@ -8638,9 +8622,9 @@
      "HARD"
     ],
     "label": "M-H",
-    "mean": 4854.947,
+    "mean": 4857.581,
     "pit_laps": [
-     34
+     5
     ],
     "stops": 1
    },
@@ -8847,15 +8831,15 @@
    "circuit": "miami",
    "era": "2023-2025",
    "first_stop_error": 9.0,
-   "lap_mae": 0.4242,
+   "lap_mae": 0.4408,
    "name": "Miami Grand Prix",
    "recommended": {
     "compounds": [
-     "MEDIUM",
+     "SOFT",
      "HARD"
     ],
-    "label": "M-H",
-    "mean": 5492.127,
+    "label": "S-H",
+    "mean": 5489.863,
     "pit_laps": [
      23
     ],
@@ -9117,19 +9101,19 @@
    ],
    "circuit": "imola",
    "era": "2023-2025",
-   "first_stop_error": 8.5,
-   "lap_mae": 0.7816,
+   "first_stop_error": 6.5,
+   "lap_mae": 0.8204,
    "name": "Emilia Romagna Grand Prix",
    "recommended": {
     "compounds": [
-     "MEDIUM",
      "SOFT",
+     "MEDIUM",
      "SOFT"
     ],
-    "label": "M-S-S",
-    "mean": 5304.248,
+    "label": "S-M-S",
+    "mean": 5299.742,
     "pit_laps": [
-     20,
+     22,
      41
     ],
     "stops": 2
@@ -9272,7 +9256,7 @@
    "circuit": "monte-carlo",
    "era": "2023-2025",
    "first_stop_error": 54.0,
-   "lap_mae": 3.0397,
+   "lap_mae": 2.9849,
    "name": "Monaco Grand Prix",
    "recommended": {
     "compounds": [
@@ -9280,7 +9264,7 @@
      "SOFT"
     ],
     "label": "M-S",
-    "mean": 6201.522,
+    "mean": 6176.194,
     "pit_laps": [
      73
     ],
@@ -9614,8 +9598,8 @@
    ],
    "circuit": "catalunya",
    "era": "2023-2025",
-   "first_stop_error": 4.5,
-   "lap_mae": 0.8423,
+   "first_stop_error": 5.5,
+   "lap_mae": 0.8361,
    "name": "Spanish Grand Prix",
    "recommended": {
     "compounds": [
@@ -9624,10 +9608,10 @@
      "HARD"
     ],
     "label": "M-H-H",
-    "mean": 5356.887,
+    "mean": 5385.9,
     "pit_laps": [
-     12,
-     39
+     22,
+     44
     ],
     "stops": 2
    },
@@ -9843,20 +9827,20 @@
    ],
    "circuit": "montreal",
    "era": "2023-2025",
-   "first_stop_error": 13.0,
-   "lap_mae": 0.7286,
+   "first_stop_error": 10.0,
+   "lap_mae": 0.7752,
    "name": "Canadian Grand Prix",
    "recommended": {
     "compounds": [
      "HARD",
-     "HARD",
-     "SOFT"
+     "MEDIUM",
+     "HARD"
     ],
-    "label": "H-H-S",
-    "mean": 5652.85,
+    "label": "H-M-H",
+    "mean": 5648.836,
     "pit_laps": [
-     27,
-     54
+     24,
+     47
     ],
     "stops": 2
    },
@@ -10017,17 +10001,17 @@
    "circuit": "spielberg",
    "era": "2023-2025",
    "first_stop_error": 10.5,
-   "lap_mae": 0.5207,
+   "lap_mae": 0.5555,
    "name": "Austrian Grand Prix",
    "recommended": {
     "compounds": [
      "SOFT",
      "SOFT",
      "SOFT",
-     "HARD"
+     "MEDIUM"
     ],
-    "label": "S-S-S-H",
-    "mean": 5165.583,
+    "label": "S-S-S-M",
+    "mean": 5168.454,
     "pit_laps": [
      14,
      28,
@@ -10298,15 +10282,15 @@
    "circuit": "spa-francorchamps",
    "era": "2023-2025",
    "first_stop_error": 11.0,
-   "lap_mae": 3.382,
+   "lap_mae": 3.7773,
    "name": "Belgian Grand Prix",
    "recommended": {
     "compounds": [
-     "MEDIUM",
+     "SOFT",
      "HARD"
     ],
-    "label": "M-H",
-    "mean": 4854.719,
+    "label": "S-H",
+    "mean": 4859.888,
     "pit_laps": [
      12
     ],
@@ -10519,20 +10503,20 @@
    ],
    "circuit": "hungaroring",
    "era": "2023-2025",
-   "first_stop_error": 15.0,
-   "lap_mae": 0.9915,
+   "first_stop_error": 7.0,
+   "lap_mae": 0.9973,
    "name": "Hungarian Grand Prix",
    "recommended": {
     "compounds": [
-     "SOFT",
-     "HARD",
+     "MEDIUM",
+     "MEDIUM",
      "HARD"
     ],
-    "label": "S-H-H",
-    "mean": 5918.645,
+    "label": "M-M-H",
+    "mean": 5911.165,
     "pit_laps": [
-     16,
-     43
+     24,
+     48
     ],
     "stops": 2
    },
@@ -10786,20 +10770,20 @@
    ],
    "circuit": "zandvoort",
    "era": "2023-2025",
-   "first_stop_error": 5.0,
-   "lap_mae": 0.6356,
+   "first_stop_error": 1.0,
+   "lap_mae": 0.6219,
    "name": "Dutch Grand Prix",
    "recommended": {
     "compounds": [
-     "MEDIUM",
      "HARD",
+     "MEDIUM",
      "HARD"
     ],
-    "label": "M-H-H",
-    "mean": 5674.266,
+    "label": "H-M-H",
+    "mean": 5690.977,
     "pit_laps": [
-     18,
-     45
+     24,
+     49
     ],
     "stops": 2
    },
@@ -11005,18 +10989,18 @@
    ],
    "circuit": "monza",
    "era": "2023-2025",
-   "first_stop_error": 3.0,
-   "lap_mae": 1.1132,
+   "first_stop_error": 11.0,
+   "lap_mae": 1.2269,
    "name": "Italian Grand Prix",
    "recommended": {
     "compounds": [
-     "HARD",
-     "SOFT"
+     "SOFT",
+     "HARD"
     ],
-    "label": "H-S",
-    "mean": 4544.649,
+    "label": "S-H",
+    "mean": 4541.698,
     "pit_laps": [
-     32
+     24
     ],
     "stops": 1
    },
@@ -11222,18 +11206,18 @@
    ],
    "circuit": "baku",
    "era": "2023-2025",
-   "first_stop_error": 16.5,
-   "lap_mae": 1.3902,
+   "first_stop_error": 0.5,
+   "lap_mae": 1.1854,
    "name": "Azerbaijan Grand Prix",
    "recommended": {
     "compounds": [
-     "SOFT",
-     "HARD"
+     "HARD",
+     "MEDIUM"
     ],
-    "label": "S-H",
-    "mean": 5663.691,
+    "label": "H-M",
+    "mean": 5646.465,
     "pit_laps": [
-     16
+     33
     ],
     "stops": 1
    },
@@ -11427,15 +11411,15 @@
    "circuit": "singapore",
    "era": "2023-2025",
    "first_stop_error": 9.0,
-   "lap_mae": 2.0251,
+   "lap_mae": 1.9082,
    "name": "Singapore Grand Prix",
    "recommended": {
     "compounds": [
-     "HARD",
+     "MEDIUM",
      "SOFT"
     ],
-    "label": "H-S",
-    "mean": 6217.438,
+    "label": "M-S",
+    "mean": 6209.666,
     "pit_laps": [
      34
     ],
@@ -11643,18 +11627,18 @@
    ],
    "circuit": "austin",
    "era": "2023-2025",
-   "first_stop_error": 6.5,
-   "lap_mae": 0.8278,
+   "first_stop_error": 3.5,
+   "lap_mae": 0.8658,
    "name": "United States Grand Prix",
    "recommended": {
     "compounds": [
-     "HARD",
-     "MEDIUM"
+     "MEDIUM",
+     "HARD"
     ],
-    "label": "H-M",
-    "mean": 5731.553,
+    "label": "M-H",
+    "mean": 5735.673,
     "pit_laps": [
-     24
+     27
     ],
     "stops": 1
    },
@@ -11890,20 +11874,20 @@
    ],
    "circuit": "mexico-city",
    "era": "2023-2025",
-   "first_stop_error": 5.0,
-   "lap_mae": 0.908,
+   "first_stop_error": 1.0,
+   "lap_mae": 0.9217,
    "name": "Mexico City Grand Prix",
    "recommended": {
     "compounds": [
-     "HARD",
      "SOFT",
+     "MEDIUM",
      "SOFT"
     ],
-    "label": "H-S-S",
-    "mean": 5971.291,
+    "label": "S-M-S",
+    "mean": 5974.105,
     "pit_laps": [
-     21,
-     46
+     27,
+     44
     ],
     "stops": 2
    },
@@ -12164,19 +12148,19 @@
    "circuit": "interlagos",
    "era": "2023-2025",
    "first_stop_error": 6.0,
-   "lap_mae": 0.904,
+   "lap_mae": 0.8635,
    "name": "S\u00e3o Paulo Grand Prix",
    "recommended": {
     "compounds": [
      "HARD",
      "HARD",
-     "MEDIUM"
+     "SOFT"
     ],
-    "label": "H-H-M",
-    "mean": 5574.042,
+    "label": "H-H-S",
+    "mean": 5572.212,
     "pit_laps": [
      26,
-     54
+     53
     ],
     "stops": 2
    },
@@ -12388,8 +12372,8 @@
    ],
    "circuit": "las-vegas",
    "era": "2023-2025",
-   "first_stop_error": 3.0,
-   "lap_mae": 0.6554,
+   "first_stop_error": 6.0,
+   "lap_mae": 0.6431,
    "name": "Las Vegas Grand Prix",
    "recommended": {
     "compounds": [
@@ -12397,9 +12381,9 @@
      "SOFT"
     ],
     "label": "H-S",
-    "mean": 5089.061,
+    "mean": 5078.796,
     "pit_laps": [
-     26
+     29
     ],
     "stops": 1
    },
@@ -12665,18 +12649,18 @@
    ],
    "circuit": "lusail",
    "era": "2023-2025",
-   "first_stop_error": 15.0,
-   "lap_mae": 0.5679,
+   "first_stop_error": 28.0,
+   "lap_mae": 0.6,
    "name": "Qatar Grand Prix",
    "recommended": {
     "compounds": [
-     "SOFT",
-     "MEDIUM"
+     "MEDIUM",
+     "HARD"
     ],
-    "label": "S-M",
-    "mean": 5247.924,
+    "label": "M-H",
+    "mean": 5222.883,
     "pit_laps": [
-     22
+     35
     ],
     "stops": 1
    },
@@ -12906,25 +12890,27 @@
    ],
    "circuit": "yas-marina-circuit",
    "era": "2023-2025",
-   "first_stop_error": 14.0,
-   "lap_mae": 0.6759,
+   "first_stop_error": 3.0,
+   "lap_mae": 0.6612,
    "name": "Abu Dhabi Grand Prix",
    "recommended": {
     "compounds": [
-     "HARD",
+     "MEDIUM",
+     "SOFT",
      "SOFT"
     ],
-    "label": "H-S",
-    "mean": 5203.69,
+    "label": "M-S-S",
+    "mean": 5206.156,
     "pit_laps": [
-     30
+     13,
+     36
     ],
-    "stops": 1
+    "stops": 2
    },
    "round": 24,
    "season": 2025,
    "session_key": 9839,
-   "stop_match": true
+   "stop_match": false
   },
   {
    "actual_first_stop_median": 14.0,
@@ -17390,26 +17376,26 @@
   }
  ],
  "pit_window": {
-  "mae_laps": 15.54,
-  "median_laps": 9.0
+  "mae_laps": 14.8,
+  "median_laps": 8.5
  },
  "stop_count": {
-  "accuracy": 0.4699,
+  "accuracy": 0.494,
   "confusion": [
    [
-    20,
-    13,
+    23,
+    10,
     0
    ],
    [
-    18,
-    14,
-    3
+    19,
+    15,
+    1
    ],
    [
-    6,
-    4,
-    5
+    5,
+    7,
+    3
    ]
   ],
   "labels": [
