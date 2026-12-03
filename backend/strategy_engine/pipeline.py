@@ -28,7 +28,8 @@ def default_clients(name: str):
     if name == "jolpica":
         return CachedClient(config.JOLPICA_URL, config.RAW_DIR / "jolpica", 0.4)
     if name == "wikipedia":
-        return CachedClient("https://en.wikipedia.org/w", config.RAW_DIR / "wikipedia", 1.5)
+        return CachedClient("https://en.wikipedia.org/w", config.RAW_DIR / "wikipedia", 3.0,
+                            headers={"User-Agent": "f1-strategy-engine/1.0 (open-source research script)"})
     raise KeyError(name)
 
 
