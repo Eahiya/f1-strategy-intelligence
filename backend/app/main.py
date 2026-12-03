@@ -54,6 +54,7 @@ from app.services.adaptive_strategy_engine import DigitalTwinSimulator
 from app.services.telemetry_pipeline import TelemetryGenerator, TelemetryExporter
 from app.data_integration.fastf1_client import FastF1Client, RealDataProvider
 from app.services.openf1_service import get_openf1_service
+from strategy_engine.api import get_engine as get_strategy_engine, router as strategy_v2_router
 
 
 # Initialize FastAPI app
@@ -85,6 +86,7 @@ app.add_middleware(
 # Include auth routes
 app.include_router(auth_router)
 app.include_router(websocket_router)
+app.include_router(strategy_v2_router)
 
 # Pydantic models for API requests/responses
 class SimulateRequest(BaseModel):
@@ -328,8 +330,12 @@ def initialize_models():
 
 @app.on_event("startup")
 async def startup_event():
-    """Initialize models on startup."""
-    initialize_models()
+    """Load the real-data engine synchronously (seconds); run legacy synthetic-model init in the background
+    so /api/v2 is available immediately. LEGACY_ENGINE=off skips the legacy init entirely."""
+    import threading
+    get_strategy_engine()
+    if os.getenv("LEGACY_ENGINE", "on").lower() != "off":
+        threading.Thread(target=initialize_models, daemon=True, name="legacy-init").start()
 
 @app.get("/", response_model=EliteStatusResponse)
 async def root():

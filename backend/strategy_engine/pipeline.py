@@ -84,7 +84,7 @@ def run(stages: List[str], seasons: List[int], client_factory: Optional[Callable
         from strategy_engine.eval.backtest import run_backtest
         laps = pd.read_parquet(out / "laps.parquet")
         facts = json.loads((out / "circuits.json").read_text())
-        _write_json(out / "backtest.json", run_backtest(laps, facts))
+        _write_json(out / "backtest.json", run_backtest(laps, facts, n_boot=min(n_boot, 30)))
         _log("backtest written")
 
 

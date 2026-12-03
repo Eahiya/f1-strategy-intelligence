@@ -15,7 +15,7 @@ def raw_for(seed):
         return (("MEDIUM", 1, pit, 2), ("HARD", pit + 1, 40, 0)) if i % 2 else \
                (("HARD", 1, pit, 2), ("MEDIUM", pit + 1, 40, 0))
     return make_raw_race(n_laps=40, drivers=DRIVERS, stints_fn=stints, deg=0.05, fuel=0.06,
-                         sc=(30, 32) if seed else None)
+                         sc=(30, 32) if seed else None, pit_extra=(12.0, 9.0))
 
 
 def clients():

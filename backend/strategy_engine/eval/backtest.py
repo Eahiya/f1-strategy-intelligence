@@ -73,6 +73,16 @@ def _actual_strategies(race: pd.DataFrame):
     return sorted(out, key=lambda x: x["finish_pos"])
 
 
+def _fill_single_race_circuit(model: dict, full: dict, era: str, circuit: str) -> None:
+    """A circuit raced once in an era vanishes from its held-out model. Its base lap time and noise level shift
+    every strategy equally (they don't change which strategy wins), so take them from the full fit; tyre
+    parameters fall back to the pooled era values via compound_params."""
+    for k in ("base_lap", "residual_sd"):
+        model[k].setdefault(era, {})
+        if circuit not in model[k][era]:
+            model[k][era][circuit] = full[k][era][circuit]
+
+
 def run_backtest(laps: pd.DataFrame, facts: dict, allocations: Optional[pd.DataFrame] = None, n_boot: int = 30,
                  n_sims: int = 500, lgbm_trees: int = 300) -> dict:
     cache: dict = {}
@@ -95,6 +105,7 @@ def run_backtest(laps: pd.DataFrame, facts: dict, allocations: Optional[pd.DataF
                              "reason": "wet race" if race.drop_reason.eq("wet_race").any() else "no clean laps"})
             continue
         model = fit_model(laps, facts, exclude_session=sk, n_boot=n_boot, cache=cache)
+        _fill_single_race_circuit(model, full, era, circ)
         test = deltas[deltas.session_key == sk]
         train = deltas[deltas.session_key != sk]
         if len(test):

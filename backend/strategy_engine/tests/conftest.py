@@ -11,7 +11,7 @@ from strategy_engine.data.ingest import RaceRef, RawRace  # noqa: E402
 def make_raw_race(n_laps=30, drivers=((1, "VER", "Red Bull"), (4, "NOR", "McLaren"), (16, "LEC", "Ferrari")),
                   stints=(("MEDIUM", 1, 15, 0), ("HARD", 16, 30, 0)), base=82.0, deg=0.05,
                   sc=None, vsc=None, red_lap=None, rainfall=False, null_laps=(), overrides=None,
-                  stints_fn=None, fuel=0.0):
+                  stints_fn=None, fuel=0.0, pit_extra=(0.0, 0.0)):
     """Build a RawRace. stints: (compound, lap_start, lap_end, tyre_age_at_start) used for every driver.
     overrides: {(driver_number, lap): lap_duration}."""
     overrides = overrides or {}
@@ -28,6 +28,10 @@ def make_raw_race(n_laps=30, drivers=((1, "VER", "Red Bull"), (4, "NOR", "McLare
             stint = next(s for s in stints if s[1] <= lap <= s[2])
             age = stint[3] + lap - stint[1]
             dur = base + 0.3 * i + deg * age + fuel * (n_laps - lap)
+            if lap == stint[2] and lap < n_laps:
+                dur += pit_extra[0]
+            if lap == stint[1] and lap > 1:
+                dur += pit_extra[1]
             dur = overrides.get((num, lap), dur)
             if (num, lap) in null_laps:
                 dur = None
