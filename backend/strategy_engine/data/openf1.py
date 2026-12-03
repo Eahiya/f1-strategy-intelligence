@@ -12,12 +12,12 @@ MAX_RETRIES = 5
 
 class CachedClient:
     def __init__(self, base_url: str, cache_dir: Path, min_interval_s: float = 0.4,
-                 transport: Optional[httpx.BaseTransport] = None):
+                 transport: Optional[httpx.BaseTransport] = None, headers: Optional[dict] = None):
         self.base_url = base_url.rstrip("/")
         self.cache_dir = Path(cache_dir)
         self.cache_dir.mkdir(parents=True, exist_ok=True)
         self.min_interval_s = min_interval_s
-        self._client = httpx.Client(transport=transport, timeout=60.0)
+        self._client = httpx.Client(transport=transport, timeout=60.0, headers=headers)
         self._last_request = 0.0
 
     def _cache_path(self, path: str, params: dict) -> Path:

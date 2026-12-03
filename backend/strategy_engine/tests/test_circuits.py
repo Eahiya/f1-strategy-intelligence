@@ -56,3 +56,59 @@ def test_grades_applied_and_missing_is_none():
     f = circuit_facts(g, alloc)["2023-2025"]
     assert f["monza"]["allocation"] == {"SOFT": "C5", "MEDIUM": "C4", "HARD": "C3"}
     assert f["spa"]["allocation"] is None
+
+
+def test_sc_pit_loss_is_green_loss_times_pooled_sc_ratio():
+    two = ((1, "VER", "Red Bull"), (4, "NOR", "McLaren"))
+    one_stop = lambda i: (("MEDIUM", 1, 15, 0), ("HARD", 16, 30, 0)) if i == 0 else (("MEDIUM", 1, 30, 0),)
+    green = lambda extra: make_raw_race(drivers=ONE, deg=0.0, overrides={(1, 15): 82 + extra, (1, 16): 82 + extra})
+    # Under SC the field laps at 110 s and VER loses 12 s against it.
+    over = {(n, l): 110.0 for n in (1, 4) for l in (15, 16)}
+    over[(1, 15)], over[(1, 16)] = 116.0, 116.0
+    sc_race = make_raw_race(drivers=two, deg=0.0, sc=(14, 17), overrides=over, stints_fn=one_stop)
+    laps = pd.concat([table((ref(1), green(10)), (ref(2, rnd=2), green(10)), (ref(3, "spa", rnd=3), green(15))),
+                      build_lap_table(ref(4, "spa", rnd=4, season=2026), sc_race, "2026")], ignore_index=True)
+    f = circuit_facts(laps, no_alloc())["2023-2025"]
+    # ratio pooled across eras = median SC loss 12 / median green loss 20 = 0.6
+    assert abs(f["monza"]["pit_loss_sc_s"] - 12.0) < 1e-6
+    assert abs(f["spa"]["pit_loss_sc_s"] - 18.0) < 1e-6
+
+
+def test_red_flag_stops_ignored_for_pit_loss():
+    raw = make_raw_race(drivers=ONE, deg=0.0, red_lap=15, overrides={(1, 15): 105.0, (1, 16): 2000.0})
+    other = make_raw_race(drivers=ONE, deg=0.0, overrides={(1, 15): 105.0, (1, 16): 101.0})
+    facts = circuit_facts(table((ref(1), raw), (ref(2, rnd=17), other)), no_alloc())
+    assert abs(facts["2023-2025"]["monza"]["pit_loss_s"] - 42.0) < 1e-6
+
+
+def test_stint_containing_red_flag_change_is_not_a_completed_stint():
+    # Red-flag tyre change on lap 1 is recorded as a pit, but the stint then runs to the flag.
+    many = [(ref(10 + i, "spa", rnd=i), make_raw_race(stints=(("HARD", 1, 20, 0), ("MEDIUM", 21, 30, 0))))
+            for i in range(4)]
+    laps = table(*many)
+    laps.loc[(laps.session_key == 10) & (laps.lap == 1), "pit_in"] = True
+    laps.loc[(laps.session_key == 10) & (laps.stint == 2), "stint"] = 1
+    f = circuit_facts(laps, no_alloc())["2023-2025"]["spa"]
+    assert f["max_stint"]["HARD"] == 20
+
+
+def test_stop_with_out_lap_under_sc_is_not_a_green_stop():
+    # Lapped car: SC is logged on the leader's lap 16, but this car's in-lap 15 is already slow.
+    green = make_raw_race(drivers=ONE, deg=0.0, overrides={(1, 15): 105.0, (1, 16): 101.0})
+    two = ((1, "VER", "Red Bull"), (4, "NOR", "McLaren"))
+    late_sc = make_raw_race(drivers=two, deg=0.0, sc=(16, 18), overrides={(1, 15): 100.0, (1, 16): 110.0},
+                            stints_fn=lambda i: (("MEDIUM", 1, 15, 0), ("HARD", 16, 30, 0)) if i == 0
+                            else (("MEDIUM", 1, 30, 0),))
+    facts = circuit_facts(table((ref(1), green), (ref(2, rnd=17), late_sc)), no_alloc())
+    assert abs(facts["2023-2025"]["monza"]["pit_loss_s"] - 42.0) < 1e-6
+
+
+def test_stint_ended_by_red_flag_is_not_a_completed_stint():
+    many = [(ref(10 + i, "spa", rnd=i), make_raw_race(stints=(("HARD", 1, 20, 0), ("MEDIUM", 21, 30, 0))))
+            for i in range(4)]
+    red = (ref(20, "spa", rnd=9), make_raw_race(stints=(("HARD", 1, 2, 0), ("MEDIUM", 3, 30, 0)), red_lap=3))
+    f = circuit_facts(table(*many, red), no_alloc())["2023-2025"]["spa"]
+    assert f["max_stint"]["HARD"] == 20 and f["min_stint"] >= 5
+    from strategy_engine.data.circuits import _completed_stints
+    lengths = _completed_stints(table(*many, red)).query("compound == 'HARD'").length
+    assert (lengths == 20).all() and len(lengths) == 12  # 4 races x 3 drivers; the red-flag stint is out

@@ -3,6 +3,7 @@ import re
 from typing import Optional
 from urllib.parse import unquote
 
+import httpx
 import pandas as pd
 
 _SENTENCE = re.compile(r"[^.]*Pirelli[^.]*\.", re.IGNORECASE)
@@ -30,8 +31,12 @@ def scrape_allocations(races, wiki_client) -> pd.DataFrame:
         if not r.wiki_url:
             continue
         title = page_title(r.wiki_url)
-        data = wiki_client.get_json("api.php", {"action": "parse", "page": title, "prop": "wikitext",
-                                                "format": "json", "redirects": 1})
+        try:
+            data = wiki_client.get_json("api.php", {"action": "parse", "page": title, "prop": "wikitext",
+                                                    "format": "json", "redirects": 1})
+        except httpx.HTTPError as e:
+            print(f"[pirelli] skipped {title}: {e}", flush=True)
+            continue
         text = (((data or {}).get("parse") or {}).get("wikitext") or {}).get("*", "")
         alloc = parse_allocation(text)
         if alloc:

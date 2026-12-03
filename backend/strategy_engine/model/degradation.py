@@ -76,7 +76,8 @@ def _status_factor(laps: pd.DataFrame, status: str) -> Optional[float]:
     ratios = []
     for _, d in laps.groupby(["session_key", "driver"]):
         green = d[d.clean].lap_time.median()
-        s = d[(d.track_status == status) & ~d.pit_in & ~d.pit_out].lap_time.dropna()
+        in_pit = d.pit_in | d.pit_out | (d.pit_lane if "pit_lane" in d else False)
+        s = d[(d.track_status == status) & ~in_pit].lap_time.dropna()
         if pd.notna(green) and len(s):
             ratios.extend((s / green).tolist())
     return float(np.median(ratios)) if ratios else None

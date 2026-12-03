@@ -47,3 +47,16 @@ def test_gives_up_after_5_retries(tmp_path, monkeypatch):
     c = make_client(tmp_path, lambda r: httpx.Response(500))
     with pytest.raises(httpx.HTTPStatusError):
         c.get_json("x", {})
+
+
+def test_custom_headers_sent(tmp_path):
+    seen = {}
+
+    def handler(request):
+        seen["ua"] = request.headers.get("user-agent")
+        return httpx.Response(200, json={})
+
+    c = CachedClient("https://w.example/w", tmp_path, min_interval_s=0, transport=httpx.MockTransport(handler),
+                     headers={"User-Agent": "f1-strategy-engine/1.0"})
+    c.get_json("api.php", {"page": "X"})
+    assert seen["ua"] == "f1-strategy-engine/1.0"
