@@ -53,3 +53,44 @@ REF = RaceRef(2024, 16, 9590, 1244, "monza", "Italian Grand Prix", "Italy", "202
 @pytest.fixture
 def raw_race_factory():
     return make_raw_race
+
+
+def make_lap_table(params=None, n_races=6, seed=0, circuit="monza", era="2023-2025", race_laps=50,
+                   n_drivers=12, fuel=0.06, noise=0.08, session_offset=0, season=2024, stints_override=None):
+    """Clean lap table generated from known parameters.
+    params: {COMPOUND: dict(offset, b1, b2, breakpoint)} applied to every race."""
+    import numpy as np
+    import pandas as pd
+    params = params or {"MEDIUM": dict(offset=0.0, b1=0.05, b2=0.25, breakpoint=20),
+                        "HARD": dict(offset=0.6, b1=0.03, b2=0.15, breakpoint=30)}
+    rng = np.random.default_rng(seed)
+    comps = list(params)
+    rows = []
+    for r in range(n_races):
+        sk = session_offset + 1000 + r
+        for d in range(n_drivers):
+            drv_off = 80.0 + 0.15 * d
+            pit = int(rng.integers(14, 36))
+            seq = (comps[0], comps[-1]) if d % 2 == 0 else (comps[-1], comps[0])
+            if stints_override:
+                seq, pit = stints_override(d)
+            bounds = [(1, pit, seq[0]), (pit + 1, race_laps, seq[1])]
+            for sn, (a, b, comp) in enumerate(bounds, start=1):
+                p = params[comp]
+                for lap in range(a, b + 1):
+                    age = lap - a + (2 if sn == 1 else 0)
+                    t = (drv_off + p["offset"] + p["b1"] * age + p["b2"] * max(0, age - p["breakpoint"])
+                         + fuel * (race_laps - lap) + rng.normal(0, noise))
+                    rows.append(dict(season=season, round=r + 1, era=era, circuit=circuit, circuit_name=circuit,
+                                     country="", session_key=sk, driver=f"D{d:02d}", team=f"T{d // 2}", lap=lap,
+                                     lap_time=t, compound=comp, grade=None, stint=sn, tire_age=age,
+                                     pit_in=lap == b and sn == 1, pit_out=lap == a and sn == 2,
+                                     track_status="GREEN", rainfall=False, track_temp=40.0, race_laps=race_laps,
+                                     finish_pos=d + 1))
+    df = pd.DataFrame(rows)
+    df["drop_reason"] = None
+    df.loc[df.lap == 1, "drop_reason"] = "lap1"
+    df.loc[df.pit_in & df.drop_reason.isna(), "drop_reason"] = "pit_in"
+    df.loc[df.pit_out & df.drop_reason.isna(), "drop_reason"] = "pit_out"
+    df["clean"] = df.drop_reason.isna()
+    return df
