@@ -10,12 +10,15 @@ from strategy_engine.data.ingest import RaceRef, RawRace  # noqa: E402
 
 def make_raw_race(n_laps=30, drivers=((1, "VER", "Red Bull"), (4, "NOR", "McLaren"), (16, "LEC", "Ferrari")),
                   stints=(("MEDIUM", 1, 15, 0), ("HARD", 16, 30, 0)), base=82.0, deg=0.05,
-                  sc=None, vsc=None, red_lap=None, rainfall=False, null_laps=(), overrides=None):
+                  sc=None, vsc=None, red_lap=None, rainfall=False, null_laps=(), overrides=None,
+                  stints_fn=None, fuel=0.0):
     """Build a RawRace. stints: (compound, lap_start, lap_end, tyre_age_at_start) used for every driver.
     overrides: {(driver_number, lap): lap_duration}."""
     overrides = overrides or {}
     laps, st, pit = [], [], []
+    all_stints = stints
     for i, (num, _, _) in enumerate(drivers):
+        stints = stints_fn(i) if stints_fn else all_stints
         for sn, (comp, a, b, age0) in enumerate(stints, start=1):
             st.append({"driver_number": num, "stint_number": sn, "lap_start": a, "lap_end": b,
                        "compound": comp, "tyre_age_at_start": age0})
@@ -24,7 +27,7 @@ def make_raw_race(n_laps=30, drivers=((1, "VER", "Red Bull"), (4, "NOR", "McLare
         for lap in range(1, n_laps + 1):
             stint = next(s for s in stints if s[1] <= lap <= s[2])
             age = stint[3] + lap - stint[1]
-            dur = base + 0.3 * i + deg * age
+            dur = base + 0.3 * i + deg * age + fuel * (n_laps - lap)
             dur = overrides.get((num, lap), dur)
             if (num, lap) in null_laps:
                 dur = None

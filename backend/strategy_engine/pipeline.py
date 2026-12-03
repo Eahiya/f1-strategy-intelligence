@@ -1,0 +1,100 @@
+"""Offline pipeline: ingest → build → fit → backtest, writing artifacts.
+
+Usage: python -m strategy_engine.pipeline [--stage ingest|build|fit|backtest|all] [--seasons 2023 2024 ...]
+"""
+import argparse
+import json
+from dataclasses import asdict
+from datetime import date
+from pathlib import Path
+from typing import Callable, List, Optional
+
+import pandas as pd
+
+from strategy_engine import config
+from strategy_engine.data.build import build_lap_table, cleaning_funnel
+from strategy_engine.data.circuits import apply_grades, circuit_facts, load_allocations
+from strategy_engine.data.ingest import RaceRef, discover_races, download_race
+from strategy_engine.data.openf1 import CachedClient
+from strategy_engine.data.pirelli import scrape_allocations
+from strategy_engine.model.degradation import fit_model
+
+STAGES = ["ingest", "build", "fit", "backtest"]
+
+
+def default_clients(name: str):
+    if name == "openf1":
+        return CachedClient(config.OPENF1_URL, config.RAW_DIR / "openf1", 0.4)
+    if name == "jolpica":
+        return CachedClient(config.JOLPICA_URL, config.RAW_DIR / "jolpica", 0.4)
+    if name == "wikipedia":
+        return CachedClient("https://en.wikipedia.org/w", config.RAW_DIR / "wikipedia", 1.5)
+    raise KeyError(name)
+
+
+def _write_json(path: Path, obj) -> None:
+    path.write_text(json.dumps(obj, indent=1, sort_keys=True, default=float))
+
+
+def _log(msg: str) -> None:
+    print(f"[pipeline] {msg}", flush=True)
+
+
+def run(stages: List[str], seasons: List[int], client_factory: Optional[Callable] = None,
+        artifact_dir: Optional[Path] = None, n_boot: int = 200, today: Optional[date] = None) -> None:
+    clients = client_factory or default_clients
+    out = Path(artifact_dir or config.ARTIFACT_DIR)
+    out.mkdir(parents=True, exist_ok=True)
+    today = today or date.today()
+
+    if "ingest" in stages:
+        openf1, jolpica = clients("openf1"), clients("jolpica")
+        races = discover_races(openf1, jolpica, seasons, today)
+        for s in seasons:
+            _log(f"{s}: {sum(r.season == s for r in races)} races")
+        for i, r in enumerate(races, 1):
+            raw = download_race(openf1, jolpica, r)
+            _log(f"[{i}/{len(races)}] {r.season} R{r.round} {r.circuit}: {len(raw.laps)} laps")
+        _write_json(out / "races.json", [asdict(r) for r in races])
+        alloc = scrape_allocations(races, clients("wikipedia"))
+        alloc.to_csv(out / "pirelli_allocations.csv", index=False)
+        _log(f"Pirelli allocations parsed for {len(alloc)} of {len(races)} races")
+
+    if "build" in stages:
+        openf1, jolpica = clients("openf1"), clients("jolpica")
+        races = [RaceRef(**r) for r in json.loads((out / "races.json").read_text())]
+        tables = [build_lap_table(r, download_race(openf1, jolpica, r), config.ERAS[r.season]) for r in races]
+        laps = pd.concat([t for t in tables if len(t)], ignore_index=True)
+        alloc = load_allocations(out / "pirelli_allocations.csv")
+        laps = apply_grades(laps, alloc)
+        laps.to_parquet(out / "laps.parquet", compression="zstd", index=False)
+        _write_json(out / "funnel.json", {"total_laps": len(laps), "races": int(laps.session_key.nunique()),
+                                          "steps": cleaning_funnel(laps)})
+        _write_json(out / "circuits.json", circuit_facts(laps, alloc))
+        _log(f"lap table: {len(laps)} laps, {int(laps.clean.sum())} clean")
+
+    if "fit" in stages:
+        laps = pd.read_parquet(out / "laps.parquet")
+        facts = json.loads((out / "circuits.json").read_text())
+        model = fit_model(laps, facts, n_boot=n_boot)
+        _write_json(out / "model.json", model)
+        _log(f"fuel effect: {model['fuel_s_per_lap']}")
+
+    if "backtest" in stages:
+        from strategy_engine.eval.backtest import run_backtest
+        laps = pd.read_parquet(out / "laps.parquet")
+        facts = json.loads((out / "circuits.json").read_text())
+        _write_json(out / "backtest.json", run_backtest(laps, facts))
+        _log("backtest written")
+
+
+def main(argv=None) -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--stage", default="all", choices=STAGES + ["all"])
+    ap.add_argument("--seasons", nargs="+", type=int, default=config.SEASONS)
+    args = ap.parse_args(argv)
+    run(STAGES if args.stage == "all" else [args.stage], args.seasons)
+
+
+if __name__ == "__main__":
+    main()
