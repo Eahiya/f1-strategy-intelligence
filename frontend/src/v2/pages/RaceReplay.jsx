@@ -88,7 +88,9 @@ export default function RaceReplay() {
   const all = races.data || [];
   const usable = all.filter((r) => !r.excluded_reason);
   const latest = usable.at(-1);
-  const current = params.get('race') || (latest ? `${latest.season}-${latest.round}` : null);
+  const asked = params.get('race');
+  const known = usable.some((r) => `${r.season}-${r.round}` === asked);
+  const current = known ? asked : (latest ? `${latest.season}-${latest.round}` : null);
   const [season, round] = current ? current.split('-').map(Number) : [null, null];
   if (erasError) return <ErrorState error={erasError} onRetry={retryEras} />;
   if (races.error) return <ErrorState error={races.error} onRetry={races.retry} />;

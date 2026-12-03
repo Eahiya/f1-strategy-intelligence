@@ -153,7 +153,7 @@ def optimize(model, facts, era, circuit, sc_override=None, pit_loss_override=Non
         entries.append(e)
     result = {"era": era, "circuit": circuit, "race_laps": R, "n_simulations": n,
               "inputs": {"pit_loss_s": round(ctx.pit_loss_s, 3), "pit_loss_sc_s": round(ctx.pit_loss_sc_s, 3),
-                         "sc_per_race": round(ctx.sc_per_race, 3),
+                         "sc_per_race": round(ctx.sc_per_race, 3), "sc_measured": sc_override is None,
                          "deg": {c: {k: p[k] for k in ("offset", "b1", "b2", "breakpoint")}
                                  for c, p in ctx.params.items() if c in allowed_compounds(fc, ctx.params)}},
               "ranked": entries}

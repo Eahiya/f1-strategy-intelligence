@@ -75,3 +75,11 @@ def test_each_stint_pays_warmup_once():
     model["warmup_s"] = {"2023-2025": 0.5}
     _, _, res = run(model, facts, S)
     assert np.allclose(res.total, 50 * 80.0 + 22.0 + 2 * 0.5)
+
+
+def test_pool_key_names_the_pool_actually_used():
+    from strategy_engine.sim.simulator import pool_key
+    model = {"circuits": {"e": {"x": {"MEDIUM": {"key": "C3"}}}}, "global": {"e": {"SOFT": {}, "C3": {}}}}
+    fc = {"allocation": {"SOFT": "C6", "MEDIUM": "C3"}}
+    assert pool_key(model, fc, "e", "x", "SOFT") == "SOFT"   # no C6 pool in the era: the label pool is used
+    assert pool_key(model, fc, "e", "x", "MEDIUM") == "C3"

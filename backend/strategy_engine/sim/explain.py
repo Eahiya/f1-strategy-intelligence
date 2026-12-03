@@ -16,8 +16,8 @@ def explanation_facts(result: dict) -> dict:
     p = inputs["deg"][comp]
     facts = {"best_stops": best["stops"], "best_label": best["label"], "longest_compound": comp,
              "stint_laps": b - a, "deg_loss": round(_deg_loss(p, b - a), 3), "b1": p["b1"],
-             "breakpoint": p["breakpoint"], "pit_loss": inputs["pit_loss_s"], "pit_loss_sc": inputs["pit_loss_sc_s"],
-             "sc_per_race": inputs["sc_per_race"], "tie_s": TIE_S}
+             "b2": p["b2"], "breakpoint": p["breakpoint"], "pit_loss": inputs["pit_loss_s"], "pit_loss_sc": inputs["pit_loss_sc_s"],
+             "sc_per_race": inputs["sc_per_race"], "sc_measured": inputs.get("sc_measured", True), "tie_s": TIE_S}
     if len(ranked) > 1:
         facts["gap_next"] = ranked[1]["gap_to_best"]
         facts["win_prob"] = best["win_prob_vs_next"]
@@ -41,12 +41,21 @@ def explain(result: dict) -> str:
         parts[0] += "."
     if "alt_stops" in f:
         parts.append(f"The best {f['alt_stops']}-stop plan ({f['alt_label']}) is {f['alt_gap']:.1f} s slower.")
-    sc = (f"this circuit averages {f['sc_per_race']:.1f} safety cars per race" if f["sc_per_race"] >= 0.05
-          else "the races measured here had no safety cars")
+    if not f.get("sc_measured", True):
+        sc = (f"the simulation uses {f['sc_per_race']:.1f} safety cars per race (your setting)"
+              if f["sc_per_race"] >= 0.05 else "the simulation has no safety cars assumed (your setting)")
+    elif f["sc_per_race"] >= 0.05:
+        sc = f"this circuit averages {f['sc_per_race']:.1f} safety cars per race"
+    else:
+        sc = "the races measured here had no safety cars"
     parts.append(f"A pit stop costs {f['pit_loss']:.1f} s here, or {f['pit_loss_sc']:.1f} s under a safety car, "
                  f"and {sc}.")
-    wear = (f"{f['b1']:.3f} s per lap, rising faster after {f['breakpoint']:.0f} laps of use" if f["b1"] > 0
-            else f"it hardly wears for the first {f['breakpoint']:.0f} laps, then slows each lap")
+    if f["b1"] <= 0:
+        wear = f"it hardly wears for the first {f['breakpoint']:.0f} laps, then slows each lap"
+    elif f.get("b2", 0) < 0:
+        wear = f"{f['b1']:.3f} s per lap, levelling off after {f['breakpoint']:.0f} laps of use"
+    else:
+        wear = f"{f['b1']:.3f} s per lap, rising faster after {f['breakpoint']:.0f} laps of use"
     parts.append(f"On {NAMES[f['longest_compound']]} tyres the longest stint ({f['stint_laps']:.0f} laps) loses "
                  f"{f['deg_loss']:.1f} s to wear ({wear}).")
     return " ".join(parts)

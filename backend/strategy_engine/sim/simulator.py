@@ -60,6 +60,16 @@ class SimResult:
     lap_mean: np.ndarray
 
 
+def pool_key(model: dict, facts_c: dict, era: str, circuit: str, label: str) -> str:
+    """The key of the parameters compound_params resolves: the circuit's own pool key, else the era
+    grade pool when the era has one, else the label pool."""
+    local = model["circuits"].get(era, {}).get(circuit, {})
+    if label in local:
+        return local[label].get("key", label)
+    grade = (facts_c.get("allocation") or {}).get(label)
+    return grade if grade and grade in model["global"][era] else label
+
+
 def compound_params(model: dict, facts_c: dict, era: str, circuit: str, label: str) -> Optional[dict]:
     """Circuit params for a compound, falling back to the era-global params for its grade, then label.
     None when the era has no data for the compound at all."""

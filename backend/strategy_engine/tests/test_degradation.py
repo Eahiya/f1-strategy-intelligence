@@ -1,3 +1,4 @@
+import numpy as np
 import pandas as pd
 
 from strategy_engine.data.circuits import circuit_facts
@@ -151,3 +152,36 @@ def test_year_to_year_spread_is_not_treated_as_sampling_noise():
     est, se2, n = _circuit_estimate(entries)
     assert abs(est["b1"] - 0.05) < 1e-9
     assert se2["b1"] < 1e-4  # sampling error from the fits, not the 0.04 spread between seasons
+
+
+def _one_compound_per_driver(laps):
+    """Every driver runs the whole race on one set, half on MEDIUM and half on HARD (as OpenF1 records
+    2024 Monaco, where the tyre changes under the lap-1 red flag are missing)."""
+    laps = laps.copy()
+    drivers = sorted(laps.driver.unique())
+    hard = laps.driver.isin(drivers[1::2])
+    laps["compound"] = np.where(hard, "HARD", "MEDIUM")
+    laps["stint"] = 1
+    laps["tire_age"] = laps.lap
+    laps.loc[hard, "lap_time"] += 3.0  # slower drivers happen to be on HARD: pace, not tyres
+    return laps
+
+
+def test_compound_offset_is_not_reported_when_no_driver_ran_two_compounds():
+    from strategy_engine.model.linear import fit_race
+    params = {"MEDIUM": dict(offset=0.0, b1=0.05, b2=0.0, breakpoint=99),
+              "HARD": dict(offset=0.6, b1=0.03, b2=0.0, breakpoint=99)}
+    laps = _one_compound_per_driver(make_lap_table(params=params, n_races=1, noise=0.02, fuel=0.06))
+    fit = fit_race(laps[laps.clean], 0.06, {"MEDIUM": 99, "HARD": 99})
+    assert fit.params["HARD"]["offset_valid"] is False
+    assert fit.params["MEDIUM"]["offset_valid"] is True
+
+
+def test_unidentified_race_offset_does_not_reach_the_circuit_curve():
+    laps = make_lap_table(n_races=6)
+    bad = _one_compound_per_driver(laps[laps.session_key == laps.session_key.min()])
+    laps = pd.concat([laps[laps.session_key != laps.session_key.min()], bad], ignore_index=True)
+    model = fit(laps, n_boot=5)
+    hard = model["circuits"]["2023-2025"]["monza"]["HARD"]
+    truth = fit(make_lap_table(n_races=6), n_boot=5)["circuits"]["2023-2025"]["monza"]["HARD"]
+    assert abs(hard["offset"] - truth["offset"]) < 0.3

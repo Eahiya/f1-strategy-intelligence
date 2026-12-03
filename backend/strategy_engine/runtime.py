@@ -10,7 +10,7 @@ import pandas as pd
 from strategy_engine.config import DEFAULT_ERA, ERAS
 from strategy_engine.eval.backtest import stint_deltas
 from strategy_engine.sim.optimizer import allowed_compounds, is_legal, optimize, ranked_entry
-from strategy_engine.sim.simulator import Strategy, compound_params, draw_scenarios, make_context, simulate
+from strategy_engine.sim.simulator import Strategy, compound_params, pool_key, draw_scenarios, make_context, simulate
 
 MAX_POINTS = 400
 
@@ -94,7 +94,7 @@ class Engine:
                 "grade": (fc.get("allocation") or {}).get(label),
                 "weight_local": local.get(label, {}).get("weight_local", 0.0),
                 "n_stints": local.get(label, {}).get("n_stints", 0),
-                "pooled_toward": p.get("key", label) if label in local else (fc.get("allocation") or {}).get(label, label),
+                "pooled_toward": pool_key(self.model, fc, era, circuit, label),
                 "curve": [{"age": int(a), "mean": round(float(m), 3), "p10": round(float(min(l, m)), 3),
                            "p90": round(float(max(h, m)), 3)} for a, m, l, h in zip(ages, mean, lo, hi)],
                 "points": [{"age": int(a), "delta": round(float(d), 3)}

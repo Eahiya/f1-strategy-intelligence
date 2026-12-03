@@ -75,6 +75,23 @@ def _deg_design(d: pd.DataFrame, bps: Dict[str, int], labels, keys):
     return cols, names
 
 
+def _linked_to(d: pd.DataFrame, ref: str) -> set:
+    """Compounds whose offset against `ref` the data identifies. With a fixed effect per driver, an
+    offset is only measured through drivers who ran both compounds (directly or via a chain of
+    compounds). If every driver ran one compound all race, the compound column is a sum of driver
+    columns and least squares returns an arbitrary number with a tiny standard error."""
+    linked, frontier = {ref}, {ref}
+    by_driver = d.groupby("driver").compound.agg(lambda s: set(s.unique()))
+    while frontier:
+        nxt = set()
+        for comps in by_driver:
+            if comps & frontier:
+                nxt |= comps - linked
+        linked |= nxt
+        frontier = nxt
+    return linked
+
+
 def fit_race(d: pd.DataFrame, fuel: float, bps: Dict[str, int], with_fuel: bool = False) -> RaceFit:
     """Per-race fit. With with_fuel, one pass with driver fixed effects and a fuel column (used only
     to estimate the fuel effect: within a stint, age and laps remaining move together, so fuel needs
@@ -105,6 +122,7 @@ def fit_race(d: pd.DataFrame, fuel: float, bps: Dict[str, int], with_fuel: bool 
     cols += [(d.compound == c).to_numpy(float) for c in onames]
     coef2, se2, sse2, sigma2 = _lstsq(np.column_stack(cols), y2)
     off = {c: (coef2[len(drivers) + i], se2[len(drivers) + i]) for i, c in enumerate(onames)}
+    identified = _linked_to(d, ref)
 
     params = {}
     for c in labels:
@@ -115,6 +133,7 @@ def fit_race(d: pd.DataFrame, fuel: float, bps: Dict[str, int], with_fuel: bool 
             "b1": float(deg[("b1", c)][0]), "se_b1": float(deg[("b1", c)][1]),
             "b2": float(deg.get(("b2", c), (0.0, 0.0))[0]), "se_b2": float(deg.get(("b2", c), (0.0, 0.0))[1]),
             "n_stints": int(sub.groupby(["driver", "stint"]).ngroups), "n_laps": int(len(sub)),
+            "offset_valid": c in identified,
         }
     drv = {drv: float(coef2[i]) for i, drv in enumerate(drivers)}
     warm = float(deg.get(("warm", None), (0.0, 0.0))[0])

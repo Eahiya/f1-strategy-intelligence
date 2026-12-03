@@ -138,10 +138,14 @@ function OtherPlans({ data }) {
 }
 
 function BuildYourOwn({ era, circuit, raceLaps, allowed, overrides }) {
-  const [stints, setStints] = useState([{ compound: allowed[1] || allowed[0], end: Math.round(raceLaps / 2) },
-                                        { compound: allowed[allowed.length - 1], end: raceLaps }]);
+  const startPlan = () => [{ compound: allowed[1] || allowed[0], end: Math.round(raceLaps / 2) },
+                           { compound: allowed[allowed.length - 1], end: raceLaps }];
+  const [stints, setStints] = useState(startPlan);
   const [state, setState] = useState({ loading: false, error: null, data: null });
-  useEffect(() => setState({ loading: false, error: null, data: null }), [era, circuit]);
+  useEffect(() => {
+    setState({ loading: false, error: null, data: null });
+    setStints(startPlan());
+  }, [era, circuit]); // eslint-disable-line react-hooks/exhaustive-deps
   const update = (i, patch) => setStints((s) => s.map((x, j) => (j === i ? { ...x, ...patch } : x)));
   const run = () => {
     setState({ loading: true, error: null, data: null });
