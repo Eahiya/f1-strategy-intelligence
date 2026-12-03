@@ -106,5 +106,6 @@ data/*.pkl
 # MONITORING / INFRA
 # =========================
 monitoring/data/
-monitoring/grafana/data/.superpowers/
+monitoring/grafana/data/
+.superpowers/
 backend/data/raw/
