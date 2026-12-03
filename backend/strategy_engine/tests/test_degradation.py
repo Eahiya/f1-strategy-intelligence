@@ -185,3 +185,20 @@ def test_unidentified_race_offset_does_not_reach_the_circuit_curve():
     hard = model["circuits"]["2023-2025"]["monza"]["HARD"]
     truth = fit(make_lap_table(n_races=6), n_boot=5)["circuits"]["2023-2025"]["monza"]["HARD"]
     assert abs(hard["offset"] - truth["offset"]) < 0.3
+
+
+def test_unidentified_race_offset_does_not_reach_the_bootstrap_draws():
+    from strategy_engine.model.degradation import PARAMS
+    laps = make_lap_table(n_races=6)
+    bad = _one_compound_per_driver(laps[laps.session_key == laps.session_key.min()])
+    # A second circuit with a different HARD offset, so circuits really differ and the local
+    # estimate gets weight (one circuit alone gets none, which would hide the leak).
+    spa = make_lap_table(n_races=6, circuit="spa", session_offset=500, seed=3,
+                         params={"MEDIUM": dict(offset=0.0, b1=0.05, b2=0.25, breakpoint=20),
+                                 "HARD": dict(offset=1.6, b1=0.03, b2=0.15, breakpoint=30)})
+    laps = pd.concat([laps[laps.session_key != laps.session_key.min()], bad, spa], ignore_index=True)
+    model = fit(laps, n_boot=40)
+    hard = model["circuits"]["2023-2025"]["monza"]["HARD"]
+    i = PARAMS.index("offset")
+    draws = [d[i] for d in model["bootstrap"]["2023-2025"]["monza"]["HARD"]]
+    assert max(abs(x - hard["offset"]) for x in draws) < 1.0

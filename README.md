@@ -1,5 +1,7 @@
 # Pitwall: F1 race strategy from real lap data
 
+**Live app: [f1-strategy-platform.vercel.app](https://f1-strategy-platform.vercel.app)**
+
 Pitwall fits tyre-degradation models to **103,123 real Formula 1 laps (92 races, 2023-2026)**, simulates
 thousands of races per candidate strategy, and recommends when to pit and on which tyres. It then checks itself:
 every race is held out in turn and the model's recommendation is compared with what the top ten actually did.
