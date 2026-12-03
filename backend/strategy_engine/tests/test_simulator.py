@@ -61,3 +61,10 @@ def test_runtime_under_one_second():
     for s in strategies:
         simulate(s, ctx, model, sc)
     assert time.perf_counter() - t < 1.0
+
+
+def test_compound_absent_from_era_is_skipped():
+    model, facts = tiny_model(labels=("MEDIUM", "HARD"))
+    del model["global"]["2023-2025"]["SOFT"]
+    ctx = make_context(model, facts, "2023-2025", "monza", n=10)
+    assert "SOFT" not in ctx.params

@@ -59,8 +59,9 @@ class SimResult:
     lap_mean: np.ndarray
 
 
-def compound_params(model: dict, facts_c: dict, era: str, circuit: str, label: str) -> dict:
-    """Circuit params for a compound, falling back to the era-global params for its grade, then label."""
+def compound_params(model: dict, facts_c: dict, era: str, circuit: str, label: str) -> Optional[dict]:
+    """Circuit params for a compound, falling back to the era-global params for its grade, then label.
+    None when the era has no data for the compound at all."""
     local = model["circuits"].get(era, {}).get(circuit, {})
     if label in local:
         return local[label]
@@ -68,7 +69,7 @@ def compound_params(model: dict, facts_c: dict, era: str, circuit: str, label: s
     grade = (facts_c.get("allocation") or {}).get(label)
     if grade and grade in glob:
         return glob[grade]
-    return glob[label]
+    return glob.get(label)
 
 
 def make_context(model: dict, facts: dict, era: str, circuit: str, n: int = 2000, seed: int = 0,
@@ -85,7 +86,10 @@ def make_context(model: dict, facts: dict, era: str, circuit: str, n: int = 2000
         resid_sd=model["residual_sd"][era].get(circuit, 0.0),
         sc_factor=model["sc_lap_factor"], vsc_factor=model["vsc_lap_factor"])
     for label in ("SOFT", "MEDIUM", "HARD"):
-        ctx.params[label] = compound_params(model, fc, era, circuit, label)
+        p = compound_params(model, fc, era, circuit, label)
+        if p is None:
+            continue
+        ctx.params[label] = p
         boot = model["bootstrap"].get(era, {}).get(circuit, {}).get(label)
         if boot:
             ctx.boot[label] = np.asarray(boot, float)

@@ -15,14 +15,15 @@ TOP = 10
 BINS = 40
 
 
-def allowed_compounds(fc: dict) -> List[str]:
+def allowed_compounds(fc: dict, available=None) -> List[str]:
     alloc = fc.get("allocation")
-    labels = [c for c in DRY_COMPOUNDS if (alloc is None or c in alloc) and c in fc["max_stint"]]
+    labels = [c for c in DRY_COMPOUNDS if (alloc is None or c in alloc) and c in fc["max_stint"]
+              and (available is None or c in available)]
     return labels
 
 
-def is_legal(s: Strategy, fc: dict, race_laps: int) -> Optional[str]:
-    allowed = allowed_compounds(fc)
+def is_legal(s: Strategy, fc: dict, race_laps: int, available=None) -> Optional[str]:
+    allowed = allowed_compounds(fc, available)
     if len(s.compounds) != len(s.pit_laps) + 1:
         return "need one more compound than pit stops"
     if len(set(s.compounds)) < 2:
@@ -38,8 +39,9 @@ def is_legal(s: Strategy, fc: dict, race_laps: int) -> Optional[str]:
     return None
 
 
-def enumerate_strategies(fc: dict, race_laps: int, max_stops: int = 3, step: int = 2) -> List[Strategy]:
-    allowed = allowed_compounds(fc)
+def enumerate_strategies(fc: dict, race_laps: int, max_stops: int = 3, step: int = 2,
+                         available=None) -> List[Strategy]:
+    allowed = allowed_compounds(fc, available)
     lo = fc["min_stint"]
     out: List[Strategy] = []
     for stops in range(1, max_stops + 1):
@@ -79,14 +81,14 @@ def _det_score(s: Strategy, tables, pit_loss, race_laps):
     return sum(tables[c][b - a + 1] for c, a, b in s.stints(race_laps)) + pit_loss * s.stops
 
 
-def _neighbours(s: Strategy, fc, race_laps):
+def _neighbours(s: Strategy, fc, race_laps, available=None):
     out = []
     for i in range(s.stops):
         for d in (-2, -1, 1, 2):
             pits = list(s.pit_laps)
             pits[i] += d
             cand = Strategy(s.compounds, tuple(pits))
-            if pits == sorted(pits) and is_legal(cand, fc, race_laps) is None:
+            if pits == sorted(pits) and is_legal(cand, fc, race_laps, available) is None:
                 out.append(cand)
     return out
 
@@ -110,7 +112,7 @@ def optimize(model, facts, era, circuit, sc_override=None, pit_loss_override=Non
     ctx = make_context(model, facts, era, circuit, n=n, seed=seed, sc_override=sc_override,
                        pit_loss_override=pit_loss_override)
     R = ctx.race_laps
-    cands = enumerate_strategies(fc, R)
+    cands = enumerate_strategies(fc, R, available=ctx.params)
     tables = _stint_cost_tables(ctx, R)
     by_stops = {}
     for s in cands:
@@ -130,7 +132,7 @@ def optimize(model, facts, era, circuit, sc_override=None, pit_loss_override=Non
     sc = draw_scenarios(ctx, model)
     evaluated = {}
     for s in survivors:
-        for cand in [s] + _neighbours(s, fc, R):
+        for cand in [s] + _neighbours(s, fc, R, ctx.params):
             if cand not in evaluated:
                 evaluated[cand] = simulate(cand, ctx, model, sc)
     best_per_plan = {}
@@ -153,7 +155,7 @@ def optimize(model, facts, era, circuit, sc_override=None, pit_loss_override=Non
               "inputs": {"pit_loss_s": round(ctx.pit_loss_s, 3), "pit_loss_sc_s": round(ctx.pit_loss_sc_s, 3),
                          "sc_per_race": round(ctx.sc_per_race, 3),
                          "deg": {c: {k: p[k] for k in ("offset", "b1", "b2", "breakpoint")}
-                                 for c, p in ctx.params.items() if c in allowed_compounds(fc)}},
+                                 for c, p in ctx.params.items() if c in allowed_compounds(fc, ctx.params)}},
               "ranked": entries}
     result["explanation_facts"] = explanation_facts(result)
     result["explanation"] = explain(result)
