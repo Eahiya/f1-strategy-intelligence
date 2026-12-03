@@ -18,6 +18,7 @@ BP_GRID = range(8, 46)
 PARAMS = ("offset", "b1", "b2")
 STATUS_RATIO_CLIP = (0.9, 2.0)
 MIN_RACE_STINTS, MIN_RACE_LAPS = 3, 20  # least data for a race to contribute a compound's parameters
+MIN_CIRCUIT_STINTS = 8  # least stints on a compound at a circuit for a circuit-specific curve
 MIN_KEY_STINTS = 40  # a Pirelli grade seen in fewer stints in an era is pooled under its label instead
 
 
@@ -73,10 +74,10 @@ def _circuit_estimate(entries):
     est, se2 = {}, {}
     for p in PARAMS:
         vals = [e[p] for e in entries]
-        ols = np.mean([e[f"se_{p}"] ** 2 for e in entries]) / len(entries)
-        between = np.var(vals, ddof=1) / len(entries) if len(entries) >= 2 else 0.0
+        # Sampling error only: season-to-season differences at a circuit are real variation
+        # (different compounds, temperatures), not noise to be shrunk away.
         est[p] = _weighted(vals, w)
-        se2[p] = max(between, ols)
+        se2[p] = float(np.mean([e[f"se_{p}"] ** 2 for e in entries]) / len(entries))
     return est, se2, int(sum(w))
 
 
@@ -174,6 +175,8 @@ def fit_model(laps: pd.DataFrame, facts: dict, exclude_session: Optional[int] = 
 
         circuits, boots, resid, base = {}, {}, {}, {}
         for (c, label), est in local.items():
+            if nst[(c, label)] < MIN_CIRCUIT_STINTS:
+                continue  # too little to stand on its own: the simulator falls back to the era pool
             g = glob[keys[(c, label)]]
             shrunk, weights = {}, {}
             for p in PARAMS:

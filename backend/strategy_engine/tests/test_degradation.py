@@ -42,7 +42,7 @@ def test_sparse_circuit_falls_back_to_pooled():
                             else (("MEDIUM", "HARD"), 25))
     m = fit(pd.concat(rich + [sparse], ignore_index=True))
     from strategy_engine.sim.simulator import compound_params
-    assert "SOFT" not in m["circuits"]["2023-2025"]["z"]  # one stint is too little to estimate from
+    assert "SOFT" not in m["circuits"]["2023-2025"].get("z", {})  # one stint is too little to estimate from
     g = m["global"]["2023-2025"]["SOFT"]
     assert compound_params(m, {"allocation": None}, "2023-2025", "z", "SOFT") == g
 
@@ -128,3 +128,26 @@ def test_warmup_on_first_flying_lap_is_estimated():
     model = fit_model(_with_warmup(make_lap_table(n_races=4, noise=0.02), 0.4),
                       circuit_facts(make_lap_table(n_races=4), None), n_boot=3)
     assert abs(model["warmup_s"]["2023-2025"] - 0.4) < 0.03
+
+
+def test_circuit_with_few_stints_on_a_compound_uses_the_pool():
+    base = make_lap_table(n_races=6)
+    # circuit z: one race where 4 drivers ran a soft stint that looks 3 s quicker than anywhere else
+    z = make_lap_table(n_races=1, circuit="z", session_offset=900, seed=5, n_drivers=8,
+                       stints_override=lambda d: (("SOFT", "HARD") if d < 4 else ("MEDIUM", "HARD"), 25),
+                       params={"SOFT": dict(offset=-3.0, b1=0.05, b2=0.2, breakpoint=20),
+                               "MEDIUM": dict(offset=0.0, b1=0.05, b2=0.25, breakpoint=20),
+                               "HARD": dict(offset=0.6, b1=0.03, b2=0.15, breakpoint=30)})
+    laps = pd.concat([base, z], ignore_index=True)
+    m = fit_model(laps, circuit_facts(laps, None), n_boot=3)
+    assert "SOFT" not in m["circuits"]["2023-2025"]["z"]
+    assert "MEDIUM" in m["circuits"]["2023-2025"]["monza"]
+
+
+def test_year_to_year_spread_is_not_treated_as_sampling_noise():
+    from strategy_engine.model.degradation import _circuit_estimate
+    entries = [dict(offset=0.0, b1=b1, b2=0.0, se_offset=0.01, se_b1=0.005, se_b2=0.005, n_stints=20, key="C3")
+               for b1 in (0.01, 0.09)]
+    est, se2, n = _circuit_estimate(entries)
+    assert abs(est["b1"] - 0.05) < 1e-9
+    assert se2["b1"] < 1e-4  # sampling error from the fits, not the 0.04 spread between seasons
