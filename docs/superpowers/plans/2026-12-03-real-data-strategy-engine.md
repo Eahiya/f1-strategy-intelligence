@@ -19,7 +19,7 @@
 - Raw API responses are cached under `backend/data/raw/openf1/` and `backend/data/raw/jolpica/` (gitignored). Committed artifacts total **< 20 MB**.
 - No number shown in the v2 UI may be hard-coded, random or synthetic; every value comes from an artifact or an API response.
 - Explanation text is built only from computed quantities.
-- The backend must serve `/api/v2/*` within **5 s** of process start (legacy model init runs in a background thread).
+- The backend must serve `/api/v2/*` within **5 s** of process start. Plan decision (refines spec §7.5): legacy model init runs in a background thread instead of being disabled, so `/legacy` keeps working; `LEGACY_ENGINE=off` skips it.
 - Old endpoints are not removed.
 - Commit after every task; push to `claude/awesome-bohr-va31ep`. Commit trailer per repo session instructions.
 
@@ -27,9 +27,9 @@
 
 1. **A circuit with little or no data for a compound in an era** (e.g. a new 2026 circuit, or no soft stints): the optimizer must still return legal strategies using pooled parameters, and never a strategy with a compound the circuit's allocation lacks. → test in Task 6 (`test_sparse_circuit_falls_back_to_pooled`) and Task 7 (`test_only_allocated_compounds_used`).
 2. **Races with red flags, wet running or missing OpenF1 laps** (lap_duration null): must be excluded from fitting with the reason counted, not crash the build. → Task 3 (`test_wet_and_red_flag_races_excluded`, `test_null_lap_durations_dropped`).
-3. **Override sliders at extremes** (SC rate 0 or very high, pit loss 0 or 60 s): optimizer still returns a ranked list, and more stops win as pit loss → 0. → Task 7 (`test_zero_pit_loss_prefers_more_stops`), Task 9 (`test_optimize_rejects_out_of_range_overrides` with 422 outside SC 0–3 events/race, pit loss 5–60 s).
-4. **Unknown circuit id / season / round in API calls** → 404 with a message, not 500. → Task 9 (`test_unknown_circuit_404`, `test_unknown_race_404`).
-5. **Backend unreachable or slow from the UI** → each v2 screen shows a loading state, then an error state with retry; never a blank chart or `NaN`. → Task 10 (`ErrorState` + smoke script check in Task 14).
+3. **Override sliders at extremes** (SC rate 0 or very high, pit loss 0 or 60 s): optimizer still returns a ranked list, and more stops win as pit loss → 0. → Task 7 (`test_zero_pit_loss_prefers_more_stops`), Task 10 (`test_optimize_rejects_out_of_range_overrides` with 422 outside SC 0–3 events/race, pit loss 5–60 s).
+4. **Unknown circuit id / season / round in API calls** → 404 with a message, not 500. → Task 10 (`test_unknown_circuit_404`, `test_unknown_race_404`).
+5. **Backend unreachable or slow from the UI** → each v2 screen shows a loading state, then an error state with retry; never a blank chart or `NaN`. → Task 11 (`ErrorState`, checked in Task 11 Step 3) and the Task 14 smoke script.
 
 ---
 
@@ -37,7 +37,7 @@
 
 ```
 backend/
-  requirements.txt                      (modify: add pyarrow==15.0.0, pytest-asyncio not needed)
+  requirements.txt                      (modify: add pyarrow==15.0.0)
   strategy_engine/
     __init__.py
     config.py                           paths, eras, constants (ERAS, ARTIFACT_DIR, RAW_DIR)
@@ -240,7 +240,7 @@ Shared data contracts (used across tasks):
 - [ ] **Step 1: Write failing test** `test_pipeline_end_to_end_on_fake_client`: fake clients with 2 synthetic races → all four artifact files written to a tmp `ARTIFACT_DIR`; `model.json` has `fuel_s_per_lap`.
 - [ ] **Step 2:** Run → FAIL. **Step 3:** Implement. **Step 4:** Run → PASS.
 - [ ] **Step 5:** Run for real: `cd backend && venv/bin/python -m strategy_engine.pipeline --stage all` (expect ~700 requests; resumable). Expected: prints race count per season (≈ 22–25 each), funnel, fuel effect within [0.02, 0.12].
-- [ ] **Step 6:** Sanity check: `venv/bin/python -c "from strategy_engine.runtime import ..."` is not yet available — instead run `optimize` for `monza` and `monte-carlo` in era `2023-2025`; expect best = 1 stop at both. If not, investigate the fit (do not override); record findings for the Model Report.
+- [ ] **Step 6:** Sanity check: in a Python shell run `optimize` for `monza` and `monte-carlo` in era `2023-2025`; expect best = 1 stop at both. If not, investigate the fit (do not override); record findings for the Model Report.
 - [ ] **Step 7:** `du -sh strategy_engine/artifacts` < 20 MB. Commit `feat(engine): build real-data artifacts for 2023–2026`.
 
 ### Task 9: Backtest, baselines and LightGBM challenger
@@ -297,7 +297,7 @@ Shared data contracts (used across tasks):
 
 **Interfaces:**
 - Produces (`api.js`): `getEras()`, `getCircuits(era)`, `getDegradation(era, id)`, `optimize({era, circuit, sc_per_race, pit_loss_s})`, `simulateStrategy({era, circuit, compounds, pit_laps})`, `getRaces(era)`, `getReplay(season, round)`, `getReport()`; base URL `process.env.REACT_APP_API_URL || 'http://localhost:8000'`; each throws `Error(detail)` on non-2xx.
-- `theme.js`: `COMPOUND_COLORS = {SOFT:'#E10600'? no → '#FF3333', MEDIUM:'#FFD12E', HARD:'#F0F0EC', INTERMEDIATE:'#43B02A', WET:'#0067AD'}`, `formatRaceTime(s) -> "1:21:34.2"`, `formatGap(s) -> "+6.2 s"`, `formatPct`.
+- `theme.js`: `COMPOUND_COLORS = {SOFT:'#FF3333', MEDIUM:'#FFD12E', HARD:'#F0F0EC', INTERMEDIATE:'#43B02A', WET:'#0067AD'}`, `formatRaceTime(s) -> "1:21:34.2"`, `formatGap(s) -> "+6.2 s"`, `formatPct`.
 - `useAsync(fn, deps) -> {data, error, loading, retry}` hook in `v2/api.js`.
 - AppShell: left nav (Strategy Lab, Tire Model, Race Replay, Model Report), era selector (from `getEras`, stored in URL `?era=`), footer line "Data: OpenF1 & Jolpica · {seasons}".
 - Strategy Lab layout: circuit picker (searchable list from `getCircuits`) and two sliders (SC/race 0–3 step 0.1, pit loss 5–60 s; defaults = circuit facts, "reset to measured" button); top-3 strategy cards (StintBar, mean race time, gap, win %, p10–p90); DistributionChart (Recharts `AreaChart` of the three histograms, shared x axis in seconds relative to best mean); lap-trace `LineChart` of `lap_mean` for top 3 with pit laps marked; explanation paragraph; "Build your own" editor (compound select + pit-lap inputs per stint, add/remove stint) calling `simulateStrategy`, showing its rank vs optimal, and showing the 422 message inline.
