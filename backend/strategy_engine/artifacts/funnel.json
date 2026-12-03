@@ -27,18 +27,23 @@
    "step": "track_status"
   },
   {
-   "remaining": 85515,
-   "removed": 3718,
+   "remaining": 87364,
+   "removed": 1869,
+   "step": "restart"
+  },
+  {
+   "remaining": 83783,
+   "removed": 3581,
    "step": "wet_compound"
   },
   {
-   "remaining": 81596,
-   "removed": 3919,
+   "remaining": 79922,
+   "removed": 3861,
    "step": "wet_race"
   },
   {
-   "remaining": 80905,
-   "removed": 691,
+   "remaining": 79411,
+   "removed": 511,
    "step": "outlier"
   }
  ],

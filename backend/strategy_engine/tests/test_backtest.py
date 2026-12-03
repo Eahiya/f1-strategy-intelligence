@@ -54,3 +54,25 @@ def test_stop_count_confusion_sums_to_n(result):
     assert 0 <= res["calibration"]["inside_p10_p90"] <= 1
     first = res["per_race"][0]
     assert {"recommended", "actual_top10", "lap_mae", "stop_match"} <= set(first)
+
+
+def test_model_prediction_accounts_for_warmup_anchor():
+    import pandas as pd
+    from strategy_engine.eval.backtest import _model_pred
+    from strategy_engine.tests.conftest import tiny_model
+    model, facts = tiny_model(b1=0.05, b2=0.0, bp=99)
+    model["warmup_s"] = {"2023-2025": 0.3}
+    rows = pd.DataFrame({"era": ["2023-2025"] * 2, "circuit": ["monza"] * 2, "compound": ["MEDIUM"] * 2,
+                         "tire_age": [11, 11], "age_first": [1, 1], "anchor_warm": [True, False]})
+    assert list(_model_pred(rows, model, facts).round(6)) == [0.2, 0.5]
+
+
+def test_limitations_report_lost_baselines_and_undercoverage():
+    from strategy_engine.eval.backtest import limitations
+    r = {"excluded": [], "per_race": [],
+         "lap_delta": {"model": {"mae": 1.04}, "baseline_mean": {"mae": 1.07}, "baseline_linear": {"mae": 1.02},
+                       "lgbm": {"mae": 0.95}},
+         "calibration": {"inside_p10_p90": 0.66, "n": 533}}
+    text = " ".join(limitations(r))
+    assert "linear baseline" in text and "1.020" in text
+    assert "66%" in text and "80%" in text

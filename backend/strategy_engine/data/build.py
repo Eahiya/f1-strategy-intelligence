@@ -7,7 +7,7 @@ import pandas as pd
 from strategy_engine.data.ingest import RaceRef, RawRace
 
 WET_RACE_SHARE = 0.10
-DROP_ORDER = ["lap1", "pit_in", "pit_out", "null_time", "track_status", "wet_compound", "wet_race", "outlier"]
+DROP_ORDER = ["lap1", "pit_in", "pit_out", "null_time", "track_status", "restart", "wet_compound", "wet_race", "outlier"]
 WET = {"INTERMEDIATE", "WET"}
 OUTLIER_FACTOR = 1.07
 
@@ -138,6 +138,9 @@ def build_lap_table(ref: RaceRef, raw: RawRace, era: str) -> pd.DataFrame:
     mark(df.pit_out, "pit_out")
     mark(df.lap_time.isna(), "null_time")
     mark(df.track_status != "GREEN", "track_status")
+    # The first green lap after an SC/VSC/red flag is run on cold tyres in a bunched field.
+    restart = {l for l in range(2, race_laps + 1) if status.get(l) == "GREEN" and status.get(l - 1) != "GREEN"}
+    mark(df.lap.isin(restart), "restart")
     mark(df.compound.isin(WET), "wet_compound")
     if wet_race:
         mark(pd.Series(True, index=df.index), "wet_race")

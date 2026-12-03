@@ -123,3 +123,11 @@ def test_vsc_upgraded_to_safety_car_ends_at_deployment():
     df = build_lap_table(REF, raw, "2023-2025")
     assert [row(df, "VER", l).track_status for l in (9, 10, 11, 14, 15, 20)] == \
         ["GREEN", "VSC", "SC", "SC", "GREEN", "GREEN"]
+
+
+def test_restart_lap_after_neutralisation_is_not_clean():
+    df = build_lap_table(REF, make_raw_race(sc=(7, 9), vsc=(20, 21)), "2023-2025")
+    assert row(df, "VER", 10).drop_reason == "restart"
+    assert row(df, "VER", 22).drop_reason == "restart"
+    assert row(df, "VER", 11).clean and row(df, "VER", 23).clean
+    assert "restart" in [s["step"] for s in cleaning_funnel(df)]

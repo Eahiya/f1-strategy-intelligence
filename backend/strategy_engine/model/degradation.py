@@ -17,10 +17,14 @@ from strategy_engine.model.linear import RaceFit, fit_race, key_of
 BP_GRID = range(8, 46)
 PARAMS = ("offset", "b1", "b2")
 STATUS_RATIO_CLIP = (0.9, 2.0)
+MIN_RACE_STINTS, MIN_RACE_LAPS = 3, 20  # least data for a race to contribute a compound's parameters
 MIN_KEY_STINTS = 40  # a Pirelli grade seen in fewer stints in an era is pooled under its label instead
 
 
 def _clean(laps: pd.DataFrame) -> pd.DataFrame:
+    """Clean dry laps, with stint_lap = laps since the stint began (0 = race start or pit-out lap)."""
+    start = laps.groupby(["session_key", "driver", "stint"]).lap.transform("min")
+    laps = laps.assign(stint_lap=laps.lap - start)
     return laps[laps.clean & laps.lap_time.notna() & laps.compound.isin(DRY_COMPOUNDS)].copy()
 
 
@@ -52,6 +56,15 @@ def fit_races(clean: pd.DataFrame, fuel: float, bps: Dict[str, int]) -> Dict[int
 def _weighted(vals, weights):
     vals, weights = np.asarray(vals, float), np.asarray(weights, float)
     return float(np.average(vals, weights=weights)) if weights.sum() > 0 else float(np.mean(vals))
+
+
+def _pool(vals, se2s, n_stints):
+    """Era-global value and between-circuit variance tau² for one parameter."""
+    if not vals:
+        return 0.0, 0.0
+    mu = _weighted(vals, n_stints)
+    tau2 = max(0.0, float(np.var(vals, ddof=1) - np.mean(se2s))) if len(vals) >= 2 else 0.0
+    return mu, tau2
 
 
 def _circuit_estimate(entries):
@@ -97,7 +110,7 @@ def fit_model(laps: pd.DataFrame, facts: dict, exclude_session: Optional[int] = 
     rng = np.random.default_rng(seed)
     cache = cache if cache is not None else {}
     model = {"fuel_s_per_lap": {}, "global": {}, "circuits": {}, "residual_sd": {}, "base_lap": {},
-             "bootstrap": {}, "breakpoints": {}}
+             "bootstrap": {}, "breakpoints": {}, "warmup_s": {}}
     for era, el in laps.groupby("era"):
         clean = _clean(el)
         if era not in cache:
@@ -108,12 +121,15 @@ def fit_model(laps: pd.DataFrame, facts: dict, exclude_session: Optional[int] = 
         fuel, bps = cache[era]["fuel"], cache[era]["bps"]
         fits = {sk: f for sk, f in cache[era]["fits"].items() if sk != exclude_session}
         model["fuel_s_per_lap"][era] = fuel
+        model["warmup_s"][era] = round(float(np.median([f.warmup for f in fits.values()])), 4) if fits else 0.0
         model["breakpoints"][era] = bps
 
         # gather per circuit/label
         per = {}
         for f in fits.values():
             for label, p in f.params.items():
+                if p["n_stints"] < MIN_RACE_STINTS or p.get("n_laps", MIN_RACE_LAPS) < MIN_RACE_LAPS:
+                    continue  # a slope from one or two short stints is noise with a falsely small SE
                 e = dict(p)
                 if f.ref != "MEDIUM":
                     e["offset_valid"] = False
@@ -146,18 +162,11 @@ def fit_model(laps: pd.DataFrame, facts: dict, exclude_session: Optional[int] = 
             for g, members in groups.items():
                 if g in glob:
                     continue
-                params = {}
+                params, tau2 = {}, {}
                 for p in PARAMS:
                     m = [cl for cl in members if local[cl][p] is not None]
-                    params[p] = _weighted([local[cl][p] for cl in m], [nst[cl] for cl in m]) if m else 0.0
-                tau2 = {}
-                for p in PARAMS:
-                    m = [cl for cl in members if local[cl][p] is not None]
-                    if len(m) >= 2:
-                        tau2[p] = max(0.0, float(np.var([local[cl][p] for cl in m], ddof=1)
-                                                 - np.mean([se2[cl][p] for cl in m])))
-                    else:
-                        tau2[p] = 0.0
+                    params[p], tau2[p] = _pool([local[cl][p] for cl in m], [se2[cl][p] for cl in m],
+                                               [nst[cl] for cl in m])
                 bp = bps.get(g, bps.get(entries_key(per, members[0]), int(np.median(list(bps.values())))))
                 glob[g] = {**{p: round(params[p], 5) for p in PARAMS}, "breakpoint": int(bp),
                            "tau2": tau2, "n_stints": int(sum(nst[cl] for cl in members))}

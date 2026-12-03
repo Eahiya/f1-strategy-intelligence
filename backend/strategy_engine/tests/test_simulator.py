@@ -68,3 +68,10 @@ def test_compound_absent_from_era_is_skipped():
     del model["global"]["2023-2025"]["SOFT"]
     ctx = make_context(model, facts, "2023-2025", "monza", n=10)
     assert "SOFT" not in ctx.params
+
+
+def test_each_stint_pays_warmup_once():
+    model, facts = tiny_model(b1=0.0, b2=0.0, offsets={"SOFT": 0, "MEDIUM": 0.0, "HARD": 0.0}, fuel=0.0)
+    model["warmup_s"] = {"2023-2025": 0.5}
+    _, _, res = run(model, facts, S)
+    assert np.allclose(res.total, 50 * 80.0 + 22.0 + 2 * 0.5)

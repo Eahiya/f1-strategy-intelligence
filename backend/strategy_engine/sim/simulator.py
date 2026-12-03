@@ -41,6 +41,7 @@ class SimContext:
     resid_sd: float
     sc_factor: float
     vsc_factor: float
+    warmup_s: float = 0.0
     params: Dict[str, dict] = field(default_factory=dict)        # label -> DegParams used when no bootstrap
     boot: Dict[str, np.ndarray] = field(default_factory=dict)    # label -> (n_boot, 3)
 
@@ -84,7 +85,8 @@ def make_context(model: dict, facts: dict, era: str, circuit: str, n: int = 2000
         vsc_per_race=fc["vsc_per_race"], sc_mean_laps=fc["sc_mean_laps"], vsc_mean_laps=fc["vsc_mean_laps"],
         base_lap=model["base_lap"][era][circuit], fuel=model["fuel_s_per_lap"][era],
         resid_sd=model["residual_sd"][era].get(circuit, 0.0),
-        sc_factor=model["sc_lap_factor"], vsc_factor=model["vsc_lap_factor"])
+        sc_factor=model["sc_lap_factor"], vsc_factor=model["vsc_lap_factor"],
+        warmup_s=model.get("warmup_s", {}).get(era, 0.0))
     for label in ("SOFT", "MEDIUM", "HARD"):
         p = compound_params(model, fc, era, circuit, label)
         if p is None:
@@ -132,6 +134,8 @@ def simulate(strategy: Strategy, ctx: SimContext, model: dict, sc: Scenarios) ->
         else:
             off, b1, b2 = p["offset"], p["b1"], p["b2"]
         times[:, cols] = off + b1 * age + b2 * hinge
+        if first < R:
+            times[:, first] += ctx.warmup_s  # first flying lap of the stint (0-based index = lap first+1)
     times += ctx.base_lap + ctx.fuel * (R - laps) + ctx.resid_sd * sc.noise
     times = np.where(sc.sc, times * ctx.sc_factor, np.where(sc.vsc, times * ctx.vsc_factor, times))
     total = times.sum(axis=1)

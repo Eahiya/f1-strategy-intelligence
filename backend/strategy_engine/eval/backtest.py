@@ -16,7 +16,9 @@ MIN_STINT_CLEAN = 4
 
 def stint_deltas(laps: pd.DataFrame, fuel: dict) -> pd.DataFrame:
     """Within-stint, fuel-corrected lap time change relative to the stint's first clean lap."""
-    c = laps[laps.clean & laps.lap_time.notna() & laps.compound.isin(DRY)].copy()
+    start = laps.groupby(["session_key", "driver", "stint"]).lap.transform("min")
+    c = laps.assign(stint_start=start)
+    c = c[c.clean & c.lap_time.notna() & c.compound.isin(DRY)].copy()
     c["fc"] = c.lap_time - c.era.map(fuel) * (c.race_laps - c.lap)
     c["laps_remaining"] = c.race_laps - c.lap
     g = c.sort_values("lap").groupby(["session_key", "driver", "stint"])
@@ -24,6 +26,8 @@ def stint_deltas(laps: pd.DataFrame, fuel: dict) -> pd.DataFrame:
     c = c[c.n_in_stint >= MIN_STINT_CLEAN]
     g = c.sort_values("lap").groupby(["session_key", "driver", "stint"])
     c["age_first"] = g.tire_age.transform("first")
+    c["anchor_lap"] = g.lap.transform("first")
+    c["anchor_warm"] = c.anchor_lap == c.stint_start + 1
     c["delta"] = c.fc - g.fc.transform("first")
     c["age_delta"] = c.tire_age - c.age_first
     return c[c.age_delta > 0]
@@ -34,11 +38,17 @@ def _hinge(age, bp):
 
 
 def _model_pred(rows: pd.DataFrame, model: dict, facts: dict) -> np.ndarray:
+    """Predicted change from the stint's first clean lap; if that lap was the warm-up lap, it carried
+    the warm-up penalty, so later laps are that much quicker relative to it."""
     out = np.empty(len(rows))
+    warm = model.get("warmup_s", {})
+    anchor = rows["anchor_warm"].to_numpy(bool) if "anchor_warm" in rows else np.zeros(len(rows), bool)
     for i, (era, circ, comp, age, a0) in enumerate(zip(rows.era, rows.circuit, rows.compound,
                                                       rows.tire_age, rows.age_first)):
         p = compound_params(model, facts[era][circ], era, circ, comp)
         out[i] = p["b1"] * (age - a0) + p["b2"] * (_hinge(age, p["breakpoint"]) - _hinge(a0, p["breakpoint"]))
+        if anchor[i]:
+            out[i] -= warm.get(era, 0.0)
     return out
 
 
@@ -191,6 +201,15 @@ def limitations(r: dict) -> list:
         out.append(f"The LightGBM challenger predicts within-stint lap-time change more accurately "
                    f"(MAE {ld['lgbm']['mae']:.3f} s vs {ld['model']['mae']:.3f} s), but it has no explicit tyre "
                    f"curve, so the parametric model is used for simulation.")
+    for key, name in (("baseline_mean", "no-change baseline"), ("baseline_linear", "linear baseline")):
+        if ld and ld[key]["mae"] <= ld["model"]["mae"]:
+            out.append(f"The parametric tyre model does not beat the {name} on held-out lap-time change "
+                       f"(MAE {ld['model']['mae']:.3f} s vs {ld[key]['mae']:.3f} s): within-stint change is small "
+                       f"next to lap-to-lap noise, and long stints flatten out more than a fitted curve expects.")
+    cal = r.get("calibration") or {}
+    if cal.get("n") and cal["inside_p10_p90"] < 0.75:
+        out.append(f"The simulated race-time range is too narrow: {cal['inside_p10_p90']:.0%} of actual race times "
+                   f"fell inside p10-p90, where a calibrated model would hold 80%.")
     out.append("Fuel effect and cliff breakpoints are estimated once per era on all races, so held-out races "
                "share those two quantities with training (mild optimism).")
     out.append("Safety-car timing is random in the simulation; real teams react to the actual safety car, which "

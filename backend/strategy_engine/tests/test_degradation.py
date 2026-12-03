@@ -41,11 +41,10 @@ def test_sparse_circuit_falls_back_to_pooled():
                             params=params, stints_override=lambda d: (("SOFT", "HARD"), 6) if d == 0
                             else (("MEDIUM", "HARD"), 25))
     m = fit(pd.concat(rich + [sparse], ignore_index=True))
-    z = m["circuits"]["2023-2025"]["z"]["SOFT"]
+    from strategy_engine.sim.simulator import compound_params
+    assert "SOFT" not in m["circuits"]["2023-2025"]["z"]  # one stint is too little to estimate from
     g = m["global"]["2023-2025"]["SOFT"]
-    assert z["n_stints"] == 1
-    assert z["weight_local"] < 0.3
-    assert abs(z["b1"] - g["b1"]) < 0.05
+    assert compound_params(m, {"allocation": None}, "2023-2025", "z", "SOFT") == g
 
 
 def test_exclude_session_removes_race():
@@ -83,3 +82,49 @@ def test_status_factor_averages_partially_neutralised_laps():
         rows.append(dict(session_key=1, driver="A", lap=l, lap_time=t, clean=False, track_status="VSC",
                          pit_in=False, pit_out=False, pit_lane=False))
     assert abs(_status_factor(pd.DataFrame(rows), "VSC") - 1.2) < 1e-9
+
+
+def test_slopes_are_within_stint_when_stint_levels_shift():
+    # Second stints run 1.5 s quicker for reasons unrelated to tyres (track evolution, traffic),
+    # and half the field runs MEDIUM->HARD, half HARD->MEDIUM, so no compound offset absorbs it.
+    from strategy_engine.model.linear import fit_race
+    params = {"MEDIUM": dict(offset=0.0, b1=0.05, b2=0.0, breakpoint=99),
+              "HARD": dict(offset=0.6, b1=0.03, b2=0.0, breakpoint=99)}
+    laps = make_lap_table(params=params, n_races=1, noise=0.02, fuel=0.06)
+    laps.loc[laps.stint == 2, "lap_time"] -= 1.5
+    clean = laps[laps.clean]
+    fit = fit_race(clean, 0.06, {"MEDIUM": 99, "HARD": 99})
+    assert abs(fit.params["MEDIUM"]["b1"] - 0.05) < 0.005
+    assert abs(fit.params["HARD"]["b1"] - 0.03) < 0.005
+
+
+def test_single_short_stint_does_not_set_compound_slope():
+    laps = make_lap_table(n_races=6)
+    # One driver in one race bolts on softs for the last 4 laps; traffic makes them look terrible.
+    sel = (laps.session_key == 1000) & (laps.driver == "D00") & (laps.lap >= 47)
+    laps.loc[sel, "compound"] = "SOFT"
+    laps.loc[sel, "stint"] = 3
+    laps.loc[sel, "tire_age"] = laps.loc[sel, "lap"] - 46
+    laps.loc[sel, "lap_time"] += 5.0 * laps.loc[sel, "tire_age"]
+    model = fit_model(laps, circuit_facts(laps, None), n_boot=5)
+    assert "SOFT" not in model["circuits"]["2023-2025"]["monza"]
+    assert "SOFT" not in model["global"]["2023-2025"]
+
+
+def _with_warmup(laps, warm):
+    start = laps.groupby(["session_key", "driver", "stint"]).lap.transform("min")
+    laps = laps.copy()
+    laps.loc[laps.lap == start + 1, "lap_time"] += warm
+    return laps
+
+
+def test_warmup_on_first_flying_lap_is_estimated():
+    from strategy_engine.model.linear import fit_race
+    from strategy_engine.model.degradation import _clean
+    laps = _with_warmup(make_lap_table(n_races=1, noise=0.02), 0.4)
+    fit = fit_race(_clean(laps), 0.06, {"MEDIUM": 20, "HARD": 30})
+    assert abs(fit.warmup - 0.4) < 0.03
+    assert abs(fit.params["MEDIUM"]["b1"] - 0.05) < 0.01
+    model = fit_model(_with_warmup(make_lap_table(n_races=4, noise=0.02), 0.4),
+                      circuit_facts(make_lap_table(n_races=4), None), n_boot=3)
+    assert abs(model["warmup_s"]["2023-2025"] - 0.4) < 0.03
