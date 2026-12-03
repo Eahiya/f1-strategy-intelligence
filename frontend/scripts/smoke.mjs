@@ -31,10 +31,9 @@ for (const era of ERAS) {
   }
 }
 
-await page.goto(`${BASE}/legacy`, { waitUntil: 'domcontentloaded' });
-await page.waitForTimeout(4000);
-if (!(await page.getByText('STRATEGY DASHBOARD').count())) failures.push('/legacy: old dashboard did not render');
-console.log('checked /legacy');
+await page.goto(`${BASE}/legacy`, { waitUntil: 'networkidle' });
+if (!page.url().endsWith('/lab')) failures.push(`/legacy: expected a redirect to /lab, got ${page.url()}`);
+console.log('checked /legacy redirects to /lab');
 
 await browser.close();
 if (failures.length) {

@@ -73,7 +73,6 @@ export default function AppShell({ children }) {
         <footer className="muted text-[12px] mt-16 pt-4 border-t border-[var(--rule)] flex flex-wrap gap-x-6 gap-y-1">
           <span>Lap data from OpenF1, results from Jolpica (Ergast), tyre allocations from race reports on Wikipedia.</span>
           <span>Unofficial project, not associated with Formula 1.</span>
-          <a href="/legacy" className="underline">Old dashboard</a>
         </footer>
       </main>
     </div>

@@ -91,9 +91,6 @@ The API runs on Vercel's Python runtime from `backend/` (`pyproject.toml` names 
 installs only the five packages it needs); the React app is a separate Vercel project pointed at it with
 `REACT_APP_API_URL`.
 
-## Legacy dashboard
-
-The earlier synthetic-data dashboard is still reachable at `/legacy`. Its design notes are in
-[docs/archive](docs/archive). It is not used by Pitwall.
+Design notes from earlier versions of this project are in [docs/archive](docs/archive).
 
 Unofficial project, not associated with Formula 1.
