@@ -123,19 +123,21 @@ def fit_hierarchy(obs: pd.DataFrame, seed, n_draws: int = 400, warmup: Optional[
                 sig_loc=float(sigma_prior[0]) if sigma_prior else 0.0,
                 sig_scale=float(max(sigma_prior[1], 0.25 * sigma_prior[0], 1e-4)) if sigma_prior else s)
     rng_key = jax.random.PRNGKey(_seed(seed))
-    for target, wu in ((0.9, warmup), (0.99, 2 * warmup)):
-        mcmc = _sampler((n_r, n_c, n_k, n_l), wu, samples, target)
+    for target, wu, ns in ((0.9, warmup, samples), (0.99, 2 * warmup, 3 * samples)):
+        mcmc = _sampler((n_r, n_c, n_k, n_l), wu, ns, target)
         mcmc.run(rng_key, extra_fields=("diverging", "num_steps"), **{k: (jnp.asarray(v) if isinstance(v, np.ndarray) else v)
                                                            for k, v in args.items()})
         grouped = mcmc.get_samples(group_by_chain=True)
         div = float(np.mean(np.asarray(mcmc.get_extra_fields()["diverging"])))
-        checks = [np.asarray(grouped[n]) for n in ("tau_circuit", "tau_grade", "sigma_season", "mu_label")]
-        checks.append(np.asarray(grouped["mu_cell"])[..., :len(cells)])
-        rhat = max(float(np.nanmax(split_gelman_rubin(a))) for a in checks)
+        checks = {n: np.asarray(grouped[n]) for n in ("tau_circuit", "tau_grade", "sigma_season", "mu_label")}
+        checks["mu_cell"] = np.asarray(grouped["mu_cell"])[..., :len(cells)]
+        rhats = {n: float(np.nanmax(split_gelman_rubin(a))) for n, a in checks.items()}
+        worst = max(rhats, key=rhats.get)
+        rhat = rhats[worst]
         if rhat <= RHAT_MAX and div <= DIVERGENCE_MAX:
             break
     else:
-        raise HierarchyConvergenceError(f"r-hat {rhat:.3f}, divergences {div:.1%} after retry")
+        raise HierarchyConvergenceError(f"r-hat {rhat:.3f} ({worst}), divergences {div:.1%} after retry")
 
     post = mcmc.get_samples()
     mu_cell = np.asarray(post["mu_cell"])[:, :len(cells)]
