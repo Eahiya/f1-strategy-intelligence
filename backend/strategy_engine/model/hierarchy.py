@@ -75,7 +75,7 @@ _SAMPLERS: Dict[tuple, MCMC] = {}
 def _sampler(shape: tuple, warmup: int, samples: int, target: float) -> MCMC:
     k = shape + (warmup, samples, target)
     if k not in _SAMPLERS:
-        _SAMPLERS[k] = MCMC(NUTS(_model, target_accept_prob=target), num_warmup=warmup, num_samples=samples,
+        _SAMPLERS[k] = MCMC(NUTS(_model, target_accept_prob=target, dense_mass=True), num_warmup=warmup, num_samples=samples,
                             num_chains=2, chain_method="sequential", progress_bar=False, jit_model_args=True)
     return _SAMPLERS[k]
 
@@ -123,9 +123,12 @@ def fit_hierarchy(obs: pd.DataFrame, seed, n_draws: int = 400, warmup: Optional[
                 sig_loc=float(sigma_prior[0]) if sigma_prior else 0.0,
                 sig_scale=float(max(sigma_prior[1], 0.25 * sigma_prior[0], 1e-4)) if sigma_prior else s)
     rng_key = jax.random.PRNGKey(_seed(seed))
-    for target, wu, ns in ((0.9, warmup, samples), (0.99, 2 * warmup, 3 * samples)):
+    # Up to three attempts: as asked, then longer and more careful, then the same from a fresh seed.
+    attempts = ((0.9, warmup, samples, rng_key), (0.99, 2 * warmup, 3 * samples, rng_key),
+                (0.99, 2 * warmup, 3 * samples, jax.random.fold_in(rng_key, 1)))
+    for target, wu, ns, key in attempts:
         mcmc = _sampler((n_r, n_c, n_k, n_l), wu, ns, target)
-        mcmc.run(rng_key, extra_fields=("diverging", "num_steps"), **{k: (jnp.asarray(v) if isinstance(v, np.ndarray) else v)
+        mcmc.run(key, extra_fields=("diverging", "num_steps"), **{k: (jnp.asarray(v) if isinstance(v, np.ndarray) else v)
                                                            for k, v in args.items()})
         grouped = mcmc.get_samples(group_by_chain=True)
         div = float(np.mean(np.asarray(mcmc.get_extra_fields()["diverging"])))
@@ -137,7 +140,7 @@ def fit_hierarchy(obs: pd.DataFrame, seed, n_draws: int = 400, warmup: Optional[
         if rhat <= RHAT_MAX and div <= DIVERGENCE_MAX:
             break
     else:
-        raise HierarchyConvergenceError(f"r-hat {rhat:.3f} ({worst}), divergences {div:.1%} after retry")
+        raise HierarchyConvergenceError(f"r-hat {rhat:.3f} ({worst}), divergences {div:.1%} after 3 attempts")
 
     post = mcmc.get_samples()
     mu_cell = np.asarray(post["mu_cell"])[:, :len(cells)]

@@ -111,7 +111,7 @@ def _pool_hierarchically(per: dict, bps: Dict[str, int], n_draws: int, seed_part
         diag[p] = {"rhat_max": round(fits[p].rhat_max, 4), "divergence_frac": round(fits[p].divergence_frac, 4),
                    "sigma_season": [round(v, 5) for v in fits[p].sigma_season], "sigma_prior_carried": prior is not None}
         print(f"[pipeline] hierarchy {seed_parts[0]} {p}: {len(rows)} races, r-hat {fits[p].rhat_max:.3f}, "
-              f"divergent {fits[p].divergence_frac:.1%}, {time.time() - t0:.1f}s")
+              f"divergent {fits[p].divergence_frac:.1%}, {time.time() - t0:.1f}s", flush=True)
 
     def group_value(p, g, members):
         if p == "offset":
