@@ -2,7 +2,16 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from strategy_engine.model import hierarchy
 from strategy_engine.model.hierarchy import fit_hierarchy
+
+
+@pytest.fixture(autouse=True)
+def _fitting_defaults():
+    saved = dict(hierarchy.SETTINGS)
+    hierarchy.SETTINGS.update(warmup=300, samples=300)
+    yield
+    hierarchy.SETTINGS.update(saved)
 
 
 def _synthetic(seed=0, sigma_season=0.005, tau_circuit=0.01, races=None, se_range=(0.002, 0.02)):

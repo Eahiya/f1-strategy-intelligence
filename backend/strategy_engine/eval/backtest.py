@@ -8,7 +8,8 @@ import pandas as pd
 from strategy_engine.model import lgbm
 from strategy_engine.model.degradation import fit_model
 from strategy_engine.sim.optimizer import optimize
-from strategy_engine.sim.simulator import Strategy, compound_params, draw_scenarios, make_context, simulate
+from strategy_engine.sim.simulator import (Strategy, compound_params, draw_scenarios, make_context, simulate,
+                                           wear_multiplier)
 
 DRY = ("SOFT", "MEDIUM", "HARD")
 MIN_STINT_CLEAN = 4
@@ -16,8 +17,9 @@ MIN_STINT_CLEAN = 4
 
 def stint_deltas(laps: pd.DataFrame, fuel: dict) -> pd.DataFrame:
     """Within-stint, fuel-corrected lap time change relative to the stint's first clean lap."""
-    start = laps.groupby(["session_key", "driver", "stint"]).lap.transform("min")
-    c = laps.assign(stint_start=start)
+    span = laps.groupby(["session_key", "driver", "stint"]).lap
+    start = span.transform("min")
+    c = laps.assign(stint_start=start, stint_len=span.transform("max") - start + 1)
     c = c[c.clean & c.lap_time.notna() & c.compound.isin(DRY)].copy()
     c["fc"] = c.lap_time - c.era.map(fuel) * (c.race_laps - c.lap)
     c["laps_remaining"] = c.race_laps - c.lap
@@ -42,11 +44,14 @@ def _model_pred(rows: pd.DataFrame, model: dict, facts: dict) -> np.ndarray:
     the warm-up penalty, so later laps are that much quicker relative to it."""
     out = np.empty(len(rows))
     warm = model.get("warmup_s", {})
+    mgmt = model.get("management", {})
     anchor = rows["anchor_warm"].to_numpy(bool) if "anchor_warm" in rows else np.zeros(len(rows), bool)
+    length = rows["stint_len"].to_numpy(float) if "stint_len" in rows else np.full(len(rows), 20.0)
     for i, (era, circ, comp, age, a0) in enumerate(zip(rows.era, rows.circuit, rows.compound,
                                                       rows.tire_age, rows.age_first)):
         p = compound_params(model, facts[era][circ], era, circ, comp)
         out[i] = p["b1"] * (age - a0) + p["b2"] * (_hinge(age, p["breakpoint"]) - _hinge(a0, p["breakpoint"]))
+        out[i] *= wear_multiplier(length[i], mgmt.get(era, {}).get("m", 0.0))
         if anchor[i]:
             out[i] -= warm.get(era, 0.0)
     return out

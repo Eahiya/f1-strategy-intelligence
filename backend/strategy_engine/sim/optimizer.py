@@ -6,7 +6,7 @@ import numpy as np
 
 from strategy_engine.config import DRY_COMPOUNDS
 from strategy_engine.sim.explain import explain, explanation_facts
-from strategy_engine.sim.simulator import Strategy, draw_scenarios, make_context, simulate
+from strategy_engine.sim.simulator import Strategy, draw_scenarios, make_context, simulate, wear_multiplier
 
 COARSE_N = 300
 KEEP_DET = 40       # deterministic pre-screen survivors per stop count
@@ -72,8 +72,10 @@ def _stint_cost_tables(ctx, race_laps):
     tables = {}
     for c, p in ctx.params.items():
         age = np.arange(race_laps, dtype=float)
-        per_lap = p["offset"] + p["b1"] * age + p["b2"] * np.maximum(0.0, age - p["breakpoint"])
-        tables[c] = np.concatenate([[0.0], np.cumsum(per_lap)])   # cost of a stint of length L = tables[c][L]
+        wear = np.concatenate([[0.0], np.cumsum(p["b1"] * age + p["b2"] * np.maximum(0.0, age - p["breakpoint"]))])
+        L = np.arange(race_laps + 1)
+        # cost of a stint of length L = tables[c][L]; managed wear depends on the planned length
+        tables[c] = p["offset"] * L + wear * wear_multiplier(L, ctx.management)
     return tables
 
 

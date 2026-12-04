@@ -17,7 +17,7 @@ The live API never imports this module.
 """
 import zlib
 from dataclasses import dataclass
-from typing import Dict, Tuple
+from typing import Dict, Optional, Tuple
 
 import numpy as np
 import pandas as pd
@@ -35,6 +35,8 @@ from numpyro.infer import MCMC, NUTS  # noqa: E402
 
 RHAT_MAX, DIVERGENCE_MAX = 1.05, 0.01
 SE_FLOOR = 1e-4
+# NUTS length per chain (2 chains). Tests lower these for speed; fitting uses the defaults.
+SETTINGS = {"warmup": 300, "samples": 300}
 PAD = 16  # rows, cells and keys are padded to multiples of this so folds reuse one compiled sampler
 
 
@@ -50,13 +52,15 @@ class HierFit:
     draws: Dict[Tuple[str, str], np.ndarray]
     rhat_max: float
     divergence_frac: float
+    sigma_season: Tuple[float, float] = (0.0, 0.0)   # posterior mean, sd
 
 
-def _model(y, se, cell, cell_label, cell_key, key_on, label_loc, s):
+def _model(y, se, cell, cell_label, cell_key, key_on, label_loc, s, sig_loc, sig_scale):
     n_cells, n_keys = cell_label.shape[0], key_on.shape[0]
     tau_c = numpyro.sample("tau_circuit", dist.HalfNormal(s))
     tau_g = numpyro.sample("tau_grade", dist.HalfNormal(s))
-    sig = numpyro.sample("sigma_season", dist.HalfNormal(s))
+    # HalfNormal(s) when sig_loc = 0; otherwise a prior carried from an era where it is identified
+    sig = numpyro.sample("sigma_season", dist.TruncatedNormal(sig_loc, sig_scale, low=0.0))
     mu_l = numpyro.sample("mu_label", dist.Normal(label_loc, 10 * s + 1e-3))
     g = numpyro.sample("g_raw", dist.Normal(0.0, 1.0).expand([n_keys])) * tau_g * key_on
     u = numpyro.sample("u", dist.Normal(0.0, 1.0).expand([n_cells]))
@@ -84,7 +88,13 @@ def _seed(seed) -> int:
     return zlib.crc32(str(seed).encode()) % 2 ** 31 if not isinstance(seed, int) else seed % 2 ** 31
 
 
-def fit_hierarchy(obs: pd.DataFrame, seed, n_draws: int = 400, warmup: int = 400, samples: int = 400) -> HierFit:
+def fit_hierarchy(obs: pd.DataFrame, seed, n_draws: int = 400, warmup: Optional[int] = None,
+                  samples: Optional[int] = None,
+                  sigma_prior: Optional[Tuple[float, float]] = None) -> HierFit:
+    """sigma_prior: (mean, sd) for the season-to-season spread. Needed when few circuits have more than one
+    race, since one race per circuit cannot separate season spread from circuit spread."""
+    warmup = warmup or SETTINGS["warmup"]
+    samples = samples or SETTINGS["samples"]
     obs = obs.reset_index(drop=True)
     labels = sorted(obs.label.unique())
     cells = sorted({(c, l) for c, l in zip(obs.circuit, obs.label)})
@@ -109,7 +119,9 @@ def fit_hierarchy(obs: pd.DataFrame, seed, n_draws: int = 400, warmup: int = 400
     key_on = np.zeros(n_k); key_on[:len(keys)] = [0.0 if k in li else 1.0 for k in keys]
 
     args = dict(y=yp, se=sep, cell=cell, cell_label=cl_lab, cell_key=cl_key, key_on=key_on,
-                label_loc=label_loc, s=s)
+                label_loc=label_loc, s=s,
+                sig_loc=float(sigma_prior[0]) if sigma_prior else 0.0,
+                sig_scale=float(max(sigma_prior[1], 0.25 * sigma_prior[0], 1e-4)) if sigma_prior else s)
     rng_key = jax.random.PRNGKey(_seed(seed))
     for target, wu in ((0.9, warmup), (0.99, 2 * warmup)):
         mcmc = _sampler((n_r, n_c, n_k, n_l), wu, samples, target)
@@ -155,4 +167,4 @@ def fit_hierarchy(obs: pd.DataFrame, seed, n_draws: int = 400, warmup: int = 400
         n_rows = np.array([((obs.circuit == c) & (obs.label == l)).sum() for c, l in members], float)
         vals = np.array([float((mu_l[:, li[l]] + g[:, j]).mean()) for _, l in members])
         group_mean[k] = float(np.average(vals, weights=n_rows))
-    return HierFit(circuit_mean, weight_local, group_mean, draws, rhat, div)
+    return HierFit(circuit_mean, weight_local, group_mean, draws, rhat, div, (float(sig.mean()), float(sig.std())))
