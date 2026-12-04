@@ -16,6 +16,7 @@ from strategy_engine.config import DRY_COMPOUNDS
 from strategy_engine.model.fuel import estimate_fuel_effect
 from strategy_engine.model.linear import RaceFit, fit_race, key_of
 from strategy_engine.model.management import estimate_management
+from strategy_engine.model.noise import estimate_ar1
 
 BP_GRID = range(8, 46)
 PARAMS = ("offset", "b1", "b2")
@@ -162,7 +163,7 @@ def fit_model(laps: pd.DataFrame, facts: dict, exclude_session: Optional[int] = 
     cache = cache if cache is not None else {}
     model = {"fuel_s_per_lap": {}, "global": {}, "circuits": {}, "residual_sd": {}, "base_lap": {},
              "bootstrap": {}, "breakpoints": {}, "warmup_s": {}, "hierarchy": {},
-             "management": {}}
+             "management": {}, "noise_ar1": {}}
     sigma_priors = None
     for era, el in laps.groupby("era"):   # eras in time order: a later era can borrow season spread
         clean = _clean(el)
@@ -179,6 +180,8 @@ def fit_model(laps: pd.DataFrame, facts: dict, exclude_session: Optional[int] = 
         clean_fit = clean if exclude_session is None else clean[clean.session_key != exclude_session]
         m, ci = estimate_management(clean_fit, fits, bps, fuel)
         model["management"][era] = {"m": round(m, 3), "ci": [round(ci[0], 3), round(ci[1], 3)]}
+        model["noise_ar1"][era] = estimate_ar1(clean_fit, fits, bps, fuel)
+        print(f"[pipeline] lap noise persistence {era}: phi={model['noise_ar1'][era]:.2f}")
         print(f"[pipeline] management {era}: m={m:.2f} per 10 laps (95% interval {ci[0]:.2f} to {ci[1]:.2f})")
 
         # gather per circuit/label

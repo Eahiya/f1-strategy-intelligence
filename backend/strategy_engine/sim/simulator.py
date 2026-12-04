@@ -43,6 +43,7 @@ class SimContext:
     vsc_factor: float
     warmup_s: float = 0.0
     management: float = 0.0     # m: wear scales by wear_multiplier(planned stint length, m)
+    ar1: float = 0.0            # phi: lap-to-lap persistence of the noise
     params: Dict[str, dict] = field(default_factory=dict)        # label -> DegParams used when no bootstrap
     boot: Dict[str, np.ndarray] = field(default_factory=dict)    # label -> (n_boot, 3)
 
@@ -50,7 +51,7 @@ class SimContext:
 @dataclass
 class Scenarios:
     param_idx: np.ndarray   # (n,)
-    noise: np.ndarray       # (n, race_laps) standard normal
+    noise: np.ndarray       # (n, race_laps) unit-variance AR(1) paths
     sc: np.ndarray          # (n, race_laps) bool
     vsc: np.ndarray         # (n, race_laps) bool
 
@@ -69,6 +70,18 @@ def wear_multiplier(stint_len, m: float) -> np.ndarray:
     clipped so extreme plans stay within the range the data supports."""
     L = np.asarray(stint_len, float)
     return np.clip(np.exp(-m * (L - 20.0) / 10.0), *WEAR_CLIP)
+
+
+def ar1_noise(z: np.ndarray, phi: float) -> np.ndarray:
+    """AR(1) paths along axis 1 with unit marginal variance: e_t = phi e_(t-1) + sqrt(1 - phi²) z_t."""
+    if phi == 0:
+        return z
+    e = np.empty_like(z)
+    e[:, 0] = z[:, 0]
+    k = np.sqrt(1.0 - phi * phi)
+    for t in range(1, z.shape[1]):
+        e[:, t] = phi * e[:, t - 1] + k * z[:, t]
+    return e
 
 
 def pool_key(model: dict, facts_c: dict, era: str, circuit: str, label: str) -> str:
@@ -108,7 +121,8 @@ def make_context(model: dict, facts: dict, era: str, circuit: str, n: int = 2000
         resid_sd=model["residual_sd"][era].get(circuit, 0.0),
         sc_factor=model["sc_lap_factor"], vsc_factor=model["vsc_lap_factor"],
         warmup_s=model.get("warmup_s", {}).get(era, 0.0),
-        management=float(model.get("management", {}).get(era, {}).get("m", 0.0)))
+        management=float(model.get("management", {}).get(era, {}).get("m", 0.0)),
+        ar1=float(model.get("noise_ar1", {}).get(era, 0.0)))
     for label in ("SOFT", "MEDIUM", "HARD"):
         p = compound_params(model, fc, era, circuit, label)
         if p is None:
@@ -138,7 +152,7 @@ def draw_scenarios(ctx: SimContext, model: dict) -> Scenarios:
     sc = _windows(rng, ctx.n, ctx.race_laps, ctx.sc_per_race, ctx.sc_mean_laps)
     vsc = _windows(rng, ctx.n, ctx.race_laps, ctx.vsc_per_race, ctx.vsc_mean_laps) & ~sc
     return Scenarios(param_idx=rng.integers(0, n_boot, ctx.n),
-                     noise=rng.standard_normal((ctx.n, ctx.race_laps)), sc=sc, vsc=vsc)
+                     noise=ar1_noise(rng.standard_normal((ctx.n, ctx.race_laps)), ctx.ar1), sc=sc, vsc=vsc)
 
 
 def simulate(strategy: Strategy, ctx: SimContext, model: dict, sc: Scenarios) -> SimResult:
