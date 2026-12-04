@@ -52,8 +52,10 @@ function Curves({ era, circuit }) {
               <h1 className="text-[40px] md:text-[56px] font-bold leading-[0.95]">{d.name}</h1>
               <p className="muted mt-3 reading">
                 How much slower each lap gets as a tyre ages. Lines are the fitted curves, shaded bands the 80% range
-                from re-fitting on resampled races, and dots real clean laps with the fuel effect removed.
+                for the next race here (including normal year-to-year change), and dots real clean laps with the fuel
+                effect removed.
               </p>
+              {d.management?.sentence && <p className="muted mt-2 reading text-[14px]">{d.management.sentence}</p>}
             </header>
             <div className="flex flex-wrap gap-2" role="group" aria-label="Tyres shown">
               {labels.map((l) => (
