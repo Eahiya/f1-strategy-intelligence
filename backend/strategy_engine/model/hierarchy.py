@@ -76,7 +76,7 @@ def _sampler(shape: tuple, warmup: int, samples: int, target: float) -> MCMC:
     k = shape + (warmup, samples, target)
     if k not in _SAMPLERS:
         _SAMPLERS[k] = MCMC(NUTS(_model, target_accept_prob=target), num_warmup=warmup, num_samples=samples,
-                            num_chains=2, chain_method="vectorized", progress_bar=False, jit_model_args=True)
+                            num_chains=2, chain_method="sequential", progress_bar=False, jit_model_args=True)
     return _SAMPLERS[k]
 
 
