@@ -101,3 +101,33 @@ def test_actual_strategies_keeps_top_ten_whose_final_lap_is_missing():
     assert [a["driver"] for a in out] == ["ANT", "RUS"]
     assert out[0]["race_time"] == 540.0
     assert out[1]["race_time"] is None  # incomplete laps cannot be compared with a full race time
+
+
+AGE_BUCKETS = ["0-5", "5-10", "10-15", "15-20", "20-30", "30-45", "45+"]
+
+
+def test_calibration_histogram_counts_every_driver(result):
+    _, res, _ = result
+    cal = res["calibration"]
+    assert len(cal["pit_hist"]) == 10 and sum(cal["pit_hist"]) == cal["n"]
+
+
+def test_lap_error_by_stint_age(result):
+    _, res, _ = result
+    rows = res["lap_delta_by_age"]
+    names = [r["bucket"] for r in rows]
+    assert names == [b for b in AGE_BUCKETS if b in names]
+    assert sum(r["n"] for r in rows) == res["lap_delta"]["model"]["n"]
+    assert all({"model_mae", "linear_mae", "actual_mean", "model_mean"} <= set(r) for r in rows)
+
+
+def test_parallel_folds_match_sequential():
+    laps = pd.concat([make_lap_table(PARAMS, n_races=2, seed=i, circuit=c, session_offset=100 * i, noise=0.15)
+                      for i, c in enumerate(["a", "b"])], ignore_index=True)
+    facts = circuit_facts(laps, NO_ALLOC)
+    kw = dict(n_boot=10, n_sims=100, lgbm_trees=30)
+    one = backtest.run_backtest(laps, facts, workers=1, **kw)
+    two = backtest.run_backtest(laps, facts, workers=2, **kw)
+    assert one["lap_delta"] == two["lap_delta"]
+    assert [r["recommended"] for r in one["per_race"]] == [r["recommended"] for r in two["per_race"]]
+    assert one["calibration"] == two["calibration"]

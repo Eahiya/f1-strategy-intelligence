@@ -104,92 +104,157 @@ def _fill_single_race_circuit(model: dict, full: dict, era: str, circuit: str) -
             model[k][era][circuit] = full[k][era][circuit]
 
 
+AGE_BUCKETS = [("0-5", 0, 5), ("5-10", 5, 10), ("10-15", 10, 15), ("15-20", 15, 20), ("20-30", 20, 30),
+               ("30-45", 30, 45), ("45+", 45, np.inf)]
+
+_STATE: dict = {}   # per-process inputs for _evaluate_race (set directly, or by _init_worker in a pool)
+
+
+def _init_worker(state: dict, nuts_settings: dict) -> None:
+    from strategy_engine.model import hierarchy
+    hierarchy.SETTINGS.update(nuts_settings)
+    _STATE.clear()
+    _STATE.update(state)
+
+
+def _evaluate_race(meta: dict) -> dict:
+    """Everything the backtest needs from one held-out race. Runs in the main process or a worker."""
+    laps, facts, cache, full, deltas = (_STATE[k] for k in ("laps", "facts", "cache", "full", "deltas"))
+    n_boot, n_sims, lgbm_trees = _STATE["n_boot"], _STATE["n_sims"], _STATE["lgbm_trees"]
+    sk, era, circ = meta["session_key"], meta["era"], meta["circuit"]
+    race = laps[laps.session_key == sk]
+    if race.drop_reason.eq("wet_race").all() or not race.clean.any():
+        return {"excluded": {"season": meta["season"], "round": meta["round"], "circuit": circ,
+                             "name": meta["name"], "session_key": sk,
+                             "reason": "wet race" if race.drop_reason.eq("wet_race").any() else "no clean laps"}}
+    model = fit_model(laps, facts, exclude_session=sk, n_boot=n_boot, cache=cache)
+    _fill_single_race_circuit(model, full, era, circ)
+    test = deltas[deltas.session_key == sk]
+    train = deltas[deltas.session_key != sk]
+    out = {"preds": {k: [] for k in ("model", "baseline_mean", "baseline_linear", "lgbm", "actual")}, "ages": [],
+           "conf": None, "first_err": None, "pit": []}
+    if len(test):
+        slopes = _linear_slopes(train)
+        m_pred = _model_pred(test, model, facts)
+        lin = np.array([slopes.get((e, c), 0.0) * a for e, c, a in zip(test.era, test.compound, test.age_delta)])
+        out["preds"] = {"model": m_pred.tolist(), "baseline_mean": [0.0] * len(test),
+                        "baseline_linear": lin.tolist(), "lgbm": lgbm.fit_predict(train, test, lgbm_trees).tolist(),
+                        "actual": test.delta.tolist()}
+        out["ages"] = test.age_delta.tolist()
+        lap_mae = float(np.mean(np.abs(m_pred - test.delta.to_numpy())))
+    else:
+        lap_mae = None
+
+    rec = optimize(model, facts, era, circ, n=n_sims)["ranked"][0]
+    actual = _actual_strategies(race)
+    stop_counts = [len(a["stints"]) - 1 for a in actual]
+    actual_mode = Counter(stop_counts).most_common(1)[0][0] if stop_counts else None
+    firsts = [a["stints"][0]["last"] for a in actual if len(a["stints"]) > 1]
+    first_err = abs(rec["pit_laps"][0] - float(np.median(firsts))) if firsts and rec["pit_laps"] else None
+    out["first_err"] = first_err
+    if actual_mode is not None:
+        out["conf"] = (min(actual_mode, 3), min(rec["stops"], 3))
+
+    if not race.track_status.eq("RED").any():
+        fit = cache[era]["fits"].get(sk)
+        ctx = make_context(model, facts, era, circ, n=n_sims, seed=sk)
+        scen = draw_scenarios(ctx, model)
+        for a in actual:
+            if a["race_time"] is None or fit is None or a["driver"] not in fit.driver_offset:
+                continue
+            comps = tuple(s["compound"] for s in a["stints"])
+            if not set(comps) <= set(DRY) or len(a["stints"]) < 2:
+                continue
+            ctx.base_lap = fit.driver_offset[a["driver"]]
+            pits = tuple(s["last"] for s in a["stints"][:-1])
+            sim = simulate(Strategy(comps, pits), ctx, model, scen).total
+            out["pit"].append({"pct": float(np.mean(sim < a["race_time"])),
+                               "inside": bool(np.percentile(sim, 10) <= a["race_time"] <= np.percentile(sim, 90))})
+
+    out["race"] = {
+        "season": meta["season"], "round": meta["round"], "circuit": circ, "session_key": sk,
+        "name": meta["name"], "era": era,
+        "recommended": {k: rec[k] for k in ("label", "compounds", "pit_laps", "stops", "mean")},
+        "actual_top10": [{k: v for k, v in a.items() if k != "race_time"} for a in actual],
+        "actual_stops_mode": actual_mode, "actual_first_stop_median": float(np.median(firsts)) if firsts else None,
+        "first_stop_error": first_err, "lap_mae": round(lap_mae, 4) if lap_mae is not None else None,
+        "stop_match": actual_mode == rec["stops"]}
+    return out
+
+
+def _by_age(ages, preds) -> list:
+    ages, rows = np.asarray(ages, float), []
+    act, mod, lin = (np.asarray(preds[k], float) for k in ("actual", "model", "baseline_linear"))
+    for name, lo, hi in AGE_BUCKETS:
+        m = (ages > lo) & (ages <= hi)
+        if m.any():
+            rows.append({"bucket": name, "n": int(m.sum()),
+                         "model_mae": round(float(np.mean(np.abs(mod[m] - act[m]))), 4),
+                         "linear_mae": round(float(np.mean(np.abs(lin[m] - act[m]))), 4),
+                         "actual_mean": round(float(act[m].mean()), 4), "model_mean": round(float(mod[m].mean()), 4)})
+    return rows
+
+
 def run_backtest(laps: pd.DataFrame, facts: dict, allocations: Optional[pd.DataFrame] = None, n_boot: int = 30,
-                 n_sims: int = 500, lgbm_trees: int = 300) -> dict:
+                 n_sims: int = 500, lgbm_trees: int = 300, workers: int = 1) -> dict:
+    """workers > 1 evaluates held-out races in parallel processes (same results, in race order)."""
     cache: dict = {}
     full = fit_model(laps, facts, n_boot=n_boot, cache=cache)
-    fuel = full["fuel_s_per_lap"]
-    deltas = stint_deltas(laps, fuel)
-    all_slopes_cache = {}
-
-    per_race, preds, excluded = [], {"model": [], "baseline_mean": [], "baseline_linear": [], "lgbm": [],
-                                     "actual": []}, []
-    conf = Counter()
-    window_err, calib_in, calib_n = [], 0, 0
+    deltas = stint_deltas(laps, full["fuel_s_per_lap"])
+    state = dict(laps=laps, facts=facts, cache=cache, full=full, deltas=deltas, n_boot=n_boot, n_sims=n_sims,
+                 lgbm_trees=lgbm_trees)
     races = laps.drop_duplicates("session_key").sort_values(["season", "round"])
-    for _, meta in races.iterrows():
-        sk, era, circ = int(meta.session_key), meta.era, meta.circuit
-        race = laps[laps.session_key == sk]
-        if race.drop_reason.eq("wet_race").all() or not race.clean.any():
-            excluded.append({"season": int(meta.season), "round": int(meta["round"]), "circuit": circ,
-                             "name": meta.get("circuit_name", circ), "session_key": sk,
-                             "reason": "wet race" if race.drop_reason.eq("wet_race").any() else "no clean laps"})
+    metas = [{"session_key": int(m.session_key), "era": m.era, "circuit": m.circuit, "season": int(m.season),
+              "round": int(m["round"]), "name": m.get("circuit_name", m.circuit)} for _, m in races.iterrows()]
+    if workers > 1:
+        import multiprocessing
+        from concurrent.futures import ProcessPoolExecutor
+        from strategy_engine.model import hierarchy
+        with ProcessPoolExecutor(workers, mp_context=multiprocessing.get_context("spawn"),
+                                 initializer=_init_worker, initargs=(state, dict(hierarchy.SETTINGS))) as pool:
+            outs = list(pool.map(_evaluate_race, metas))
+    else:
+        _STATE.clear()
+        _STATE.update(state)
+        try:
+            outs = [_evaluate_race(m) for m in metas]
+        finally:
+            _STATE.clear()
+
+    per_race, excluded, ages, conf, window_err, pit = [], [], [], Counter(), [], []
+    preds = {k: [] for k in ("model", "baseline_mean", "baseline_linear", "lgbm", "actual")}
+    for o in outs:
+        if "excluded" in o:
+            excluded.append(o["excluded"])
             continue
-        model = fit_model(laps, facts, exclude_session=sk, n_boot=n_boot, cache=cache)
-        _fill_single_race_circuit(model, full, era, circ)
-        test = deltas[deltas.session_key == sk]
-        train = deltas[deltas.session_key != sk]
-        if len(test):
-            slopes = _linear_slopes(train)
-            m_pred = _model_pred(test, model, facts)
-            lin = np.array([slopes.get((e, c), 0.0) * a for e, c, a in zip(test.era, test.compound, test.age_delta)])
-            preds["model"] += m_pred.tolist()
-            preds["baseline_mean"] += [0.0] * len(test)
-            preds["baseline_linear"] += lin.tolist()
-            preds["lgbm"] += lgbm.fit_predict(train, test, lgbm_trees).tolist()
-            preds["actual"] += test.delta.tolist()
-            lap_mae = float(np.mean(np.abs(m_pred - test.delta.to_numpy())))
-        else:
-            lap_mae = None
-
-        rec = optimize(model, facts, era, circ, n=n_sims)["ranked"][0]
-        actual = _actual_strategies(race)
-        stop_counts = [len(a["stints"]) - 1 for a in actual]
-        actual_mode = Counter(stop_counts).most_common(1)[0][0] if stop_counts else None
-        firsts = [a["stints"][0]["last"] for a in actual if len(a["stints"]) > 1]
-        first_err = abs(rec["pit_laps"][0] - float(np.median(firsts))) if firsts and rec["pit_laps"] else None
-        if first_err is not None:
-            window_err.append(first_err)
-        if actual_mode is not None:
-            conf[(min(actual_mode, 3), min(rec["stops"], 3))] += 1
-
-        if not race.track_status.eq("RED").any():
-            fit = cache[era]["fits"].get(sk)
-            ctx = make_context(model, facts, era, circ, n=n_sims, seed=sk)
-            scen = draw_scenarios(ctx, model)
-            for a in actual:
-                if a["race_time"] is None or fit is None or a["driver"] not in fit.driver_offset:
-                    continue
-                comps = tuple(s["compound"] for s in a["stints"])
-                if not set(comps) <= set(DRY) or len(a["stints"]) < 2:
-                    continue
-                ctx.base_lap = fit.driver_offset[a["driver"]]
-                pits = tuple(s["last"] for s in a["stints"][:-1])
-                sim = simulate(Strategy(comps, pits), ctx, model, scen).total
-                calib_n += 1
-                calib_in += int(np.percentile(sim, 10) <= a["race_time"] <= np.percentile(sim, 90))
-
-        per_race.append({
-            "season": int(meta.season), "round": int(meta["round"]), "circuit": circ, "session_key": sk,
-            "name": meta.get("circuit_name", circ), "era": era,
-            "recommended": {k: rec[k] for k in ("label", "compounds", "pit_laps", "stops", "mean")},
-            "actual_top10": [{k: v for k, v in a.items() if k != "race_time"} for a in actual],
-            "actual_stops_mode": actual_mode, "actual_first_stop_median": float(np.median(firsts)) if firsts else None,
-            "first_stop_error": first_err, "lap_mae": round(lap_mae, 4) if lap_mae is not None else None,
-            "stop_match": actual_mode == rec["stops"]})
+        per_race.append(o["race"])
+        for k in preds:
+            preds[k] += o["preds"][k]
+        ages += o["ages"]
+        if o["conf"] is not None:
+            conf[o["conf"]] += 1
+        if o["first_err"] is not None:
+            window_err.append(o["first_err"])
+        pit += o["pit"]
 
     labels = [1, 2, 3]
     confusion = [[conf[(a, r)] for r in labels] for a in labels]
     n_conf = sum(map(sum, confusion))
     lap_delta = {k: _err(preds[k], preds["actual"]) for k in ("model", "baseline_mean", "baseline_linear", "lgbm")} \
         if preds["actual"] else {}
+    calib_n = len(pit)
+    hist = np.bincount([min(int(p["pct"] * 10), 9) for p in pit], minlength=10).tolist() if pit else [0] * 10
     result = {
         "lap_delta": lap_delta,
+        "lap_delta_by_age": _by_age(ages, preds) if preds["actual"] else [],
         "stop_count": {"labels": labels, "confusion": confusion,
                        "accuracy": round(sum(confusion[i][i] for i in range(3)) / n_conf, 4) if n_conf else None},
         "pit_window": {"mae_laps": round(float(np.mean(window_err)), 2) if window_err else None,
                        "median_laps": round(float(np.median(window_err)), 2) if window_err else None},
-        "calibration": {"inside_p10_p90": round(calib_in / calib_n, 4) if calib_n else None, "n": calib_n},
+        "calibration": {"inside_p10_p90": round(sum(p["inside"] for p in pit) / calib_n, 4) if calib_n else None,
+                        "n": calib_n, "pit_hist": hist},
+        "model_terms": {"management": full.get("management", {}), "noise_ar1": full.get("noise_ar1", {}),
+                        "hierarchy": full.get("hierarchy", {})},
         "per_race": per_race, "excluded": excluded,
     }
     result["limitations"] = limitations(result)
