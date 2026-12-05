@@ -219,9 +219,13 @@ def run_backtest(laps: pd.DataFrame, facts: dict, allocations: Optional[pd.DataF
         # the same cores and run slower than a single process. Spawned workers inherit this environment.
         os.environ.update(XLA_FLAGS="--xla_cpu_multi_thread_eigen=false intra_op_parallelism_threads=1",
                           OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", MKL_NUM_THREADS="1")
-        with ProcessPoolExecutor(workers, mp_context=multiprocessing.get_context("spawn"),
-                                 initializer=_init_worker, initargs=(state, dict(hierarchy.SETTINGS))) as pool:
-            outs = list(pool.map(_evaluate_race, metas))
+        # A fresh pool every few races per worker: each worker's memory grows with every NUTS fit (JAX caches),
+        # and long-lived workers run out of memory before the backtest ends. (max_tasks_per_child can deadlock.)
+        batch, outs = 4 * workers, []
+        for i in range(0, len(metas), batch):
+            with ProcessPoolExecutor(workers, mp_context=multiprocessing.get_context("spawn"),
+                                     initializer=_init_worker, initargs=(state, dict(hierarchy.SETTINGS))) as pool:
+                outs += list(pool.map(_evaluate_race, metas[i:i + batch]))
     else:
         _STATE.clear()
         _STATE.update(state)
