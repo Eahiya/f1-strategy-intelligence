@@ -43,6 +43,17 @@ def test_degradation_curve_has_bands(client):
     assert len(comp["points"]) <= 400 and comp["points"]
 
 
+def test_degradation_says_how_far_the_data_reaches(client):
+    r = client.get("/api/v2/circuits/monza/degradation", params={"era": "2023-2025"}).json()
+    for comp in r["compounds"].values():
+        ages = [p["age"] for p in comp["points"]]
+        if comp["n_stints"]:
+            assert comp["observed_to"] >= max(ages, default=0)
+            assert comp["observed_to"] <= comp["curve"][-1]["age"]
+        else:
+            assert comp["observed_to"] is None
+
+
 def test_degradation_reports_tyre_management(client):
     r = client.get("/api/v2/circuits/monza/degradation", params={"era": "2023-2025"}).json()
     m = r["management"]

@@ -138,6 +138,39 @@ def test_lap_error_by_stint_age(result):
     assert all({"model_mae", "linear_mae", "actual_mean", "model_mean"} <= set(r) for r in rows)
 
 
+def _close(a, b, tol):
+    if isinstance(a, dict):
+        return a.keys() == b.keys() and all(_close(a[k], b[k], tol) for k in a)
+    if isinstance(a, list):
+        return isinstance(b, list) and len(a) == len(b) and all(_close(x, y, tol) for x, y in zip(a, b))
+    if isinstance(a, float) or isinstance(b, float):
+        return abs(a - b) <= tol
+    return a == b
+
+
+def _same_or_tied(a, b):
+    from strategy_engine.sim.explain import TIE_S
+    same = {k: v for k, v in a.items() if k != "mean"} == {k: v for k, v in b.items() if k != "mean"}
+    return abs(a["mean"] - b["mean"]) < (1.0 if same else TIE_S)
+
+
+def test_same_or_tied_accepts_float_noise_and_ties_but_not_a_different_plan():
+    mh = {"label": "M-H", "compounds": ["MEDIUM", "HARD"], "pit_laps": [21], "stops": 1}
+    hm = {"label": "H-M", "compounds": ["HARD", "MEDIUM"], "pit_laps": [29], "stops": 1}
+    assert _same_or_tied({**mh, "mean": 4170.882}, {**mh, "mean": 4171.238})
+    assert _same_or_tied({**mh, "mean": 4169.495}, {**hm, "mean": 4169.632})
+    assert not _same_or_tied({**mh, "mean": 4169.495}, {**hm, "mean": 4171.0})
+    assert not _same_or_tied({**mh, "mean": 4169.0}, {**mh, "mean": 4171.0})
+
+
+def test_close_tolerates_last_digit_float_noise_only():
+    assert _close({"m": {"mae": 0.1768, "n": 2160}}, {"m": {"mae": 0.1769, "n": 2160}}, tol=1e-3)
+    assert not _close({"m": {"mae": 0.1768, "n": 2160}}, {"m": {"mae": 0.19, "n": 2160}}, tol=1e-3)
+    assert not _close({"m": {"mae": 0.1768, "n": 2160}}, {"m": {"mae": 0.1768, "n": 2159}}, tol=1e-3)
+    assert _close([4170.882, 5000.0], [4171.238, 5000.0], tol=1.0)
+    assert not _close([4170.882], [4173.0], tol=1.0) and not _close([1.0], [1.0, 2.0], tol=1.0)
+
+
 def test_parallel_folds_match_sequential():
     laps = pd.concat([make_lap_table(PARAMS, n_races=2, seed=i, circuit=c, session_offset=100 * i, noise=0.15)
                       for i, c in enumerate(["a", "b"])], ignore_index=True)
@@ -145,8 +178,18 @@ def test_parallel_folds_match_sequential():
     kw = dict(n_boot=10, n_sims=100, lgbm_trees=30)
     one = backtest.run_backtest(laps, facts, workers=1, **kw)
     two = backtest.run_backtest(laps, facts, workers=2, **kw)
-    assert one["lap_delta"] == two["lap_delta"]
-    assert [r["recommended"] for r in one["per_race"]] == [r["recommended"] for r in two["per_race"]]
+    # Workers run XLA and BLAS single-threaded while the sequential run is multi-threaded, so reductions add floats
+    # in a different order and the fit differs in the last digits. Seeds are the same, so the chosen plans must
+    # match exactly; the figures computed from the fit may differ slightly (seen in CI: MAE 0.1768 against 0.1769,
+    # and a plan's mean race time 4170.88 s against 4171.24 s).
+    assert _close(one["lap_delta"], two["lap_delta"], tol=1e-3), (one["lap_delta"], two["lap_delta"])
+    # Near-tied plans (often the same tyres in reverse order) can swap places on that noise, so each race must get
+    # the same plan, or two plans the optimiser itself would call a tie (seen in CI: M-H at 4169.50 s against H-M
+    # at 4169.63 s).
+    picks = lambda res: [r["recommended"] for r in res["per_race"]]
+    assert len(picks(one)) == len(picks(two))
+    for a, b in zip(picks(one), picks(two)):
+        assert _same_or_tied(a, b), (a, b)
     assert one["calibration"] == two["calibration"]
 
 

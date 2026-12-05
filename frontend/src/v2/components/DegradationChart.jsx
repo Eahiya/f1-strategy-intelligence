@@ -10,9 +10,12 @@ export default function DegradationChart({ compounds, shown }) {
     const row = { age };
     labels.forEach((l) => {
       const pt = compounds[l].curve[age];
+      const seen = compounds[l].observed_to;
       if (pt) {
-        row[`${l}_mean`] = pt.mean;
-        row[`${l}_band`] = [pt.p10, pt.p90];
+        // Solid up to the oldest tyre seen here, dashed beyond; both hold the joining lap so the line is unbroken.
+        if (seen != null && age <= seen) row[`${l}_mean`] = pt.mean;
+        if (seen == null || age >= seen) row[`${l}_beyond`] = pt.mean;
+        if (pt.p90 > pt.p10) row[`${l}_band`] = [pt.p10, pt.p90];
       }
     });
     return row;
@@ -38,7 +41,8 @@ export default function DegradationChart({ compounds, shown }) {
                  formatter={(v, k) => {
                    const l = String(k).split('_')[0];
                    if (Array.isArray(v)) return [`${v[0].toFixed(2)} to ${v[1].toFixed(2)} s`, `${COMPOUND_NAMES[l]} 80% band`];
-                   return [`${Number(v).toFixed(2)} s`, `${COMPOUND_NAMES[l] || 'Lap'} fitted`];
+                   const what = String(k).endsWith('_beyond') ? 'extrapolated' : 'fitted';
+                   return [`${Number(v).toFixed(2)} s`, `${COMPOUND_NAMES[l] || 'Lap'} ${what}`];
                  }} />
         {labels.map((l) => (
           <Area key={`${l}_band`} dataKey={`${l}_band`} stroke="none" fill={COMPOUND_COLORS[l]} fillOpacity={0.12}
@@ -52,6 +56,10 @@ export default function DegradationChart({ compounds, shown }) {
         {labels.map((l) => (
           <Line key={`${l}_mean`} dataKey={`${l}_mean`} stroke={COMPOUND_COLORS[l]} strokeWidth={2.5} dot={false}
                 isAnimationActive={false} />
+        ))}
+        {labels.map((l) => (
+          <Line key={`${l}_beyond`} dataKey={`${l}_beyond`} stroke={COMPOUND_COLORS[l]} strokeWidth={2} dot={false}
+                strokeDasharray="6 5" strokeOpacity={0.8} isAnimationActive={false} />
         ))}
         {labels.map((l, i) => (
           <ReferenceLine key={`${l}_bp`} x={compounds[l].params.breakpoint} stroke={COMPOUND_COLORS[l]} strokeDasharray="4 4"
