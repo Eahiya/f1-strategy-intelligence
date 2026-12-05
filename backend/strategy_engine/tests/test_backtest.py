@@ -138,6 +138,20 @@ def test_lap_error_by_stint_age(result):
     assert all({"model_mae", "linear_mae", "actual_mean", "model_mean"} <= set(r) for r in rows)
 
 
+def _close(a, b, tol):
+    if isinstance(a, dict):
+        return a.keys() == b.keys() and all(_close(a[k], b[k], tol) for k in a)
+    if isinstance(a, float) or isinstance(b, float):
+        return abs(a - b) <= tol
+    return a == b
+
+
+def test_close_tolerates_last_digit_float_noise_only():
+    assert _close({"m": {"mae": 0.1768, "n": 2160}}, {"m": {"mae": 0.1769, "n": 2160}}, tol=1e-3)
+    assert not _close({"m": {"mae": 0.1768, "n": 2160}}, {"m": {"mae": 0.19, "n": 2160}}, tol=1e-3)
+    assert not _close({"m": {"mae": 0.1768, "n": 2160}}, {"m": {"mae": 0.1768, "n": 2159}}, tol=1e-3)
+
+
 def test_parallel_folds_match_sequential():
     laps = pd.concat([make_lap_table(PARAMS, n_races=2, seed=i, circuit=c, session_offset=100 * i, noise=0.15)
                       for i, c in enumerate(["a", "b"])], ignore_index=True)
@@ -145,7 +159,9 @@ def test_parallel_folds_match_sequential():
     kw = dict(n_boot=10, n_sims=100, lgbm_trees=30)
     one = backtest.run_backtest(laps, facts, workers=1, **kw)
     two = backtest.run_backtest(laps, facts, workers=2, **kw)
-    assert one["lap_delta"] == two["lap_delta"]
+    # Worker processes can sum floats in a different order, so the rounded error figures may differ in the last
+    # digit (seen in CI: MAE 0.1768 against 0.1769). Plans and calibration must still match exactly.
+    assert _close(one["lap_delta"], two["lap_delta"], tol=1e-3), (one["lap_delta"], two["lap_delta"])
     assert [r["recommended"] for r in one["per_race"]] == [r["recommended"] for r in two["per_race"]]
     assert one["calibration"] == two["calibration"]
 

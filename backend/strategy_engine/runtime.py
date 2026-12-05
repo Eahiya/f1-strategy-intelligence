@@ -86,6 +86,8 @@ class Engine:
                 lo = hi = mean
             pts = self._deltas[(self._deltas.era == era) & (self._deltas.circuit == circuit)
                                & (self._deltas.compound == label)]
+            n_local = local.get(label, {}).get("n_stints", 0)
+            observed_to = (min(int(pts.tire_age.max()), int(ages[-1])) if n_local and len(pts) else None)
             if len(pts) > MAX_POINTS:
                 pts = pts.sample(MAX_POINTS, random_state=0)
             anchor = p["offset"] + p["b1"] * pts.age_first + p["b2"] * np.maximum(0, pts.age_first - bp)
@@ -93,7 +95,8 @@ class Engine:
                 "params": {k: p[k] for k in ("offset", "b1", "b2", "breakpoint")},
                 "grade": (fc.get("allocation") or {}).get(label),
                 "weight_local": local.get(label, {}).get("weight_local", 0.0),
-                "n_stints": local.get(label, {}).get("n_stints", 0),
+                "n_stints": n_local,
+                "observed_to": observed_to,
                 "pooled_toward": pool_key(self.model, fc, era, circuit, label),
                 "curve": [{"age": int(a), "mean": round(float(m), 3), "p10": round(float(min(l, m)), 3),
                            "p90": round(float(max(h, m)), 3)} for a, m, l, h in zip(ages, mean, lo, hi)],

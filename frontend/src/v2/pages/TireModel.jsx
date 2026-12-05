@@ -46,14 +46,16 @@ function Curves({ era, circuit }) {
     <AsyncView state={state} label="Loading tyre model">
       {(d) => {
         const labels = Object.keys(d.compounds);
+        const unseen = labels.filter((l) => d.compounds[l].observed_to == null);
         return (
           <div className="flex flex-col gap-6">
             <header>
               <h1 className="text-[40px] md:text-[56px] font-bold leading-[0.95]">{d.name}</h1>
               <p className="muted mt-3 reading">
-                How much slower each lap gets as a tyre ages. Lines are the fitted curves, shaded bands the 80% range
-                for the next race here (including normal year-to-year change), and dots real clean laps with the fuel
-                effect removed.
+                How much slower each lap gets as a tyre ages. Solid lines are the fitted curves, shaded bands the 80%
+                range for the next race here (including normal year-to-year change), and dots real clean laps with the
+                fuel effect removed. Dashed lines go beyond the oldest tyre run here: the model is extending the curve,
+                not measuring it.
               </p>
               {d.management?.sentence && <p className="muted mt-2 reading text-[14px]">{d.management.sentence}</p>}
             </header>
@@ -67,6 +69,13 @@ function Curves({ era, circuit }) {
                 </button>
               ))}
             </div>
+            {unseen.length > 0 && (
+              <p className="text-[14px] reading" role="note">
+                {unseen.map((l) => COMPOUND_NAMES[l]).join(' and ')} {unseen.length === 1 ? 'was' : 'were'} not
+                run here, so {unseen.length === 1 ? 'its curve is' : 'their curves are'} borrowed from the season
+                average for {unseen.length === 1 ? 'that' : 'each'} compound and drawn dashed, with no range.
+              </p>
+            )}
             <section className="panel p-4 md:p-5">
               {shown.some((l) => d.compounds[l]) ? <DegradationChart compounds={d.compounds} shown={shown} />
                 : <p className="muted py-10">Pick at least one tyre to show its curve.</p>}
