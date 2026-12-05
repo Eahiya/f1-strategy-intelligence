@@ -1,3 +1,4 @@
+import numpy as np
 import pandas as pd
 import pytest
 
@@ -147,3 +148,12 @@ def test_parallel_folds_match_sequential():
     assert one["lap_delta"] == two["lap_delta"]
     assert [r["recommended"] for r in one["per_race"]] == [r["recommended"] for r in two["per_race"]]
     assert one["calibration"] == two["calibration"]
+
+
+def test_single_race_circuit_noise_level_is_not_taken_from_the_held_out_race():
+    """The held-out race's residual spread would set the width of its own calibration range."""
+    from strategy_engine.eval.backtest import _fill_single_race_circuit
+    model = {"base_lap": {"2026": {"a": 90.0}}, "residual_sd": {"2026": {"a": 0.6, "b": 0.8}}}
+    full = {"base_lap": {"2026": {"a": 90.0, "lone": 80.0}}, "residual_sd": {"2026": {"a": 0.6, "b": 0.8, "lone": 3.0}}}
+    _fill_single_race_circuit(model, full, "2026", "lone")
+    assert model["residual_sd"]["2026"]["lone"] == pytest.approx(np.sqrt((0.6 ** 2 + 0.8 ** 2) / 2), abs=1e-4)

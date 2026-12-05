@@ -95,13 +95,16 @@ def _actual_strategies(race: pd.DataFrame):
 
 
 def _fill_single_race_circuit(model: dict, full: dict, era: str, circuit: str) -> None:
-    """A circuit raced once in an era vanishes from its held-out model. Its base lap time and noise level shift
-    every strategy equally (they don't change which strategy wins), so take them from the full fit; tyre
-    parameters fall back to the pooled era values via compound_params."""
-    for k in ("base_lap", "residual_sd"):
-        model[k].setdefault(era, {})
-        if circuit not in model[k][era]:
-            model[k][era][circuit] = full[k][era][circuit]
+    """A circuit raced once in an era vanishes from its held-out model. Its base lap time shifts every strategy
+    equally, so it comes from the full fit. Its noise level sets the width of the simulated race-time range that
+    calibration is scored on, so it must not come from the held-out race: it is the era's pooled level in the
+    held-out model instead. Tyre parameters fall back to the pooled era values via compound_params."""
+    model["base_lap"].setdefault(era, {})
+    model["base_lap"][era].setdefault(circuit, full["base_lap"][era][circuit])
+    sds = model["residual_sd"].setdefault(era, {})
+    if circuit not in sds:
+        known = [v for v in sds.values() if v > 0]
+        sds[circuit] = round(float(np.sqrt(np.mean(np.square(known)))), 4) if known else 0.0
 
 
 AGE_BUCKETS = [("0-5", 0, 5), ("5-10", 5, 10), ("10-15", 10, 15), ("15-20", 15, 20), ("20-30", 20, 30),
@@ -298,7 +301,7 @@ def limitations(r: dict) -> list:
     worst = max((b for b in r.get("lap_delta_by_age") or [] if b["n"] >= 1000),
                 key=lambda b: b["model_mean"] - b["actual_mean"], default=None)
     if worst and worst["model_mean"] - worst["actual_mean"] > 0.2:
-        out.append(f"Long stints wear less than the model expects: at tyre ages {worst['bucket']} laps it predicts "
+        out.append(f"Long stints wear less than the model expects: {worst['bucket']} laps into a stint it predicts "
                    f"{worst['model_mean']:.2f} s of wear against {worst['actual_mean']:.2f} s measured. That fits drivers "
                    f"saving tyres on long stints, or teams only running long stints on tyres that are lasting, "
                    f"but the stint-length effect the model estimates could not be separated from zero.")

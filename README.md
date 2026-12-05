@@ -62,8 +62,8 @@ expects more wear on long stints than happens.
 
 ## Limitations
 
-- The tyre model is not more accurate than a linear wear rate on held-out laps: it over-predicts wear past 20
-  laps of tyre age. A tyre-management effect (gentler driving on planned long stints) was tested but could not
+- The tyre model is not more accurate than a linear wear rate on held-out laps: it over-predicts wear more than 20
+  laps into a stint. A tyre-management effect (gentler driving on planned long stints) was tested but could not
   be separated from zero, so it is not applied. LightGBM is more accurate, but it has no tyre curve the
   simulator could use.
 - The simulated race-time ranges are now slightly too wide (85.2% inside the 80% range) and slightly optimistic.

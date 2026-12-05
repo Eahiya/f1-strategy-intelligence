@@ -229,3 +229,19 @@ def test_unidentified_race_offset_does_not_reach_the_bootstrap_draws():
     i = PARAMS.index("offset")
     draws = [d[i] for d in model["bootstrap"]["2023-2025"]["monza"]["HARD"]]
     assert max(abs(x - hard["offset"]) for x in draws) < 1.0
+
+
+def test_held_out_race_does_not_reach_management_or_lap_noise():
+    """As in the backtest: one shared cache, the held-out race excluded. Scrambling that race's laps must not move
+    the tyre-management estimate or the lap-noise persistence used to predict it."""
+    laps = make_lap_table(n_races=6, noise=0.3)
+    held = int(laps.session_key.iloc[0])
+    cache = {}
+    a = fit(laps, exclude_session=held, cache=cache)
+    rng = np.random.default_rng(1)
+    scrambled = laps.copy()
+    rows = scrambled.session_key == held
+    scrambled.loc[rows, "lap_time"] += np.cumsum(rng.standard_normal(rows.sum())) + 0.5 * scrambled.loc[rows, "tire_age"]
+    b = fit(scrambled, exclude_session=held, cache=cache)
+    assert a["management"] == b["management"]
+    assert a["noise_ar1"] == b["noise_ar1"]

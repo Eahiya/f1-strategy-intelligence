@@ -90,3 +90,13 @@ def test_repeated_fits_do_not_accumulate_compiled_code():
     for s in (8, 9):
         fit_hierarchy(obs, seed=s)
     assert maps() - before < 100
+
+
+def test_era_of_single_race_circuits_with_carried_season_prior():
+    """Every 2026 circuit has one race: season spread is unidentified and comes from the earlier era's prior."""
+    obs, _ = _synthetic(races={f"c{i}": ("C2" if i % 2 else "C3", 1) for i in range(12)})
+    fit = fit_hierarchy(obs, seed=8, sigma_prior=(0.005, 0.002))
+    assert fit.rhat_max <= 1.05
+    assert all(np.all(np.isfinite(d)) for d in fit.draws.values())
+    assert 0.002 < fit.sigma_season[0] < 0.01      # stays near the carried prior
+    assert all(0.0 <= w <= 1.0 for w in fit.weight_local.values())

@@ -166,11 +166,11 @@ noise persistence are all refitted inside every fold, without the held-out race.
 | LightGBM challenger (no tyre curve; not used for strategy) | 0.948 s | 1.383 s |
 
 The goal for this version was to beat the linear wear rate. **It did not**: the error fell from 1.037 s (the
-earlier empirical-Bayes model) to 1.030 s, still above 1.018 s. By tyre age, the model is level with the linear
+earlier empirical-Bayes model) to 1.030 s, still above 1.018 s. By laps into the stint, the model is level with the linear
 rate up to 10 laps, better from 10 to 20, and worse beyond 20, because it expects more wear on long stints
 than happens:
 
-| Tyre age (laps) | Held-out laps | Measured slowdown | Model predicts | Model error | Linear error |
+| Laps into the stint | Held-out laps | Measured slowdown | Model predicts | Model error | Linear error |
 |---|---:|---:|---:|---:|---:|
 | 0-5 | 18,848 | -0.10 s | 0.00 s | 0.763 s | 0.759 s |
 | 5-10 | 16,592 | 0.22 s | 0.24 s | 0.917 s | 0.913 s |
@@ -210,7 +210,7 @@ Stop-count confusion (rows: what most of the top ten did; columns: model recomme
 ## 7. Limitations
 
 - The tyre model is **still not** more accurate than a single linear wear rate on unseen races (1.030 s against
-  1.018 s). The loss is on long stints: at 30-45 laps of tyre age it predicts 1.57 s of slowdown against 0.83 s
+  1.018 s). The loss is on long stints: 30-45 laps into a stint it predicts 1.57 s of slowdown against 0.83 s
   measured. That fits drivers saving tyres on long stints, or teams only running long stints on tyres that are
   lasting, but the stint-length effect could not be separated from zero, so it is not applied. LightGBM does
   better on this test, but it has no tyre curve the simulator could use.

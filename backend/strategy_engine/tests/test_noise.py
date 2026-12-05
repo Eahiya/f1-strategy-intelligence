@@ -72,3 +72,13 @@ def test_race_time_spread_grows_with_phi():
         ctx = make_context(model, facts, "2023-2025", "monza", n=4000, seed=1)
         sds.append(simulate(plan, ctx, model, draw_scenarios(ctx, model)).total.std())
     assert sds[1] > 1.5 * sds[0]
+
+
+def test_simulated_range_is_calibrated_on_its_own_process():
+    """Race times drawn from the simulator's own process land inside its p10-p90 about 80% of the time."""
+    model, facts = _model(0.6)
+    ctx = make_context(model, facts, "2023-2025", "monza", n=6000, seed=5)
+    total = simulate(Strategy(("MEDIUM", "HARD"), (25,)), ctx, model, draw_scenarios(ctx, model)).total
+    ref, actual = total[:3000], total[3000:]
+    lo, hi = np.percentile(ref, [10, 90])
+    assert 0.77 < np.mean((actual >= lo) & (actual <= hi)) < 0.83
