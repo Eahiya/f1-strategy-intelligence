@@ -95,6 +95,8 @@ def test_races_and_replay(client):
     assert len(races) == 2
     r = client.get(f"/api/v2/races/{races[0]['season']}/{races[0]['round']}/replay").json()
     assert r["recommended"]["stops"] >= 1 and r["actual_top10"]
+    assert isinstance(r["neutralised"], list)
+    assert all(p["kind"] in ("SC", "VSC", "RED") and p["first"] <= p["last"] for p in r["neutralised"])
 
 
 def test_report_has_metrics(client):

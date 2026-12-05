@@ -71,6 +71,25 @@ def _err(pred, actual):
             "n": int(len(e))}
 
 
+NEUTRALISED = ("RED", "SC", "VSC")   # most severe first
+
+
+def neutralised_periods(race: pd.DataFrame) -> list:
+    """Safety-car, virtual-safety-car and red-flag periods as lap ranges. A lap takes the most severe status that
+    most of the field reported on it, so one driver's stray flag does not make a period."""
+    if race.empty:
+        return []
+    share = pd.crosstab(race.lap, race.track_status, normalize="index")
+    out = []
+    for lap, row in share.iterrows():
+        kind = next((k for k in NEUTRALISED if row.get(k, 0.0) > 0.5), None)
+        if kind and out and out[-1]["kind"] == kind and out[-1]["last"] == lap - 1:
+            out[-1]["last"] = int(lap)
+        elif kind:
+            out.append({"kind": kind, "first": int(lap), "last": int(lap)})
+    return out
+
+
 def _actual_strategies(race: pd.DataFrame):
     """Strategies of the classified top ten. OpenF1 often omits a finisher's last lap, or logs it with no stint
     (stint 0, UNKNOWN): unlabelled laps join the neighbouring stint, and only a complete lap record gets a
