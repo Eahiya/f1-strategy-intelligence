@@ -84,7 +84,8 @@ jobs:
           REDIS_URL: redis://localhost:6379/0
           JWT_SECRET_KEY: test-secret-key-for-ci
         run: |
-          pytest --cov=app --cov-report=xml --cov-report=term -v
+          # strategy_engine needs the JAX fitting stack; the "Strategy engine" workflow tests it on Python 3.12
+          pytest --cov=app --cov-report=xml --cov-report=term -v --ignore=strategy_engine
       
       - name: Upload coverage
         uses: codecov/codecov-action@v3
