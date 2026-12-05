@@ -8,6 +8,11 @@ def _deg_loss(p: dict, n: int) -> float:
     return sum(p["b1"] * a + p["b2"] * max(0, a - p["breakpoint"]) for a in range(n))
 
 
+def is_mirror(a: dict, b: dict) -> bool:
+    """True when b runs a's tyres in the reverse order (S-M against M-S)."""
+    return a["compounds"] != b["compounds"] and a["compounds"] == b["compounds"][::-1]
+
+
 def explanation_facts(result: dict) -> dict:
     ranked, inputs = result["ranked"], result["inputs"]
     best = ranked[0]
@@ -22,6 +27,7 @@ def explanation_facts(result: dict) -> dict:
         facts["gap_next"] = ranked[1]["gap_to_best"]
         facts["win_prob"] = best["win_prob_vs_next"]
         facts["next_label"], facts["next_stops"] = ranked[1]["label"], ranked[1]["stops"]
+        facts["mirror"] = is_mirror(best, ranked[1])
     alt = next((r for r in ranked if r["stops"] != best["stops"]), None)
     if alt:
         facts["alt_stops"], facts["alt_label"], facts["alt_gap"] = alt["stops"], alt["label"], alt["gap_to_best"]
@@ -31,7 +37,10 @@ def explanation_facts(result: dict) -> dict:
 def explain(result: dict) -> str:
     f = result["explanation_facts"]
     parts = [f"{f['best_stops']}-stop {f['best_label']} is the fastest plan"]
-    if "gap_next" in f and f["gap_next"] < TIE_S:
+    if "gap_next" in f and f["gap_next"] < TIE_S and f.get("mirror"):
+        parts[0] += (f", in either order: {f['next_label']} uses the same tyres the other way round and is under "
+                     f"{TIE_S:.1f} s slower on average.")
+    elif "gap_next" in f and f["gap_next"] < TIE_S:
         parts[0] += (f", but {f['next_stops']}-stop {f['next_label']} is too close to separate "
                      f"(under {TIE_S:.1f} s apart on average).")
     elif "gap_next" in f:

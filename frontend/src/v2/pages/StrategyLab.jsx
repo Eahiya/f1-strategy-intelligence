@@ -80,6 +80,7 @@ function Recommendation({ data }) {
   const [best, next] = data.ranked;
   const alt = data.ranked.find((r) => r.stops !== best.stops);
   const tie = next && next.gap_to_best < TIE_S;
+  const mirror = tie && next.compounds.join() === [...best.compounds].reverse().join() && next.compounds.join() !== best.compounds.join();
   return (
     <section className="panel p-5 md:p-7" aria-labelledby="rec-title">
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
@@ -101,8 +102,9 @@ function Recommendation({ data }) {
         <Stat label="Likely range" value={<span className="text-[22px] md:text-[24px]">{formatClock(best.p10)} – {formatClock(best.p90)}</span>}
               sub="middle 80% of simulated races" />
         {tie ? (
-          <Stat label="Next-best plan" value="Dead heat"
-                sub={<span className="inline-flex items-center gap-1">{planName(next)}, {formatGap(next.gap_to_best)}</span>} />
+          <Stat label="Next-best plan" value={mirror ? 'Either order' : 'Too close to call'}
+                sub={`${planName(next)}: ${formatGap(next.gap_to_best)} on average, ahead in ${
+                  formatPct(1 - best.win_prob_vs_next)} of races`} />
         ) : (
           <Stat label="Beats the next-best plan" value={formatPct(best.win_prob_vs_next)}
                 sub={next ? `of races; ${planName(next)} is ${formatSec(next.gap_to_best)} slower on average` : undefined} />
@@ -204,7 +206,7 @@ function BuildYourOwn({ era, circuit, raceLaps, allowed, overrides }) {
                     height={30} ruler />
           <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mt-4">
             <Stat label="Expected race time" value={formatRaceTime(state.data.mean)} />
-            <Stat label="Vs recommended plan" value={state.data.rank_vs_optimal.gap_to_best < TIE_S ? 'Dead heat'
+            <Stat label="Vs recommended plan" value={state.data.rank_vs_optimal.gap_to_best < TIE_S ? 'Too close to call'
               : formatGap(state.data.rank_vs_optimal.gap_to_best)} sub={`recommended: ${state.data.rank_vs_optimal.best_label}`} />
             <Stat label="Beats it head-to-head" value={formatPct(state.data.rank_vs_optimal.win_prob_vs_best)}
                   sub="of simulated races" />

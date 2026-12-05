@@ -64,6 +64,20 @@ await settle();
 if (!(await page.locator('main h1').count())) failures.push('replay with a malformed race id shows no race');
 console.log('checked replay follows the era');
 
+// A race with a safety car shows the track row and says who pitted under it; the top ten is complete.
+await page.goto(`${BASE}/replay?era=2023-2025&race=2023-2`, { waitUntil: 'networkidle' });
+await settle();
+if (!(await page.getByText(/pitted under the safety car/).count())) failures.push('replay: no safety-car pit note for Saudi Arabia 2023');
+if ((await page.locator('#strats-title ~ ol > li').count()) !== 10) failures.push('replay: Saudi Arabia 2023 does not list ten drivers');
+console.log('checked replay safety cars');
+
+// Lusail runs the same two tyres in either order within a fraction of a second: no "dead heat".
+await page.goto(`${BASE}/lab?era=2026&circuit=lusail`, { waitUntil: 'networkidle' });
+await settle();
+if (await page.getByText('Dead heat').count()) failures.push('lab: still says "Dead heat"');
+if (!(await page.getByText('Either order').count())) failures.push('lab: Lusail mirror plans not shown as "Either order"');
+console.log('checked mirror plans');
+
 // The report shows the calibration histogram from the backtest.
 await page.goto(`${BASE}/report?era=2023-2025`, { waitUntil: 'networkidle' });
 await settle();

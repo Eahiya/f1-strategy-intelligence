@@ -67,3 +67,21 @@ def test_explanation_wear_wording_follows_the_sign_of_the_second_slope():
     text = explain(_facts(b1=0.05, b2=-0.03))
     assert "rising faster" not in text and "levelling off after 8 laps" in text
     assert "rising faster after 8 laps" in explain(_facts(b1=0.05, b2=0.04))
+
+
+def test_explanation_names_a_mirror_plan_as_either_order():
+    from strategy_engine.sim.explain import explain
+    text = explain(_facts(gap_next=0.02, win_prob=0.43, next_label="M-S", mirror=True))
+    assert "either order" in text and "M-S" in text
+    assert "too close to separate" not in text and "43%" not in text
+
+
+def test_explanation_facts_flag_a_mirror_plan():
+    from strategy_engine.sim.explain import explanation_facts
+    base = {"inputs": {"deg": {"SOFT": {"b1": 0.05, "b2": 0.0, "breakpoint": 8}, "MEDIUM": {"b1": 0.03, "b2": 0.0, "breakpoint": 8}},
+                       "pit_loss_s": 22.0, "pit_loss_sc_s": 12.0, "sc_per_race": 1.0}, "race_laps": 50}
+    plan = lambda c, laps, gap: {"compounds": c, "pit_laps": laps, "stops": len(laps), "label": "-".join(x[0] for x in c),
+                                 "gap_to_best": gap, "win_prob_vs_next": 0.43}
+    mirrored = explanation_facts({**base, "ranked": [plan(["SOFT", "MEDIUM"], [20], 0.0), plan(["MEDIUM", "SOFT"], [30], 0.02)]})
+    other = explanation_facts({**base, "ranked": [plan(["SOFT", "MEDIUM"], [20], 0.0), plan(["SOFT", "MEDIUM"], [22], 0.02)]})
+    assert mirrored["mirror"] is True and other["mirror"] is False

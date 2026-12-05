@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 
 from strategy_engine.config import DEFAULT_ERA, ERAS
-from strategy_engine.eval.backtest import stint_deltas
+from strategy_engine.eval.backtest import neutralised_periods, stint_deltas
 from strategy_engine.sim.optimizer import allowed_compounds, is_legal, optimize, ranked_entry
 from strategy_engine.sim.simulator import Strategy, compound_params, pool_key, draw_scenarios, make_context, simulate
 
@@ -151,7 +151,8 @@ class Engine:
     def replay(self, season: int, rnd: int) -> dict:
         for r in self.backtest.get("per_race", []):
             if r["season"] == season and r["round"] == rnd:
-                return r
+                race = self.laps[self.laps.session_key == r["session_key"]]
+                return {**r, "neutralised": neutralised_periods(race)}
         raise NotFound(f"no evaluated race for {season} round {rnd}")
 
     def report(self) -> dict:

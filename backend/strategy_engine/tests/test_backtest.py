@@ -157,3 +157,20 @@ def test_single_race_circuit_noise_level_is_not_taken_from_the_held_out_race():
     full = {"base_lap": {"2026": {"a": 90.0, "lone": 80.0}}, "residual_sd": {"2026": {"a": 0.6, "b": 0.8, "lone": 3.0}}}
     _fill_single_race_circuit(model, full, "2026", "lone")
     assert model["residual_sd"]["2026"]["lone"] == pytest.approx(np.sqrt((0.6 ** 2 + 0.8 ** 2) / 2), abs=1e-4)
+
+
+def test_neutralised_periods_follow_the_field_not_one_driver():
+    from strategy_engine.eval.backtest import neutralised_periods
+    status = {**{lap: "GREEN" for lap in range(1, 21)}, 5: "SC", 6: "SC", 7: "SC", 12: "VSC", 13: "VSC", 18: "RED"}
+    rows = [dict(driver=d, lap=lap, track_status=s) for d in "ABCD" for lap, s in status.items()]
+    rows.append(dict(driver="A", lap=15, track_status="SC"))       # one driver's stray flag on lap 15
+    rows = [r for r in rows if not (r["driver"] == "A" and r["lap"] == 15 and r["track_status"] == "GREEN")]
+    assert neutralised_periods(pd.DataFrame(rows)) == [
+        {"kind": "SC", "first": 5, "last": 7}, {"kind": "VSC", "first": 12, "last": 13},
+        {"kind": "RED", "first": 18, "last": 18}]
+
+
+def test_neutralised_periods_empty_for_a_green_race():
+    from strategy_engine.eval.backtest import neutralised_periods
+    rows = pd.DataFrame([dict(driver=d, lap=lap, track_status="GREEN") for d in "AB" for lap in range(1, 6)])
+    assert neutralised_periods(rows) == []

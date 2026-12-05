@@ -1,9 +1,19 @@
 import React from 'react';
 import { COMPOUND_COLORS, COMPOUND_NAMES } from '../theme';
 
+export const PERIOD_NAMES = { SC: 'Safety car', VSC: 'Virtual safety car', RED: 'Red flag' };
+const HATCH = 'repeating-linear-gradient(135deg, rgba(14,17,20,0.5) 0 3px, rgba(14,17,20,0.08) 3px 6px)';
+
+/** Lap range [first, last] as a left offset and width in percent of the race. */
+export function lapSpan(first, last, total) {
+  return { left: `${(100 * (first - 1)) / total}%`, width: `${(100 * (last - first + 1)) / total}%` };
+}
+
 /** A race strategy drawn as tyre-coloured stints across the race distance, like a pit-wall strategy board.
- *  stints: [{compound, laps}] in order. `ruler` draws lap ticks every 10 laps with pit laps marked. */
-export default function StintBar({ stints, raceLaps, height = 18, ruler = false, labels = true, muted = false }) {
+ *  stints: [{compound, laps}] in order. `ruler` draws lap ticks every 10 laps with pit laps marked.
+ *  periods: [{kind, first, last}] neutralised laps (safety car, VSC, red flag), drawn hatched over the stints. */
+export default function StintBar({ stints, raceLaps, height = 18, ruler = false, labels = true, muted = false,
+                                   periods = [] }) {
   const total = raceLaps || stints.reduce((a, s) => a + s.laps, 0);
   let lap = 0;
   const pitLaps = [];
@@ -31,6 +41,10 @@ export default function StintBar({ stints, raceLaps, height = 18, ruler = false,
             </div>
           );
         })}
+        {periods.map((p) => (
+          <span key={`${p.kind}-${p.first}`} aria-hidden="true" className="absolute top-0 bottom-0 pointer-events-none"
+                style={{ ...lapSpan(p.first, p.last, total), backgroundImage: HATCH }} />
+        ))}
       </div>
       {ruler && (
         <div className="relative h-6 mt-1 text-[11px] num" aria-hidden="true">
