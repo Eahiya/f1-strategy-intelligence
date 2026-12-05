@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { getRaces, getReplay, useAsync } from '../api';
 import { useEra } from '../components/AppShell';
 import RailLayout from '../components/Rail';
-import StintBar, { PERIOD_NAMES, lapSpan, stintsFromPlan } from '../components/StintBar';
+import StintBar, { PERIOD_NAMES, TrackRow, stintsFromPlan } from '../components/StintBar';
 import { AsyncView, ErrorState, LoadingState } from '../components/States';
 import { PlanLabel } from '../components/Tyre';
 
@@ -18,36 +18,6 @@ function Verdict({ label, value, good, sub }) {
         {value}
       </div>
       {sub && <div className="muted text-[12px] mt-1">{sub}</div>}
-    </div>
-  );
-}
-
-const TRACK_FILL = { SC: '#d9dde1', VSC: 'transparent', RED: 'var(--bad)' };
-
-/** One row naming each safety car, virtual safety car and red flag, on the same lap scale as the stint bars. */
-function TrackRow({ periods, raceLaps }) {
-  return (
-    <div className="relative h-[22px] w-full rounded-[2px] bg-[var(--rule)]">
-      {periods.map((p, i) => {
-        const laps = p.first === p.last ? `lap ${p.first}` : `laps ${p.first}-${p.last}`;
-        const fits = (p.last - p.first + 1) / raceLaps >= 0.06;
-        const room = ((periods[i + 1]?.first ?? raceLaps + 1) - p.last - 1) / raceLaps >= 0.1;
-        return (
-          <React.Fragment key={`${p.kind}-${p.first}`}>
-            <span title={`${PERIOD_NAMES[p.kind]}, ${laps}`}
-                  className="absolute top-0 bottom-0 flex items-center justify-center rounded-[2px] text-[11px] font-bold num overflow-hidden"
-                  style={{ ...lapSpan(p.first, p.last, raceLaps), minWidth: 4, background: TRACK_FILL[p.kind],
-                           color: p.kind === 'VSC' ? 'var(--text)' : '#0e1114',
-                           border: p.kind === 'VSC' ? '1px dashed var(--text)' : 'none' }}>
-              {fits ? p.kind : ''}
-            </span>
-            {!fits && room && (
-              <span aria-hidden="true" className="absolute top-0 bottom-0 flex items-center pl-1 text-[11px] font-bold num muted"
-                    style={{ left: `${(100 * p.last) / raceLaps}%` }}>{p.kind}</span>
-            )}
-          </React.Fragment>
-        );
-      })}
     </div>
   );
 }

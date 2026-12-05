@@ -245,3 +245,19 @@ def test_held_out_race_does_not_reach_management_or_lap_noise():
     b = fit(scrambled, exclude_session=held, cache=cache)
     assert a["management"] == b["management"]
     assert a["noise_ar1"] == b["noise_ar1"]
+
+
+def test_tyres_never_get_faster_with_age_in_any_draw():
+    """A tyre that barely wears, measured noisily, must not be drawn as one that gets quicker as it ages:
+    every draw and every curve keeps wear at or above zero, before and after the cliff."""
+    params = {"MEDIUM": dict(offset=0.0, b1=0.004, b2=0.0, breakpoint=40),
+              "HARD": dict(offset=0.6, b1=0.002, b2=0.0, breakpoint=45)}
+    m = fit(make_lap_table(params=params, n_races=3, noise=0.6, seed=3), n_boot=200)
+    for label in ("MEDIUM", "HARD"):
+        rows = np.asarray(m["bootstrap"]["2023-2025"]["monza"][label])
+        assert rows[:, 1].min() >= 0, label
+        assert (rows[:, 1] + rows[:, 2]).min() >= -1e-9, label
+        curve = m["circuits"]["2023-2025"]["monza"][label]
+        assert curve["b1"] >= 0 and curve["b1"] + curve["b2"] >= -1e-9
+    for g in m["global"]["2023-2025"].values():
+        assert g["b1"] >= 0 and g["b1"] + g["b2"] >= -1e-9

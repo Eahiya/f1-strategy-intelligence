@@ -65,6 +65,36 @@ export default function StintBar({ stints, raceLaps, height = 18, ruler = false,
   );
 }
 
+const TRACK_FILL = { SC: '#d9dde1', VSC: 'transparent', RED: 'var(--bad)' };
+
+/** One row naming each safety car, virtual safety car and red flag, on the same lap scale as the stint bars. */
+export function TrackRow({ periods, raceLaps }) {
+  return (
+    <div className="relative h-[22px] w-full rounded-[2px] bg-[var(--rule)]">
+      {periods.map((p, i) => {
+        const laps = p.first === p.last ? `lap ${p.first}` : `laps ${p.first}-${p.last}`;
+        const fits = (p.last - p.first + 1) / raceLaps >= 0.06;
+        const room = ((periods[i + 1]?.first ?? raceLaps + 1) - p.last - 1) / raceLaps >= 0.1;
+        return (
+          <React.Fragment key={`${p.kind}-${p.first}`}>
+            <span title={`${PERIOD_NAMES[p.kind]}, ${laps}`}
+                  className="absolute top-0 bottom-0 flex items-center justify-center rounded-[2px] text-[11px] font-bold num overflow-hidden"
+                  style={{ ...lapSpan(p.first, p.last, raceLaps), minWidth: 4, background: TRACK_FILL[p.kind],
+                           color: p.kind === 'VSC' ? 'var(--text)' : '#0e1114',
+                           border: p.kind === 'VSC' ? '1px dashed var(--text)' : 'none' }}>
+              {fits ? p.kind : ''}
+            </span>
+            {!fits && room && (
+              <span aria-hidden="true" className="absolute top-0 bottom-0 flex items-center pl-1 text-[11px] font-bold num muted"
+                    style={{ left: `${(100 * p.last) / raceLaps}%` }}>{p.kind}</span>
+            )}
+          </React.Fragment>
+        );
+      })}
+    </div>
+  );
+}
+
 export function stintsFromPlan(compounds, pitLaps, raceLaps) {
   const bounds = [0, ...pitLaps, raceLaps];
   return compounds.map((c, i) => ({ compound: c, laps: bounds[i + 1] - bounds[i] }));

@@ -6,6 +6,7 @@ import { useEra } from '../components/AppShell';
 import ChartLegend from '../components/ChartLegend';
 import DistributionChart from '../components/DistributionChart';
 import RailLayout from '../components/Rail';
+import SampleRace from '../components/SampleRace';
 import StintBar, { stintsFromPlan } from '../components/StintBar';
 import { ErrorState, LoadingState } from '../components/States';
 import { PlanLabel, TyreGlyph } from '../components/Tyre';
@@ -310,6 +311,7 @@ function Results({ era, circuit, info }) {
               <LapTrace ranked={state.data.ranked} raceLaps={state.data.race_laps} />
             </section>
           </div>
+          <SampleRace era={era} circuit={circuit} ranked={state.data.ranked} overrides={overrides} />
         </div>
       )}
 

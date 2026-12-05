@@ -44,6 +44,8 @@ class SimContext:
     warmup_s: float = 0.0
     management: float = 0.0     # m: wear scales by wear_multiplier(planned stint length, m)
     ar1: float = 0.0            # phi: lap-to-lap persistence of the noise
+    min_stint: int = 1
+    max_stint: Dict[str, int] = field(default_factory=dict)      # label -> longest stint seen
     params: Dict[str, dict] = field(default_factory=dict)        # label -> DegParams used when no bootstrap
     boot: Dict[str, np.ndarray] = field(default_factory=dict)    # label -> (n_boot, 3)
 
@@ -60,6 +62,7 @@ class Scenarios:
 class SimResult:
     total: np.ndarray
     lap_mean: np.ndarray
+    pit_laps: np.ndarray = None   # (n, stops) the laps each race actually stopped on
 
 
 WEAR_CLIP = (0.5, 1.5)
@@ -122,7 +125,8 @@ def make_context(model: dict, facts: dict, era: str, circuit: str, n: int = 2000
         sc_factor=model["sc_lap_factor"], vsc_factor=model["vsc_lap_factor"],
         warmup_s=model.get("warmup_s", {}).get(era, 0.0),
         management=float(model.get("management", {}).get(era, {}).get("m", 0.0)),
-        ar1=float(model.get("noise_ar1", {}).get(era, 0.0)))
+        ar1=float(model.get("noise_ar1", {}).get(era, 0.0)),
+        min_stint=int(fc.get("min_stint", 1)), max_stint=dict(fc.get("max_stint", {})))
     for label in ("SOFT", "MEDIUM", "HARD"):
         p = compound_params(model, fc, era, circuit, label)
         if p is None:
@@ -155,27 +159,105 @@ def draw_scenarios(ctx: SimContext, model: dict) -> Scenarios:
                      noise=ar1_noise(rng.standard_normal((ctx.n, ctx.race_laps)), ctx.ar1), sc=sc, vsc=vsc)
 
 
-def simulate(strategy: Strategy, ctx: SimContext, model: dict, sc: Scenarios) -> SimResult:
-    R = ctx.race_laps
-    laps = np.arange(1, R + 1)
-    times = np.empty((ctx.n, R))
-    for comp, first, last in strategy.stints(R):
-        cols = slice(first - 1, last)
-        age = (laps[cols] - first).astype(float)
+# How far a plan may move a stop when it reacts, as a share of the planned stint.
+REACT_FRAC = 0.3
+
+
+def _wear_loss(b1, b2, bp, L):
+    """Time lost to wear over a stint of L laps (ages 0..L-1), before and after the cliff."""
+    k = np.maximum(0.0, L - 1.0 - bp)
+    return b1 * L * (L - 1.0) / 2.0 + b2 * k * (k + 1.0) / 2.0
+
+
+def _draws(strategy: Strategy, ctx: SimContext, sc: Scenarios):
+    """Per-race (offset, b1, b2) arrays and the breakpoint for each compound in the plan."""
+    out = {}
+    for comp in set(strategy.compounds):
         p = ctx.params[comp]
-        hinge = np.maximum(0.0, age - p["breakpoint"])
         if comp in ctx.boot:
-            b = ctx.boot[comp][sc.param_idx % len(ctx.boot[comp])]        # (n, 3)
-            off, b1, b2 = b[:, :1], b[:, 1:2], b[:, 2:3]
+            b = ctx.boot[comp][sc.param_idx % len(ctx.boot[comp])]
+            out[comp] = (b[:, 0], b[:, 1], b[:, 2], float(p["breakpoint"]))
         else:
-            off, b1, b2 = p["offset"], p["b1"], p["b2"]
-        times[:, cols] = off + (b1 * age + b2 * hinge) * wear_multiplier(last - first + 1, ctx.management)
-        if first < R:
-            times[:, first] += ctx.warmup_s  # first flying lap of the stint (0-based index = lap first+1)
+            full = np.full(ctx.n, 1.0)
+            out[comp] = (p["offset"] * full, p["b1"] * full, p["b2"] * full, float(p["breakpoint"]))
+    return out
+
+
+def _react(strategy: Strategy, ctx: SimContext, sc: Scenarios, draws) -> np.ndarray:
+    """The laps each race actually stops on, (n, stops).
+
+    A team watches its tyres. When this race's tyres wear faster than the plan assumed, it stops sooner;
+    when they hold up, it stays out longer: each stint is cut or stretched to lose the same time to wear as
+    planned, by at most REACT_FRAC of its length. A safety car or virtual safety car in the laps just before a
+    stop (within REACT_FRAC of the stint) brings the stop forward to it, for the cheaper stop. Stints stay
+    within min_stint and the longest stint seen for each compound. Later stints keep their planned lengths."""
+    R, n = ctx.race_laps, ctx.n
+    comps, planned = strategy.compounds, strategy.pit_laps
+    lengths = np.diff((0,) + tuple(planned))
+    neutral = sc.sc | sc.vsc
+    out = np.empty((n, len(planned)), int)
+    start = np.ones(n, int)                                        # first lap of the current stint
+    for s, L in enumerate(lengths):
+        comp = comps[s]
+        p = ctx.params[comp]
+        _, b1, b2, bp = draws[comp]
+        lo = max(ctx.min_stint, int(np.ceil((1 - REACT_FRAC) * L)))
+        hi = min(ctx.max_stint.get(comp, R), int(np.floor((1 + REACT_FRAC) * L)))
+        hi = max(hi, lo)
+        target = _wear_loss(p["b1"], p["b2"], bp, float(L))
+        cand = np.arange(lo, hi + 1, dtype=float)                   # candidate stint lengths
+        loss = _wear_loss(b1[:, None], b2[:, None], bp, cand[None, :])
+        fits = loss <= target + 1e-9
+        longest = np.where(fits.any(axis=1), lo + (fits.shape[1] - 1 - np.argmax(fits[:, ::-1], axis=1)), lo)
+        same = np.abs(_wear_loss(b1, b2, bp, float(L)) - target) <= 1e-9
+        length = np.where(same, L, longest)
+        pit = start + length - 1
+        # a safety car shortly before the stop: come in under it
+        for i in np.nonzero(neutral.any(axis=1))[0]:
+            w0 = max(start[i] + lo - 1, pit[i] - int(np.ceil(REACT_FRAC * length[i])))
+            hits = np.nonzero(neutral[i, w0 - 1:pit[i] - 1])[0]
+            if len(hits):
+                pit[i] = w0 + hits[0]
+        # what is left must still be raceable
+        stops_left = len(lengths) - s - 1
+        last = comps[-1]
+        if stops_left == 0:
+            pit = np.clip(pit, R - ctx.max_stint.get(last, R), R - ctx.min_stint)
+        else:
+            later = int(sum(lengths[s + 1:]))
+            pit = np.minimum(pit, R - later - ctx.min_stint)
+        pit = np.clip(pit, start + ctx.min_stint - 1, R - 1)
+        out[:, s] = pit
+        start = pit + 1
+    return out
+
+
+def simulate(strategy: Strategy, ctx: SimContext, model: dict, sc: Scenarios, react: bool = True) -> SimResult:
+    """Race times for a plan over every simulated race. With react (the default) the plan moves its stops
+    to the tyres and safety cars of each race, as a team would; react=False keeps the stops fixed, for
+    replaying strategies that were actually run."""
+    R, n = ctx.race_laps, ctx.n
+    laps = np.arange(1, R + 1)
+    draws = _draws(strategy, ctx, sc)
+    if strategy.stops and react:
+        P = _react(strategy, ctx, sc, draws)
+    else:
+        P = np.tile(np.asarray(strategy.pit_laps, int), (n, 1))
+    bounds = np.concatenate([np.zeros((n, 1), int), P, np.full((n, 1), R)], axis=1)   # (n, stints + 1)
+    idx = (laps[None, None, :] > P[:, :, None]).sum(axis=1) if strategy.stops else np.zeros((n, R), int)
+    first = np.take_along_axis(bounds, idx, axis=1) + 1
+    length = np.take_along_axis(bounds, idx + 1, axis=1) - first + 1
+    age = (laps[None, :] - first).astype(float)
+    stack = lambda j: np.stack([draws[c][j] for c in strategy.compounds], axis=1)           # (n, stints)
+    off, b1, b2 = (np.take_along_axis(stack(j), idx, axis=1) for j in range(3))
+    bp = np.asarray([draws[c][3] for c in strategy.compounds])[idx]
+    hinge = np.maximum(0.0, age - bp)
+    times = off + (b1 * age + b2 * hinge) * wear_multiplier(length, ctx.management)
+    times += np.where(age == 1, ctx.warmup_s, 0.0)                  # first flying lap of each stint
     times += ctx.base_lap + ctx.fuel * (R - laps) + ctx.resid_sd * sc.noise
     times = np.where(sc.sc, times * ctx.sc_factor, np.where(sc.vsc, times * ctx.vsc_factor, times))
     total = times.sum(axis=1)
-    for p in strategy.pit_laps:
-        under = sc.sc[:, p - 1] | sc.vsc[:, p - 1]
-        total += np.where(under, ctx.pit_loss_sc_s, ctx.pit_loss_s)
-    return SimResult(total=total, lap_mean=times.mean(axis=0))
+    if strategy.stops:
+        under = np.take_along_axis(sc.sc | sc.vsc, P - 1, axis=1)
+        total += np.where(under, ctx.pit_loss_sc_s, ctx.pit_loss_s).sum(axis=1)
+    return SimResult(total=total, lap_mean=times.mean(axis=0), pit_laps=P)

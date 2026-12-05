@@ -20,6 +20,7 @@ from strategy_engine.data.pirelli import scrape_allocations
 from strategy_engine.model.degradation import fit_model
 
 STAGES = ["ingest", "build", "fit", "backtest"]
+EXTRA_STAGES = ["tracks"]   # run on request only: circuit outlines for the track map
 
 
 def default_clients(name: str):
@@ -82,6 +83,12 @@ def run(stages: List[str], seasons: List[int], client_factory: Optional[Callable
         _write_json(out / "model.json", model)
         _log(f"fuel effect: {model['fuel_s_per_lap']}")
 
+    if "tracks" in stages:
+        from strategy_engine.data.tracks import build_tracks
+        tracks = build_tracks(clients("openf1"), pd.read_parquet(out / "laps.parquet"))
+        _write_json(out / "tracks.json", tracks)
+        _log(f"track outlines written for {len(tracks)} circuits")
+
     if "backtest" in stages:
         from strategy_engine.eval.backtest import run_backtest
         laps = pd.read_parquet(out / "laps.parquet")
@@ -92,7 +99,7 @@ def run(stages: List[str], seasons: List[int], client_factory: Optional[Callable
 
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--stage", default="all", choices=STAGES + ["all"])
+    ap.add_argument("--stage", default="all", choices=STAGES + EXTRA_STAGES + ["all"])
     ap.add_argument("--seasons", nargs="+", type=int, default=config.SEASONS)
     ap.add_argument("--workers", type=int, default=4, help="parallel processes for the backtest")
     args = ap.parse_args(argv)

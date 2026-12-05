@@ -1,5 +1,6 @@
 """Runtime engine: loads pipeline artifacts once and answers API queries."""
 import json
+from dataclasses import replace
 from functools import lru_cache
 from pathlib import Path
 from typing import List, Optional
@@ -10,7 +11,8 @@ import pandas as pd
 from strategy_engine.config import DEFAULT_ERA, ERAS
 from strategy_engine.eval.backtest import neutralised_periods, stint_deltas
 from strategy_engine.sim.optimizer import allowed_compounds, is_legal, optimize, ranked_entry
-from strategy_engine.sim.simulator import Strategy, compound_params, pool_key, draw_scenarios, make_context, simulate
+from strategy_engine.sim.simulator import (Scenarios, Strategy, compound_params, draw_scenarios, make_context,
+                                          pool_key, simulate)
 
 MAX_POINTS = 400
 
@@ -28,8 +30,9 @@ def _read(path: Path, default=None):
 
 
 class Engine:
-    def __init__(self, laps, facts, model, backtest, funnel, races):
+    def __init__(self, laps, facts, model, backtest, funnel, races, tracks=None):
         self.laps, self.facts, self.model = laps, facts, model
+        self.tracks = tracks or {}
         self.backtest, self.funnel, self.races_meta = backtest or {}, funnel or {}, races or []
         self._deltas = stint_deltas(laps, model["fuel_s_per_lap"]) if len(laps) else laps
         self._opt = lru_cache(maxsize=256)(self._optimize_uncached)
@@ -39,7 +42,7 @@ class Engine:
         d = Path(artifact_dir)
         laps = pd.read_parquet(d / "laps.parquet")
         return cls(laps, _read(d / "circuits.json"), _read(d / "model.json"), _read(d / "backtest.json"),
-                   _read(d / "funnel.json"), _read(d / "races.json"))
+                   _read(d / "funnel.json"), _read(d / "races.json"), _read(d / "tracks.json"))
 
     # ---- lookups -------------------------------------------------------------------------------------
     def eras(self) -> dict:
@@ -112,6 +115,12 @@ class Engine:
         return {"circuit": circuit, "name": fc["name"], "era": era, "compounds": comps,
                 "management": {"per_10_laps": round(m, 3), "sentence": sentence}}
 
+    def track(self, circuit: str) -> dict:
+        """The circuit's outline for the track map, traced from real car positions."""
+        if circuit not in self.tracks:
+            raise NotFound(f"no track outline for circuit '{circuit}'")
+        return {"circuit": circuit, **self.tracks[circuit]}
+
     # ---- strategy ------------------------------------------------------------------------------------
     def _optimize_uncached(self, era, circuit, sc, pit):
         return optimize(self.model, self.facts, era, circuit, sc_override=sc, pit_loss_override=pit)
@@ -125,12 +134,7 @@ class Engine:
         fc = self._facts(era, circuit)
         ctx = make_context(self.model, self.facts, era, circuit, n=2000, sc_override=sc_per_race,
                            pit_loss_override=pit_loss_s)
-        s = Strategy(tuple(c.upper() for c in compounds), tuple(int(p) for p in pit_laps))
-        if list(s.pit_laps) != sorted(set(s.pit_laps)) or any(p < 1 or p >= ctx.race_laps for p in s.pit_laps):
-            raise Illegal(f"pit laps must be increasing and between 1 and {ctx.race_laps - 1}")
-        why = is_legal(s, fc, ctx.race_laps, ctx.params)
-        if why:
-            raise Illegal(why)
+        s = self._strategy(fc, ctx, compounds, pit_laps)
         best = self.optimize(era, circuit, sc_per_race, pit_loss_s)["ranked"][0]
         scen = draw_scenarios(ctx, self.model)
         mine = simulate(s, ctx, self.model, scen)
@@ -140,6 +144,59 @@ class Engine:
                                     "win_prob_vs_best": round(float((mine.total < opt.total).mean()), 4),
                                     "best_label": best["label"]}
         return entry
+
+    @staticmethod
+    def _strategy(fc, ctx, compounds, pit_laps) -> Strategy:
+        s = Strategy(tuple(c.upper() for c in compounds), tuple(int(p) for p in pit_laps))
+        if list(s.pit_laps) != sorted(set(s.pit_laps)) or any(p < 1 or p >= ctx.race_laps for p in s.pit_laps):
+            raise Illegal(f"pit laps must be increasing and between 1 and {ctx.race_laps - 1}")
+        why = is_legal(s, fc, ctx.race_laps, ctx.params)
+        if why:
+            raise Illegal(why)
+        return s
+
+    def sample_race(self, era: str, circuit: str, plans, race=None, sc_per_race=None, pit_loss_s=None) -> dict:
+        """One of the 2,000 simulated races, lap by lap, for each plan. The races are the same draws the
+        optimiser ranks plans on, so race i here is race i there. Pit losses are added to the in-lap."""
+        fc = self._facts(era, circuit)
+        ctx = make_context(self.model, self.facts, era, circuit, n=SIM_RACES, sc_override=sc_per_race,
+                           pit_loss_override=pit_loss_s)
+        strategies = [self._strategy(fc, ctx, p["compounds"], p["pit_laps"]) for p in plans]
+        if race is None:
+            race = int(np.random.default_rng().integers(SIM_RACES))
+        if not 0 <= race < SIM_RACES:
+            raise Illegal(f"race must be between 0 and {SIM_RACES - 1}")
+        scen = draw_scenarios(ctx, self.model)
+        k = slice(race, race + 1)
+        one = Scenarios(param_idx=scen.param_idx[k], noise=scen.noise[k], sc=scen.sc[k], vsc=scen.vsc[k])
+        ctx1 = replace(ctx, n=1)
+        sc, vsc = one.sc[0], one.vsc[0]
+        out = []
+        for s in strategies:
+            res = simulate(s, ctx1, self.model, one)
+            laps = res.lap_mean.copy()
+            actual = [int(p) for p in res.pit_laps[0]]
+            pits, prev_a, prev_p = [], 0, 0
+            for p, planned in zip(actual, s.pit_laps):
+                under = "SC" if sc[p - 1] else "VSC" if vsc[p - 1] else None
+                loss = ctx.pit_loss_sc_s if under else ctx.pit_loss_s
+                laps[p - 1] += loss
+                stretch = (p - prev_a) - (planned - prev_p)      # stint made longer (+) or shorter (-)
+                reason = None
+                if stretch and under:
+                    reason = "neutral"
+                elif stretch:
+                    reason = "wear_faster" if stretch < 0 else "wear_slower"
+                pits.append({"lap": p, "planned": int(planned), "expected": int(prev_a + planned - prev_p),
+                             "under": under, "reason": reason, "loss": round(float(loss), 2)})
+                prev_a, prev_p = p, planned
+            out.append({"label": s.label(), "compounds": list(s.compounds), "pit_laps": actual,
+                        "planned_pit_laps": list(s.pit_laps),
+                        "stops": s.stops, "total": round(float(res.total[0]), 3),
+                        "lap_times": [round(float(t), 3) for t in laps], "pits": pits})
+        return {"era": era, "circuit": circuit, "race": race, "n_races": SIM_RACES, "race_laps": ctx.race_laps,
+                "pit_loss_s": round(ctx.pit_loss_s, 2), "pit_loss_sc_s": round(ctx.pit_loss_sc_s, 2),
+                "track": _periods(sc, vsc), "plans": out}
 
     # ---- races / report ------------------------------------------------------------------------------
     def races(self, era: str) -> List[dict]:
@@ -168,3 +225,23 @@ class Engine:
                 "breakpoints": self.model.get("breakpoints", {}),
                 "sc_lap_factor": self.model["sc_lap_factor"], "metrics": metrics,
                 "excluded": self.backtest.get("excluded", []), "limitations": self.backtest.get("limitations", [])}
+
+
+SIM_RACES = 2000
+
+
+def _periods(sc, vsc) -> List[dict]:
+    """Runs of safety-car and virtual-safety-car laps as [{kind, first, last}] (1-based laps)."""
+    out = []
+    for kind, mask in (("SC", sc), ("VSC", vsc)):
+        lap = 0
+        while lap < len(mask):
+            if mask[lap]:
+                end = lap
+                while end + 1 < len(mask) and mask[end + 1]:
+                    end += 1
+                out.append({"kind": kind, "first": lap + 1, "last": end + 1})
+                lap = end + 1
+            else:
+                lap += 1
+    return sorted(out, key=lambda p: p["first"])
