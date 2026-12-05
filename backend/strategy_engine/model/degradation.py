@@ -79,6 +79,15 @@ def _status_factor(laps: pd.DataFrame, status: str) -> Optional[float]:
     return float(np.mean(np.clip(ratios, *STATUS_RATIO_CLIP))) if ratios else None
 
 
+def physical_wear(b1, b2):
+    """Wear rates a tyre can have: no slower-is-faster. The hierarchy's predictive draws are normal, so a
+    compound that barely wears gets draws where it quickens as it ages, which then resets at every stop and
+    swings single simulated races by minutes. Wear before the cliff is floored at zero, and the extra wear
+    after it at minus that, so the tyre never improves with age."""
+    b1 = np.maximum(np.asarray(b1, float), 0.0)
+    return b1, np.maximum(np.asarray(b2, float), -b1)
+
+
 def _pool_hierarchically(per: dict, bps: Dict[str, int], n_draws: int, seed_parts, sigma_priors=None):
     """Fit the race -> circuit -> grade/label hierarchy for each parameter.
 
@@ -134,7 +143,9 @@ def _pool_hierarchically(per: dict, bps: Dict[str, int], n_draws: int, seed_part
         for g, members in groups.items():
             if g in glob:
                 continue
-            glob[g] = {**{p: round(float(group_value(p, g, members)), 5) for p in PARAMS},
+            vals = {p: float(group_value(p, g, members)) for p in PARAMS}
+            vals["b1"], vals["b2"] = (float(v) for v in physical_wear(vals["b1"], vals["b2"]))
+            glob[g] = {**{p: round(vals[p], 5) for p in PARAMS},
                        "breakpoint": breakpoint_of(g, members), "n_stints": int(sum(nst[cl] for cl in members))}
 
     circuits, boots = {}, {}
@@ -150,6 +161,9 @@ def _pool_hierarchically(per: dict, bps: Dict[str, int], n_draws: int, seed_part
             else:  # reference offset, or an offset no race here identifies: the pooled value
                 mean[p] = 0.0 if (p == "offset" and label == "MEDIUM") else g[p]
                 cols.append(np.full(n_draws, mean[p]))
+        i1, i2 = PARAMS.index("b1"), PARAMS.index("b2")
+        cols[i1], cols[i2] = physical_wear(cols[i1], cols[i2])
+        mean["b1"], mean["b2"] = (float(v) for v in physical_wear(mean["b1"], mean["b2"]))
         circuits.setdefault(c, {})[label] = {
             **{p: round(float(mean[p]), 5) for p in PARAMS}, "breakpoint": g["breakpoint"],
             "weight_local": round(float(fits["b1"].weight_local[cl]), 4) if "b1" in fits else 0.0,
