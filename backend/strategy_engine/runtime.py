@@ -168,13 +168,23 @@ class Engine:
         for s in strategies:
             res = simulate(s, ctx1, self.model, one)
             laps = res.lap_mean.copy()
-            pits = []
-            for p in s.pit_laps:
+            actual = [int(p) for p in res.pit_laps[0]]
+            pits, prev_a, prev_p = [], 0, 0
+            for p, planned in zip(actual, s.pit_laps):
                 under = "SC" if sc[p - 1] else "VSC" if vsc[p - 1] else None
                 loss = ctx.pit_loss_sc_s if under else ctx.pit_loss_s
                 laps[p - 1] += loss
-                pits.append({"lap": p, "under": under, "loss": round(float(loss), 2)})
-            out.append({"label": s.label(), "compounds": list(s.compounds), "pit_laps": list(s.pit_laps),
+                stretch = (p - prev_a) - (planned - prev_p)      # stint made longer (+) or shorter (-)
+                reason = None
+                if stretch and under:
+                    reason = "neutral"
+                elif stretch:
+                    reason = "wear_faster" if stretch < 0 else "wear_slower"
+                pits.append({"lap": p, "planned": int(planned), "under": under, "reason": reason,
+                             "loss": round(float(loss), 2)})
+                prev_a, prev_p = p, planned
+            out.append({"label": s.label(), "compounds": list(s.compounds), "pit_laps": actual,
+                        "planned_pit_laps": list(s.pit_laps),
                         "stops": s.stops, "total": round(float(res.total[0]), 3),
                         "lap_times": [round(float(t), 3) for t in laps], "pits": pits})
         return {"era": era, "circuit": circuit, "race": race, "n_races": SIM_RACES, "race_laps": ctx.race_laps,

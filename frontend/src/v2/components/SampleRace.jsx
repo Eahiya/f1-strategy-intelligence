@@ -1,10 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { CartesianGrid, Line, LineChart, ReferenceArea, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { sampleRace, useAsync } from '../api';
-import { cumulative, describeTrack, samplePlans, standingsAt } from '../sampleRace';
-import { SERIES, TOOLTIP, formatSec, planName } from '../theme';
+import { cumulative, describeTrack, pitSentence, samplePlans, standingsAt } from '../sampleRace';
+import { SERIES, TOOLTIP, planName } from '../theme';
 import ChartLegend from './ChartLegend';
-import StintBar, { PERIOD_NAMES, TrackRow, stintsFromPlan } from './StintBar';
+import StintBar, { TrackRow, stintsFromPlan } from './StintBar';
 import { ErrorState, LoadingState } from './States';
 import { PlanLabel } from './Tyre';
 
@@ -34,11 +34,6 @@ function usePlayback(raceLaps, key) {
     else { if (lap >= raceLaps) setLap(1); setPlaying(true); }
   };
   return { lap, playing, toggle, scrub: (l) => { setPlaying(false); setLap(l); } };
-}
-
-function pitSentence(pit, normalLoss) {
-  if (!pit.under) return `lap ${pit.lap} (${formatSec(pit.loss)})`;
-  return `lap ${pit.lap}, under the ${PERIOD_NAMES[pit.under].toLowerCase()} (${formatSec(pit.loss)}, not ${formatSec(normalLoss)})`;
 }
 
 function GapChart({ plans, track, raceLaps, lap }) {
@@ -116,7 +111,8 @@ export default function SampleRace({ era, circuit, ranked, overrides }) {
       <h2 id="sample-title" className="section-title">Watch one simulated race</h2>
       <p className="muted text-[14px] reading mt-1">
         The figures above average 2,000 simulated races. This is one of them, lap by lap. Safety cars fall at random,
-        at this circuit's rate, and all three plans run through the same race.
+        at this circuit's rate, and all three plans run through the same race. Each plan reacts as a team would: it
+        stops sooner when its tyres wear faster than expected, later when they last, and comes in early for a safety car.
       </p>
       {state.error && <div className="mt-4"><ErrorState error={state.error} onRetry={state.retry} /></div>}
       {!d && state.loading && <LoadingState label="Drawing a race" />}

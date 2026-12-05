@@ -189,7 +189,7 @@ def _evaluate_race(meta: dict) -> dict:
                 continue
             ctx.base_lap = fit.driver_offset[a["driver"]]
             pits = tuple(s["last"] for s in a["stints"][:-1])
-            sim = simulate(Strategy(comps, pits), ctx, model, scen).total
+            sim = simulate(Strategy(comps, pits), ctx, model, scen, react=False).total  # stops already run
             out["pit"].append({"pct": float(np.mean(sim < a["race_time"])),
                                "inside": bool(np.percentile(sim, 10) <= a["race_time"] <= np.percentile(sim, 90))})
 

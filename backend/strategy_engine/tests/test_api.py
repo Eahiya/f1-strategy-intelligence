@@ -169,3 +169,19 @@ def test_sample_race_rejects_bad_input(client):
     bad = {**SAMPLE, "plans": [{"compounds": ["HARD", "HARD"], "pit_laps": [20]}]}
     assert client.post("/api/v2/strategy/sample-race", json=bad).status_code == 422
     assert client.post("/api/v2/strategy/sample-race", json={**SAMPLE, "plans": []}).status_code == 422
+
+
+def test_sample_race_says_where_each_plan_planned_to_stop_and_why_it_moved(client):
+    seen = set()
+    for race in range(60):
+        body = client.post("/api/v2/strategy/sample-race", json={**SAMPLE, "race": race, "sc_per_race": 3}).json()
+        for plan, asked in zip(body["plans"], SAMPLE["plans"]):
+            assert plan["planned_pit_laps"] == asked["pit_laps"]
+            assert [p["lap"] for p in plan["pits"]] == plan["pit_laps"]
+            for p in plan["pits"]:
+                assert p["planned"] in asked["pit_laps"]
+                assert p["reason"] in (None, "neutral", "wear_faster", "wear_slower")
+                if p["reason"] == "neutral":
+                    assert p["under"] is not None
+                seen.add(p["reason"])
+    assert {"neutral"} & seen, "three safety cars a race should bring some stop forward in 60 races"

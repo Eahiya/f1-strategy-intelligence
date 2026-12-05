@@ -37,3 +37,17 @@ export function describeTrack(periods) {
 export function samplePlans(ranked) {
   return [ranked[0], ...groupMirrors(ranked).slice(0, 2)].filter(Boolean);
 }
+
+const NEUTRAL = { SC: 'safety car', VSC: 'virtual safety car' };
+const sec = (s) => `${Number(s).toFixed(1)} s`;
+
+/** How one pit stop went in a simulated race: where, whether it moved from the plan and why, and its cost. */
+export function pitSentence(pit, normalLoss) {
+  const cost = pit.under ? `(${sec(pit.loss)}, not ${sec(normalLoss)})` : `(${sec(pit.loss)})`;
+  const moved = `lap ${pit.lap} instead of ${pit.planned}`;
+  if (pit.reason === 'neutral') return `${moved}, for the ${NEUTRAL[pit.under]} ${cost}`;
+  if (pit.reason === 'wear_faster') return `${moved}, tyres wearing faster than planned ${cost}`;
+  if (pit.reason === 'wear_slower') return `${moved}, tyres lasting longer than planned ${cost}`;
+  if (pit.under) return `lap ${pit.lap}, under the ${NEUTRAL[pit.under]} ${cost}`;
+  return `lap ${pit.lap} ${cost}`;
+}

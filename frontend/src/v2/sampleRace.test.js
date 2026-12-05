@@ -26,3 +26,28 @@ test('samplePlans takes the best plan and the next two different plans', () => {
   const ranked = [r('H-S', 0), r('S-H', 0.1), r('M-H', 2), r('H-M', 2.1), r('M-S', 5)];
   expect(samplePlans(ranked).map((p) => p.label)).toEqual(['H-S', 'M-H', 'M-S']);
 });
+
+describe('pitSentence', () => {
+  const { pitSentence } = require('./sampleRace');
+  test('a stop on its planned lap', () => {
+    expect(pitSentence({ lap: 34, planned: 34, under: null, reason: null, loss: 21.6 }, 21.6)).toBe('lap 34 (21.6 s)');
+  });
+  test('a planned stop that happens to fall under a safety car', () => {
+    expect(pitSentence({ lap: 20, planned: 20, under: 'SC', reason: null, loss: 14.2 }, 21.6))
+      .toBe('lap 20, under the safety car (14.2 s, not 21.6 s)');
+  });
+  test('a stop brought forward for a safety car', () => {
+    expect(pitSentence({ lap: 16, planned: 20, under: 'VSC', reason: 'neutral', loss: 15 }, 21.6))
+      .toBe('lap 16 instead of 20, for the virtual safety car (15.0 s, not 21.6 s)');
+  });
+  test('a stop moved for tyre wear', () => {
+    expect(pitSentence({ lap: 29, planned: 34, under: null, reason: 'wear_faster', loss: 21.6 }, 21.6))
+      .toBe('lap 29 instead of 34, tyres wearing faster than planned (21.6 s)');
+    expect(pitSentence({ lap: 38, planned: 34, under: null, reason: 'wear_slower', loss: 21.6 }, 21.6))
+      .toBe('lap 38 instead of 34, tyres lasting longer than planned (21.6 s)');
+  });
+  test('a stop that only follows an earlier one that moved', () => {
+    expect(pitSentence({ lap: 30, planned: 34, under: null, reason: null, loss: 21.6 }, 21.6))
+      .toBe('lap 30 (21.6 s)');
+  });
+});
