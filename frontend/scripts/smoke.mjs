@@ -88,6 +88,22 @@ await settle();
 if (!(await page.getByText(/Soft was not run here/).count())) failures.push('tyres: no note for the unrun soft at Lusail');
 console.log('checked unmeasured tyres');
 
+// Strategy Lab plays one of the simulated races and can draw another.
+await page.goto(`${BASE}/lab?era=2023-2025&circuit=jeddah`, { waitUntil: 'networkidle' });
+await settle();
+const race = page.locator('section[aria-labelledby=sample-title]');
+const raceNo = async () => (await race.getByText(/^Race [\d,]+ of 2,000$/).textContent().catch(() => null));
+const first = await raceNo();
+if (!first) failures.push('lab: no simulated race shown');
+await page.waitForTimeout(8000);
+if (!(await race.getByText('Finish').count())) failures.push('lab: simulated race did not play to the finish');
+for (let i = 0; i < 3 && (await raceNo()) === first; i++) {
+  await race.getByRole('button', { name: 'Draw another race' }).click();
+  await settle();
+}
+if ((await raceNo()) === first) failures.push('lab: drawing another race kept the same race');
+console.log('checked simulated race');
+
 // The report shows the calibration histogram from the backtest.
 await page.goto(`${BASE}/report?era=2023-2025`, { waitUntil: 'networkidle' });
 await settle();

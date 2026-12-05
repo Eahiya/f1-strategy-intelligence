@@ -28,6 +28,16 @@ class SimulateBody(OptimizeBody):
     pit_laps: List[int] = Field(..., min_length=1, max_length=4)
 
 
+class PlanBody(BaseModel):
+    compounds: List[str] = Field(..., min_length=2, max_length=5)
+    pit_laps: List[int] = Field(..., min_length=1, max_length=4)
+
+
+class SampleRaceBody(OptimizeBody):
+    plans: List[PlanBody] = Field(..., min_length=1, max_length=4)
+    race: Optional[int] = Field(None, ge=0, lt=2000)
+
+
 def _call(fn, *args, **kw):
     try:
         return fn(*args, **kw)
@@ -60,6 +70,12 @@ def optimize(body: OptimizeBody, engine: Engine = Depends(get_engine)):
 @router.post("/strategy/simulate")
 def simulate(body: SimulateBody, engine: Engine = Depends(get_engine)):
     return _call(engine.simulate, body.era, body.circuit, body.compounds, body.pit_laps,
+                 body.sc_per_race, body.pit_loss_s)
+
+
+@router.post("/strategy/sample-race")
+def sample_race(body: SampleRaceBody, engine: Engine = Depends(get_engine)):
+    return _call(engine.sample_race, body.era, body.circuit, [p.model_dump() for p in body.plans], body.race,
                  body.sc_per_race, body.pit_loss_s)
 
 

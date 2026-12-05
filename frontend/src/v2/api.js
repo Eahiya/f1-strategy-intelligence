@@ -29,6 +29,7 @@ export const getCircuits = (era) => request(`/circuits${qs({ era })}`);
 export const getDegradation = (era, id) => request(`/circuits/${id}/degradation${qs({ era })}`);
 export const optimize = (body) => request('/strategy/optimize', { method: 'POST', body: JSON.stringify(body) });
 export const simulateStrategy = (body) => request('/strategy/simulate', { method: 'POST', body: JSON.stringify(body) });
+export const sampleRace = (body) => request('/strategy/sample-race', { method: 'POST', body: JSON.stringify(body) });
 export const getRaces = (era) => request(`/races${qs({ era })}`);
 export const getReplay = (season, round) => request(`/races/${season}/${round}/replay`);
 export const getReport = () => request('/model/report');

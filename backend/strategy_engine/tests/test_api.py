@@ -116,3 +116,56 @@ def test_report_has_metrics(client):
     assert "lap_delta" in r["metrics"] and r["funnel"]
     assert "per_race" not in r["metrics"]
     assert r["limitations"]
+
+
+SAMPLE = {"era": "2023-2025", "circuit": "monza",
+          "plans": [{"compounds": ["MEDIUM", "HARD"], "pit_laps": [20]},
+                    {"compounds": ["HARD", "MEDIUM"], "pit_laps": [22]}]}
+
+
+def test_sample_race_is_one_of_the_simulated_races(client):
+    import numpy as np
+    from strategy_engine.sim.simulator import Strategy, draw_scenarios, make_context, simulate
+    engine = client.app.dependency_overrides[get_engine]()
+    r = client.post("/api/v2/strategy/sample-race", json={**SAMPLE, "race": 1234})
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["race"] == 1234 and body["n_races"] == 2000
+    ctx = make_context(engine.model, engine.facts, "2023-2025", "monza", n=2000)
+    scen = draw_scenarios(ctx, engine.model)
+    for plan, out in zip(SAMPLE["plans"], body["plans"]):
+        full = simulate(Strategy(tuple(plan["compounds"]), tuple(plan["pit_laps"])), ctx, engine.model, scen)
+        assert out["total"] == pytest.approx(full.total[1234], abs=1e-3)
+        assert len(out["lap_times"]) == body["race_laps"]
+        assert sum(out["lap_times"]) == pytest.approx(out["total"], abs=0.05)
+
+
+def test_sample_race_reports_safety_cars_and_pits_under_them(client):
+    body = None
+    for race in range(40):
+        r = client.post("/api/v2/strategy/sample-race", json={**SAMPLE, "race": race, "sc_per_race": 3})
+        assert r.status_code == 200, r.text
+        if any(p["kind"] == "SC" for p in r.json()["track"]):
+            body = r.json()
+            break
+    assert body, "three safety cars a race should give a safety car within 40 races"
+    for p in body["track"]:
+        assert p["kind"] in ("SC", "VSC") and 1 <= p["first"] <= p["last"] <= body["race_laps"]
+    for plan in body["plans"]:
+        assert [p["lap"] for p in plan["pits"]] == plan["pit_laps"]
+        for p in plan["pits"]:
+            inside = any(t["first"] <= p["lap"] <= t["last"] for t in body["track"])
+            assert (p["under"] is not None) == inside
+
+
+def test_sample_race_without_index_picks_one(client):
+    r = client.post("/api/v2/strategy/sample-race", json=SAMPLE)
+    assert r.status_code == 200, r.text
+    assert 0 <= r.json()["race"] < 2000
+
+
+def test_sample_race_rejects_bad_input(client):
+    assert client.post("/api/v2/strategy/sample-race", json={**SAMPLE, "race": 2000}).status_code == 422
+    bad = {**SAMPLE, "plans": [{"compounds": ["HARD", "HARD"], "pit_laps": [20]}]}
+    assert client.post("/api/v2/strategy/sample-race", json=bad).status_code == 422
+    assert client.post("/api/v2/strategy/sample-race", json={**SAMPLE, "plans": []}).status_code == 422
