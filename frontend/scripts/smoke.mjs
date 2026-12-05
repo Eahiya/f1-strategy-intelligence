@@ -76,7 +76,17 @@ await page.goto(`${BASE}/lab?era=2026&circuit=lusail`, { waitUntil: 'networkidle
 await settle();
 if (await page.getByText('Dead heat').count()) failures.push('lab: still says "Dead heat"');
 if (!(await page.getByText('Either order').count())) failures.push('lab: Lusail mirror plans not shown as "Either order"');
+const others = await page.locator('section:has(#others-title) li').allInnerTexts();
+// At Lusail the only plan tied with the best is its reverse, which now belongs to the recommendation card.
+if (others.some((t) => /\btie\b/.test(t))) failures.push('lab: the recommended plan reversed is still listed under other plans');
+if (!(await page.getByText(/Measured from 1 race only/).count())) failures.push('lab: no thin-data note for a one-race circuit');
 console.log('checked mirror plans');
+
+// A tyre that never ran at a circuit is flagged instead of drawn as if measured.
+await page.goto(`${BASE}/tires?era=2026&circuit=lusail`, { waitUntil: 'networkidle' });
+await settle();
+if (!(await page.getByText(/Soft was not run here/).count())) failures.push('tyres: no note for the unrun soft at Lusail');
+console.log('checked unmeasured tyres');
 
 // The report shows the calibration histogram from the backtest.
 await page.goto(`${BASE}/report?era=2023-2025`, { waitUntil: 'networkidle' });

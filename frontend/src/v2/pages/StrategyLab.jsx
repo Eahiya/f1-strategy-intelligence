@@ -9,6 +9,7 @@ import RailLayout from '../components/Rail';
 import StintBar, { stintsFromPlan } from '../components/StintBar';
 import { ErrorState, LoadingState } from '../components/States';
 import { PlanLabel, TyreGlyph } from '../components/Tyre';
+import { groupMirrors, isMirror } from '../plans';
 import { COMPOUND_NAMES, SERIES, TIE_S, TOOLTIP, formatClock, formatGap, formatPct, formatRaceTime, formatSec, planName } from '../theme';
 
 function useDebounced(value, ms) {
@@ -80,7 +81,7 @@ function Recommendation({ data }) {
   const [best, next] = data.ranked;
   const alt = data.ranked.find((r) => r.stops !== best.stops);
   const tie = next && next.gap_to_best < TIE_S;
-  const mirror = tie && next.compounds.join() === [...best.compounds].reverse().join() && next.compounds.join() !== best.compounds.join();
+  const mirror = tie && isMirror(best, next);
   return (
     <section className="panel p-5 md:p-7" aria-labelledby="rec-title">
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
@@ -119,13 +120,17 @@ function Recommendation({ data }) {
 function OtherPlans({ data }) {
   return (
     <section aria-labelledby="others-title">
-      <h2 id="others-title" className="section-title mb-3">Other plans, fastest first</h2>
+      <h2 id="others-title" className="section-title mb-1">Other plans, fastest first</h2>
+      <p className="muted text-[13px] mb-3">Plans that only swap the tyre order, and are within {TIE_S} s of each other, are shown once.</p>
       <ol className="flex flex-col">
-        {data.ranked.slice(1, 6).map((r, i) => (
+        {groupMirrors(data.ranked).slice(0, 5).map((r, i) => (
           <li key={r.label + r.stops}
               className="grid grid-cols-[28px_1fr_auto] md:grid-cols-[28px_170px_1fr_80px] items-center gap-x-3 md:gap-x-5 gap-y-2 py-3 border-b border-[var(--rule)]">
             <span className="num muted text-[14px]">{i + 2}</span>
-            <PlanLabel plan={r} size={17} className="text-[15px]" />
+            <div className="min-w-0">
+              <PlanLabel plan={r} size={17} className="text-[15px]" />
+              {r.reversed && <div className="muted text-[12px]">either order</div>}
+            </div>
             <div className="col-span-3 md:col-span-1 row-start-2 md:row-start-auto">
               <StintBar stints={stintsFromPlan(r.compounds, r.pit_laps, data.race_laps)} raceLaps={data.race_laps} height={18} muted />
             </div>
@@ -217,7 +222,10 @@ function BuildYourOwn({ era, circuit, raceLaps, allowed, overrides }) {
   );
 }
 
+const THIN_RACES = 3; // fewer races than this and the measured rates get a caution
+
 function WhatIf({ info, sc, pit, setSc, setPit }) {
+  const measured = info.n_races < THIN_RACES ? ` measured in ${info.n_races} ${info.n_races === 1 ? 'race' : 'races'}` : ' measured';
   const scVal = sc ?? info.sc_per_race;
   const pitVal = pit ?? info.pit_loss_s;
   return (
@@ -227,12 +235,12 @@ function WhatIf({ info, sc, pit, setSc, setPit }) {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4">
         <label className="flex flex-col gap-1">
           <span className="flex justify-between"><span>Safety cars per race</span>
-            <span className="num font-semibold">{Number(scVal).toFixed(1)}{sc == null && <span className="muted font-normal"> measured</span>}</span></span>
+            <span className="num font-semibold">{Number(scVal).toFixed(1)}{sc == null && <span className="muted font-normal">{measured}</span>}</span></span>
           <input type="range" min={0} max={3} step={0.1} value={scVal} onChange={(e) => setSc(Number(e.target.value))} />
         </label>
         <label className="flex flex-col gap-1">
           <span className="flex justify-between"><span>Pit stop time loss</span>
-            <span className="num font-semibold">{Number(pitVal).toFixed(1)} s{pit == null && <span className="muted font-normal"> measured</span>}</span></span>
+            <span className="num font-semibold">{Number(pitVal).toFixed(1)} s{pit == null && <span className="muted font-normal">{measured}</span>}</span></span>
           <input type="range" min={5} max={60} step={0.5} value={pitVal} onChange={(e) => setPit(Number(e.target.value))} />
         </label>
       </div>
@@ -272,6 +280,14 @@ function Results({ era, circuit, info }) {
             </Fact>
           )}
         </dl>
+        {info.n_races < THIN_RACES && (
+          <p className="mt-4 text-[14px] reading border-l-2 border-[var(--rule-strong)] pl-3" role="note">
+            Measured from {races} only, so treat the pit loss and safety-car rate as rough: a single race can easily
+            have no safety car, or three. {info.sc_per_race < 0.05
+              ? 'With none measured, the plans below assume a clean race; try the safety-car slider under What if to see how that changes them.'
+              : 'Try the What if sliders below to see how much the plan depends on them.'}
+          </p>
+        )}
       </header>
 
       {state.error && <ErrorState error={state.error} onRetry={state.retry} />}
