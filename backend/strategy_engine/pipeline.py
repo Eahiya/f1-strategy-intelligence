@@ -42,7 +42,8 @@ def _log(msg: str) -> None:
 
 
 def run(stages: List[str], seasons: List[int], client_factory: Optional[Callable] = None,
-        artifact_dir: Optional[Path] = None, n_boot: int = 200, today: Optional[date] = None) -> None:
+        artifact_dir: Optional[Path] = None, n_boot: int = 200, today: Optional[date] = None,
+        workers: int = 1) -> None:
     clients = client_factory or default_clients
     out = Path(artifact_dir or config.ARTIFACT_DIR)
     out.mkdir(parents=True, exist_ok=True)
@@ -85,7 +86,7 @@ def run(stages: List[str], seasons: List[int], client_factory: Optional[Callable
         from strategy_engine.eval.backtest import run_backtest
         laps = pd.read_parquet(out / "laps.parquet")
         facts = json.loads((out / "circuits.json").read_text())
-        _write_json(out / "backtest.json", run_backtest(laps, facts, n_boot=min(n_boot, 30)))
+        _write_json(out / "backtest.json", run_backtest(laps, facts, n_boot=min(n_boot, 30), workers=workers))
         _log("backtest written")
 
 
@@ -93,8 +94,9 @@ def main(argv=None) -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--stage", default="all", choices=STAGES + ["all"])
     ap.add_argument("--seasons", nargs="+", type=int, default=config.SEASONS)
+    ap.add_argument("--workers", type=int, default=4, help="parallel processes for the backtest")
     args = ap.parse_args(argv)
-    run(STAGES if args.stage == "all" else [args.stage], args.seasons)
+    run(STAGES if args.stage == "all" else [args.stage], args.seasons, workers=args.workers)
 
 
 if __name__ == "__main__":

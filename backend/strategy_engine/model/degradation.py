@@ -2,9 +2,11 @@
 
 lap_time = base_lap[circuit] + offset[compound] + b1*age + b2*max(0, age - breakpoint)
            + fuel_s_per_lap * laps_remaining
-Per-race OLS fits (driver fixed effects) are aggregated per circuit and shrunk toward the era-global
-value for the compound's Pirelli grade (or label) with empirical-Bayes weights w = tau²/(tau² + se²).
+Per-race OLS fits (driver fixed effects) are pooled across races, circuits and Pirelli grades by a
+hierarchical Bayesian model (model/hierarchy.py, fitted offline with NumPyro). The circuit curve is the
+posterior mean; the simulator draws next-race parameters from the posterior predictive.
 """
+import time
 from typing import Dict, Optional
 
 import numpy as np
@@ -13,19 +15,22 @@ import pandas as pd
 from strategy_engine.config import DRY_COMPOUNDS
 from strategy_engine.model.fuel import estimate_fuel_effect
 from strategy_engine.model.linear import RaceFit, fit_race, key_of
+from strategy_engine.model.management import estimate_management
+from strategy_engine.model.noise import estimate_ar1
 
 BP_GRID = range(8, 46)
 PARAMS = ("offset", "b1", "b2")
 STATUS_RATIO_CLIP = (0.9, 2.0)
 MIN_RACE_STINTS, MIN_RACE_LAPS = 3, 20  # least data for a race to contribute a compound's parameters
-MIN_CIRCUIT_STINTS = 8  # least stints on a compound at a circuit for a circuit-specific curve
+MIN_REPEAT_CELLS = 10  # fewer repeated circuit/compound pairs than this: season spread comes from an earlier era
 MIN_KEY_STINTS = 40  # a Pirelli grade seen in fewer stints in an era is pooled under its label instead
 
 
 def _clean(laps: pd.DataFrame) -> pd.DataFrame:
     """Clean dry laps, with stint_lap = laps since the stint began (0 = race start or pit-out lap)."""
-    start = laps.groupby(["session_key", "driver", "stint"]).lap.transform("min")
-    laps = laps.assign(stint_lap=laps.lap - start)
+    span = laps.groupby(["session_key", "driver", "stint"]).lap
+    start = span.transform("min")
+    laps = laps.assign(stint_lap=laps.lap - start, stint_len=span.transform("max") - start + 1)
     return laps[laps.clean & laps.lap_time.notna() & laps.compound.isin(DRY_COMPOUNDS)].copy()
 
 
@@ -54,33 +59,6 @@ def fit_races(clean: pd.DataFrame, fuel: float, bps: Dict[str, int]) -> Dict[int
     return {int(sk): fit_race(d, fuel, bps) for sk, d in clean.groupby("session_key") if d.driver.nunique() >= 2}
 
 
-def _weighted(vals, weights):
-    vals, weights = np.asarray(vals, float), np.asarray(weights, float)
-    return float(np.average(vals, weights=weights)) if weights.sum() > 0 else float(np.mean(vals))
-
-
-def _pool(vals, se2s, n_stints):
-    """Era-global value and between-circuit variance tau² for one parameter."""
-    if not vals:
-        return 0.0, 0.0
-    mu = _weighted(vals, n_stints)
-    tau2 = max(0.0, float(np.var(vals, ddof=1) - np.mean(se2s))) if len(vals) >= 2 else 0.0
-    return mu, tau2
-
-
-def _circuit_estimate(entries):
-    """entries: list of race param dicts for one circuit+label. Returns (est dict, se² dict, n_stints)."""
-    w = [e["n_stints"] for e in entries]
-    est, se2 = {}, {}
-    for p in PARAMS:
-        vals = [e[p] for e in entries]
-        # Sampling error only: season-to-season differences at a circuit are real variation
-        # (different compounds, temperatures), not noise to be shrunk away.
-        est[p] = _weighted(vals, w)
-        se2[p] = float(np.mean([e[f"se_{p}"] ** 2 for e in entries]) / len(entries))
-    return est, se2, int(sum(w))
-
-
 def _top10_base(fit: RaceFit, laps_race: pd.DataFrame) -> float:
     fin = laps_race.drop_duplicates("driver").set_index("driver").finish_pos
     top = [d for d in fit.driver_offset if pd.notna(fin.get(d)) and fin.get(d) <= 10]
@@ -101,18 +79,93 @@ def _status_factor(laps: pd.DataFrame, status: str) -> Optional[float]:
     return float(np.mean(np.clip(ratios, *STATUS_RATIO_CLIP))) if ratios else None
 
 
-def entries_key(per: dict, cl) -> str:
-    """The fitted key (grade or label) a circuit/label's race fits were made under."""
-    return per[cl[0]][cl[1]][-1]["key"]
+def _pool_hierarchically(per: dict, bps: Dict[str, int], n_draws: int, seed_parts, sigma_priors=None):
+    """Fit the race -> circuit -> grade/label hierarchy for each parameter.
+
+    per: {circuit: {label: [race param dicts]}}. Returns (circuits, bootstrap, global, diagnostics) in the
+    model.json shapes. sigma_priors: {param: (mean, sd)} of season-to-season spread, used for an era where
+    fewer than MIN_REPEAT_CELLS circuit/compound pairs have more than one race. A compound key seen in fewer than MIN_KEY_STINTS stints is pooled under its label.
+    The reference compound's offset is 0 by definition, so MEDIUM offsets are not modelled."""
+    from strategy_engine.model.hierarchy import fit_hierarchy  # fitting only: keeps jax out of the live API
+
+    nst = {(c, l): int(sum(e["n_stints"] for e in es)) for c, ls in per.items() for l, es in ls.items()}
+    keys = {(c, l): es[-1]["key"] for c, ls in per.items() for l, es in ls.items()}
+    key_stints: Dict[str, int] = {}
+    for cl, k in keys.items():
+        key_stints[k] = key_stints.get(k, 0) + nst[cl]
+    raw_key = dict(keys)
+    keys = {cl: (k if key_stints[k] >= MIN_KEY_STINTS else cl[1]) for cl, k in keys.items()}
+
+    fits, diag = {}, {}
+    for p in PARAMS:
+        rows = [dict(circuit=c, label=l, key=keys[(c, l)], y=e[p], se=e[f"se_{p}"])
+                for (c, l) in keys for e in per[c][l]
+                if not (p == "offset" and (l == "MEDIUM" or not e.get("offset_valid", True)))]
+        if not rows:
+            continue
+        obs = pd.DataFrame(rows)
+        repeats = int((obs.groupby(["circuit", "label"]).size() > 1).sum())
+        prior = (sigma_priors or {}).get(p) if repeats < MIN_REPEAT_CELLS else None
+        t0 = time.time()
+        fits[p] = fit_hierarchy(obs, seed=f"{seed_parts}-{p}", n_draws=n_draws, sigma_prior=prior)
+        diag[p] = {"rhat_max": round(fits[p].rhat_max, 4), "divergence_frac": round(fits[p].divergence_frac, 4),
+                   "sigma_season": [round(v, 5) for v in fits[p].sigma_season], "sigma_prior_carried": prior is not None}
+        print(f"[pipeline] hierarchy {seed_parts[0]} {p}: {len(rows)} races, r-hat {fits[p].rhat_max:.3f}, "
+              f"divergent {fits[p].divergence_frac:.1%}, {time.time() - t0:.1f}s", flush=True)
+
+    def group_value(p, g, members):
+        if p == "offset":
+            meds = sum(nst[cl] for cl in members if cl[1] == "MEDIUM")
+            others = sum(nst[cl] for cl in members if cl[1] != "MEDIUM")
+            gm = fits["offset"].group_mean.get(g) if "offset" in fits else None
+            if gm is None:
+                return 0.0
+            return gm * others / (meds + others) if meds + others else gm
+        return fits[p].group_mean[g] if p in fits and g in fits[p].group_mean else 0.0
+
+    def breakpoint_of(g, members):
+        return int(bps.get(g, bps.get(raw_key[members[0]], int(np.median(list(bps.values()))))))
+
+    glob = {}
+    for group_of in (lambda cl: cl[1], lambda cl: keys[cl]):   # labels first, then grades
+        groups: Dict[str, list] = {}
+        for cl in keys:
+            groups.setdefault(group_of(cl), []).append(cl)
+        for g, members in groups.items():
+            if g in glob:
+                continue
+            glob[g] = {**{p: round(float(group_value(p, g, members)), 5) for p in PARAMS},
+                       "breakpoint": breakpoint_of(g, members), "n_stints": int(sum(nst[cl] for cl in members))}
+
+    circuits, boots = {}, {}
+    for cl in keys:
+        c, label = cl
+        g = glob[keys[cl]]
+        mean, cols = {}, []
+        for p in PARAMS:
+            f = fits.get(p)
+            if f is not None and cl in f.circuit_mean:
+                mean[p] = f.circuit_mean[cl]
+                cols.append(np.asarray(f.draws[cl], float))
+            else:  # reference offset, or an offset no race here identifies: the pooled value
+                mean[p] = 0.0 if (p == "offset" and label == "MEDIUM") else g[p]
+                cols.append(np.full(n_draws, mean[p]))
+        circuits.setdefault(c, {})[label] = {
+            **{p: round(float(mean[p]), 5) for p in PARAMS}, "breakpoint": g["breakpoint"],
+            "weight_local": round(float(fits["b1"].weight_local[cl]), 4) if "b1" in fits else 0.0,
+            "n_stints": nst[cl], "key": keys[cl]}
+        boots.setdefault(c, {})[label] = np.round(np.column_stack(cols), 5).tolist()
+    return circuits, boots, glob, diag
 
 
 def fit_model(laps: pd.DataFrame, facts: dict, exclude_session: Optional[int] = None, n_boot: int = 200,
               seed: int = 0, cache: Optional[dict] = None) -> dict:
-    rng = np.random.default_rng(seed)
     cache = cache if cache is not None else {}
     model = {"fuel_s_per_lap": {}, "global": {}, "circuits": {}, "residual_sd": {}, "base_lap": {},
-             "bootstrap": {}, "breakpoints": {}, "warmup_s": {}}
-    for era, el in laps.groupby("era"):
+             "bootstrap": {}, "breakpoints": {}, "warmup_s": {}, "hierarchy": {},
+             "management": {}, "noise_ar1": {}}
+    sigma_priors = None
+    for era, el in laps.groupby("era"):   # eras in time order: a later era can borrow season spread
         clean = _clean(el)
         if era not in cache:
             fuel0 = estimate_fuel_effect(clean)
@@ -124,6 +177,12 @@ def fit_model(laps: pd.DataFrame, facts: dict, exclude_session: Optional[int] = 
         model["fuel_s_per_lap"][era] = fuel
         model["warmup_s"][era] = round(float(np.median([f.warmup for f in fits.values()])), 4) if fits else 0.0
         model["breakpoints"][era] = bps
+        clean_fit = clean if exclude_session is None else clean[clean.session_key != exclude_session]
+        m, ci = estimate_management(clean_fit, fits, bps, fuel)
+        model["management"][era] = {"m": round(m, 3), "ci": [round(ci[0], 3), round(ci[1], 3)]}
+        model["noise_ar1"][era] = estimate_ar1(clean_fit, fits, bps, fuel)
+        print(f"[pipeline] lap noise persistence {era}: phi={model['noise_ar1'][era]:.2f}")
+        print(f"[pipeline] management {era}: m={m:.2f} per 10 laps (95% interval {ci[0]:.2f} to {ci[1]:.2f})")
 
         # gather per circuit/label
         per = {}
@@ -135,78 +194,10 @@ def fit_model(laps: pd.DataFrame, facts: dict, exclude_session: Optional[int] = 
                 if f.ref != "MEDIUM":
                     e["offset_valid"] = False
                 per.setdefault(f.circuit, {}).setdefault(label, []).append(e)
-        local, se2, nst, keys = {}, {}, {}, {}
-        for c, labels in per.items():
-            for label, entries in labels.items():
-                est, s2, n = _circuit_estimate(entries)
-                valid_off = [e for e in entries if e.get("offset_valid", True)]
-                if valid_off and len(valid_off) != len(entries):
-                    est["offset"], s2["offset"] = (_circuit_estimate(valid_off)[0]["offset"],
-                                                   _circuit_estimate(valid_off)[1]["offset"])
-                elif not valid_off:
-                    est["offset"], s2["offset"] = None, None
-                local[(c, label)], se2[(c, label)], nst[(c, label)] = est, s2, n
-                keys[(c, label)] = entries[-1]["key"]
-        key_stints = {}
-        for cl, k in keys.items():
-            key_stints[k] = key_stints.get(k, 0) + nst[cl]
-        keys = {cl: (k if key_stints[k] >= MIN_KEY_STINTS else cl[1]) for cl, k in keys.items()}
-
-        # era-global per key and per label
-        glob = {}
-        # Labels first: a key that equals a label (no grade, or a rare grade folded into its label)
-        # must use the label pool over every circuit, not a pool of just the circuits keyed that way.
-        for group_of in (lambda cl: cl[1], lambda cl: keys[cl]):
-            groups = {}
-            for cl in local:
-                groups.setdefault(group_of(cl), []).append(cl)
-            for g, members in groups.items():
-                if g in glob:
-                    continue
-                params, tau2 = {}, {}
-                for p in PARAMS:
-                    m = [cl for cl in members if local[cl][p] is not None]
-                    params[p], tau2[p] = _pool([local[cl][p] for cl in m], [se2[cl][p] for cl in m],
-                                               [nst[cl] for cl in m])
-                bp = bps.get(g, bps.get(entries_key(per, members[0]), int(np.median(list(bps.values())))))
-                glob[g] = {**{p: round(params[p], 5) for p in PARAMS}, "breakpoint": int(bp),
-                           "tau2": tau2, "n_stints": int(sum(nst[cl] for cl in members))}
-        model["global"][era] = {g: {k: v for k, v in p.items() if k != "tau2"} for g, p in glob.items()}
-
-        circuits, boots, resid, base = {}, {}, {}, {}
-        for (c, label), est in local.items():
-            if nst[(c, label)] < MIN_CIRCUIT_STINTS:
-                continue  # too little to stand on its own: the simulator falls back to the era pool
-            g = glob[keys[(c, label)]]
-            shrunk, weights = {}, {}
-            for p in PARAMS:
-                if est[p] is None:
-                    shrunk[p], weights[p] = g[p], 0.0
-                    continue
-                t2, s2 = g["tau2"][p], se2[(c, label)][p]
-                w = t2 / (t2 + s2) if (t2 + s2) > 0 else 0.0
-                shrunk[p], weights[p] = w * est[p] + (1 - w) * g[p], w
-            circuits.setdefault(c, {})[label] = {
-                **{p: round(float(shrunk[p]), 5) for p in PARAMS}, "breakpoint": g["breakpoint"],
-                "weight_local": round(float(weights["b1"]), 4), "n_stints": nst[(c, label)],
-                "key": keys[(c, label)]}
-            entries = per[c][label]
-            draws = []
-            for _ in range(n_boot):
-                if len(entries) >= 2:
-                    sample = [entries[i] for i in rng.integers(0, len(entries), len(entries))]
-                    e_est = _circuit_estimate(sample)[0]
-                    # Offsets come only from races that identify them, as in the point estimate.
-                    valid = [e for e in sample if e.get("offset_valid", True)]
-                    e_est["offset"] = _circuit_estimate(valid)[0]["offset"] if valid else est["offset"]
-                else:
-                    e = entries[0]
-                    e_est = {p: e[p] + rng.normal(0, e[f"se_{p}"]) for p in PARAMS}
-                    if not e.get("offset_valid", True):
-                        e_est["offset"] = est["offset"]
-                draws.append([round(float(weights[p] * (e_est[p] if est[p] is not None else g[p])
-                                           + (1 - weights[p]) * g[p]), 5) for p in PARAMS])
-            boots.setdefault(c, {})[label] = draws
+        circuits, boots, glob, diag = _pool_hierarchically(per, bps, n_boot, (era, exclude_session), sigma_priors)
+        sigma_priors = {p: tuple(d["sigma_season"]) for p, d in diag.items() if not d["sigma_prior_carried"]} or sigma_priors
+        model["global"][era], model["hierarchy"][era] = glob, diag
+        resid, base = {}, {}
         for c in per:
             cf = [f for f in fits.values() if f.circuit == c]
             resid[c] = round(float(np.sqrt(np.average([f.residual_sd ** 2 for f in cf], weights=[f.n for f in cf]))), 4)

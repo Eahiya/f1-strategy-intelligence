@@ -131,27 +131,54 @@ def test_warmup_on_first_flying_lap_is_estimated():
     assert abs(model["warmup_s"]["2023-2025"] - 0.4) < 0.03
 
 
-def test_circuit_with_few_stints_on_a_compound_uses_the_pool():
-    base = make_lap_table(n_races=6)
-    # circuit z: one race where 4 drivers ran a soft stint that looks 3 s quicker than anywhere else
+def _z_soft_laps():
+    """Three circuits whose soft runs ~0.8 s quicker than the medium, varying race to race by ~0.3 s,
+    and circuit z: one race where 4 drivers ran a soft stint that looks 3 s quicker."""
+    rng = np.random.default_rng(11)
+    mix = lambda d: ((("SOFT", "HARD") if d % 3 == 0 else ("MEDIUM", "HARD") if d % 3 == 1
+                      else ("HARD", "MEDIUM")), 18 + d)
+    races = []
+    for i, c in enumerate(["monza", "spa", "suzuka"]):
+        for r in range(3):
+            params = {"SOFT": dict(offset=-0.8 + 0.3 * rng.standard_normal(), b1=0.09, b2=0.3, breakpoint=14),
+                      "MEDIUM": dict(offset=0.0, b1=0.05, b2=0.25, breakpoint=20),
+                      "HARD": dict(offset=0.6, b1=0.03, b2=0.15, breakpoint=30)}
+            races.append(make_lap_table(n_races=1, circuit=c, session_offset=100 * i + 10 * r, seed=10 * i + r,
+                                        params=params, stints_override=mix))
     z = make_lap_table(n_races=1, circuit="z", session_offset=900, seed=5, n_drivers=8,
                        stints_override=lambda d: (("SOFT", "HARD") if d < 4 else ("MEDIUM", "HARD"), 25),
                        params={"SOFT": dict(offset=-3.0, b1=0.05, b2=0.2, breakpoint=20),
                                "MEDIUM": dict(offset=0.0, b1=0.05, b2=0.25, breakpoint=20),
                                "HARD": dict(offset=0.6, b1=0.03, b2=0.15, breakpoint=30)})
-    laps = pd.concat([base, z], ignore_index=True)
+    return pd.concat(races + [z], ignore_index=True)
+
+
+def test_noisy_single_race_circuit_now_has_its_own_shrunk_curve():
+    laps = _z_soft_laps()
     m = fit_model(laps, circuit_facts(laps, None), n_boot=3)
-    assert "SOFT" not in m["circuits"]["2023-2025"]["z"]
+    soft = m["circuits"]["2023-2025"]["z"]["SOFT"]
+    pool = m["global"]["2023-2025"]["SOFT"]["offset"]
+    assert -3.0 < soft["offset"] < pool  # its own curve, pulled toward the era's soft
+    assert soft["weight_local"] <= 1.0
     assert "MEDIUM" in m["circuits"]["2023-2025"]["monza"]
 
 
-def test_year_to_year_spread_is_not_treated_as_sampling_noise():
-    from strategy_engine.model.degradation import _circuit_estimate
-    entries = [dict(offset=0.0, b1=b1, b2=0.0, se_offset=0.01, se_b1=0.005, se_b2=0.005, n_stints=20, key="C3")
-               for b1 in (0.01, 0.09)]
-    est, se2, n = _circuit_estimate(entries)
-    assert abs(est["b1"] - 0.05) < 1e-9
-    assert se2["b1"] < 1e-4  # sampling error from the fits, not the 0.04 spread between seasons
+def test_fold_without_circuits_only_race_falls_back():
+    from strategy_engine.sim.simulator import compound_params
+    laps = _z_soft_laps()
+    facts = circuit_facts(laps, None)
+    m = fit_model(laps, facts, exclude_session=1900, n_boot=3)
+    assert "SOFT" not in m["circuits"]["2023-2025"].get("z", {})
+    p = compound_params(m, facts["2023-2025"]["z"], "2023-2025", "z", "SOFT")
+    assert p is not None and all(np.isfinite(p[k]) for k in ("offset", "b1", "b2"))
+
+
+def test_bootstrap_rows_are_predictive_draws():
+    m = fit(make_lap_table(n_races=6), n_boot=25)
+    rows = np.asarray(m["bootstrap"]["2023-2025"]["monza"]["MEDIUM"])
+    assert rows.shape == (25, 3) and np.all(np.isfinite(rows))
+    assert rows[:, 1].std() > 0
+    assert m["hierarchy"]["2023-2025"]["b1"]["rhat_max"] <= 1.05
 
 
 def _one_compound_per_driver(laps):
@@ -202,3 +229,19 @@ def test_unidentified_race_offset_does_not_reach_the_bootstrap_draws():
     i = PARAMS.index("offset")
     draws = [d[i] for d in model["bootstrap"]["2023-2025"]["monza"]["HARD"]]
     assert max(abs(x - hard["offset"]) for x in draws) < 1.0
+
+
+def test_held_out_race_does_not_reach_management_or_lap_noise():
+    """As in the backtest: one shared cache, the held-out race excluded. Scrambling that race's laps must not move
+    the tyre-management estimate or the lap-noise persistence used to predict it."""
+    laps = make_lap_table(n_races=6, noise=0.3)
+    held = int(laps.session_key.iloc[0])
+    cache = {}
+    a = fit(laps, exclude_session=held, cache=cache)
+    rng = np.random.default_rng(1)
+    scrambled = laps.copy()
+    rows = scrambled.session_key == held
+    scrambled.loc[rows, "lap_time"] += np.cumsum(rng.standard_normal(rows.sum())) + 0.5 * scrambled.loc[rows, "tire_age"]
+    b = fit(scrambled, exclude_session=held, cache=cache)
+    assert a["management"] == b["management"]
+    assert a["noise_ar1"] == b["noise_ar1"]

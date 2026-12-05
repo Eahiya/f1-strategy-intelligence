@@ -100,7 +100,14 @@ class Engine:
                 "points": [{"age": int(a), "delta": round(float(d), 3)}
                            for a, d in zip(pts.tire_age, pts.delta + anchor)],
             }
-        return {"circuit": circuit, "name": fc["name"], "era": era, "compounds": comps}
+        m = float(self.model.get("management", {}).get(era, {}).get("m", 0.0))
+        if m > 0:
+            sentence = (f"Drivers planning a longer stint manage their tyres: each extra 10 planned laps cuts the "
+                        f"wear rate by about {1 - np.exp(-m):.0%}. Curves show a 20-lap plan.")
+        else:
+            sentence = "No reliable link between planned stint length and wear rate in this era's data."
+        return {"circuit": circuit, "name": fc["name"], "era": era, "compounds": comps,
+                "management": {"per_10_laps": round(m, 3), "sentence": sentence}}
 
     # ---- strategy ------------------------------------------------------------------------------------
     def _optimize_uncached(self, era, circuit, sc, pit):

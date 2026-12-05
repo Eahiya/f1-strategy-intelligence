@@ -64,6 +64,13 @@ await settle();
 if (!(await page.locator('main h1').count())) failures.push('replay with a malformed race id shows no race');
 console.log('checked replay follows the era');
 
+// The report shows the calibration histogram from the backtest.
+await page.goto(`${BASE}/report?era=2023-2025`, { waitUntil: 'networkidle' });
+await settle();
+if (!(await page.getByText('Calibration by decile').count())) failures.push('report: no calibration-by-decile chart');
+if (!(await page.getByText('Wear error by stint age').count())) failures.push('report: no wear-error-by-age table');
+console.log('checked report diagnostics');
+
 await page.goto(`${BASE}/legacy`, { waitUntil: 'networkidle' });
 if (!page.url().endsWith('/lab')) failures.push(`/legacy: expected a redirect to /lab, got ${page.url()}`);
 console.log('checked /legacy redirects to /lab');

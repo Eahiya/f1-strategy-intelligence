@@ -4,11 +4,13 @@ on:
   push:
     paths:
       - 'backend/strategy_engine/**'
+      - 'backend/requirements-fit.txt'
       - 'frontend/**'
       - '.github/workflows/engine.yml'
   pull_request:
     paths:
       - 'backend/strategy_engine/**'
+      - 'backend/requirements-fit.txt'
       - 'frontend/**'
 
 jobs:
@@ -18,9 +20,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: '3.12'
       - name: Install engine dependencies
-        run: pip install pandas==2.2.0 numpy==1.26.3 scikit-learn==1.4.0 lightgbm==4.3.0 pyarrow==23.0.1 httpx==0.26.0 fastapi==0.109.0 pydantic==2.6.0 pytest==8.0.0
+        run: pip install -r backend/requirements-fit.txt
       - name: Run engine tests
         working-directory: backend
         run: pytest strategy_engine/tests -q

@@ -7,7 +7,7 @@ BACKEND = Path(__file__).resolve().parents[2]
 
 PROBE = """
 import sys, json
-for mod in ("lightgbm", "torch", "sqlalchemy", "app"):
+for mod in ("lightgbm", "torch", "sqlalchemy", "app", "jax", "numpyro"):
     sys.modules[mod] = None  # importing any of these now raises ImportError
 from fastapi.testclient import TestClient
 from strategy_engine.serve import app

@@ -1,3 +1,4 @@
+import numpy as np
 import pandas as pd
 import pytest
 
@@ -78,6 +79,22 @@ def test_limitations_report_lost_baselines_and_undercoverage():
     assert "66%" in text and "80%" in text
 
 
+def test_limitations_report_overwide_range_and_long_stint_bias():
+    from strategy_engine.eval.backtest import limitations
+    r = {"excluded": [], "per_race": [],
+         "lap_delta": {"model": {"mae": 1.03}, "baseline_mean": {"mae": 1.07}, "baseline_linear": {"mae": 1.02},
+                       "lgbm": {"mae": 0.95}},
+         "lap_delta_by_age": [{"bucket": "0-5", "n": 5000, "actual_mean": 0.0, "model_mean": 0.0},
+                              {"bucket": "20-30", "n": 5000, "actual_mean": 0.64, "model_mean": 1.09},
+                              {"bucket": "45+", "n": 800, "actual_mean": -0.06, "model_mean": 2.47}],
+         "calibration": {"inside_p10_p90": 0.8518, "n": 533, "pit_hist": [19, 37, 27, 78, 72, 58, 42, 68, 72, 60]}}
+    text = " ".join(limitations(r))
+    assert "slightly too wide" in text and "85%" in text
+    assert "slower than the simulated median" in text      # 300 of 533 above the median
+    assert "20-30" in text and "1.09" in text and "0.64" in text
+    assert "45+" not in text          # too few laps to quote
+
+
 def _race(rows, R=6):
     """rows: driver -> (finish_pos, [(lap, stint, compound), ...])"""
     recs = [{"driver": d, "team": "T", "finish_pos": pos, "race_laps": R, "lap": lap, "stint": st,
@@ -101,3 +118,42 @@ def test_actual_strategies_keeps_top_ten_whose_final_lap_is_missing():
     assert [a["driver"] for a in out] == ["ANT", "RUS"]
     assert out[0]["race_time"] == 540.0
     assert out[1]["race_time"] is None  # incomplete laps cannot be compared with a full race time
+
+
+AGE_BUCKETS = ["0-5", "5-10", "10-15", "15-20", "20-30", "30-45", "45+"]
+
+
+def test_calibration_histogram_counts_every_driver(result):
+    _, res, _ = result
+    cal = res["calibration"]
+    assert len(cal["pit_hist"]) == 10 and sum(cal["pit_hist"]) == cal["n"]
+
+
+def test_lap_error_by_stint_age(result):
+    _, res, _ = result
+    rows = res["lap_delta_by_age"]
+    names = [r["bucket"] for r in rows]
+    assert names == [b for b in AGE_BUCKETS if b in names]
+    assert sum(r["n"] for r in rows) == res["lap_delta"]["model"]["n"]
+    assert all({"model_mae", "linear_mae", "actual_mean", "model_mean"} <= set(r) for r in rows)
+
+
+def test_parallel_folds_match_sequential():
+    laps = pd.concat([make_lap_table(PARAMS, n_races=2, seed=i, circuit=c, session_offset=100 * i, noise=0.15)
+                      for i, c in enumerate(["a", "b"])], ignore_index=True)
+    facts = circuit_facts(laps, NO_ALLOC)
+    kw = dict(n_boot=10, n_sims=100, lgbm_trees=30)
+    one = backtest.run_backtest(laps, facts, workers=1, **kw)
+    two = backtest.run_backtest(laps, facts, workers=2, **kw)
+    assert one["lap_delta"] == two["lap_delta"]
+    assert [r["recommended"] for r in one["per_race"]] == [r["recommended"] for r in two["per_race"]]
+    assert one["calibration"] == two["calibration"]
+
+
+def test_single_race_circuit_noise_level_is_not_taken_from_the_held_out_race():
+    """The held-out race's residual spread would set the width of its own calibration range."""
+    from strategy_engine.eval.backtest import _fill_single_race_circuit
+    model = {"base_lap": {"2026": {"a": 90.0}}, "residual_sd": {"2026": {"a": 0.6, "b": 0.8}}}
+    full = {"base_lap": {"2026": {"a": 90.0, "lone": 80.0}}, "residual_sd": {"2026": {"a": 0.6, "b": 0.8, "lone": 3.0}}}
+    _fill_single_race_circuit(model, full, "2026", "lone")
+    assert model["residual_sd"]["2026"]["lone"] == pytest.approx(np.sqrt((0.6 ** 2 + 0.8 ** 2) / 2), abs=1e-4)

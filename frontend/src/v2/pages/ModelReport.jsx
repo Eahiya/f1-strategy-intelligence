@@ -9,7 +9,7 @@ const STEP_NAMES = {
   wet_race: 'Rest of a wet race', outlier: 'Traffic or incidents (over 107% of stint median)',
 };
 const MODEL_NAMES = {
-  model: 'Pooled tyre model (used for strategy)', lgbm: 'LightGBM challenger',
+  model: 'Bayesian tyre model (used for strategy)', lgbm: 'LightGBM challenger',
   baseline_linear: 'Single linear wear rate per tyre', baseline_mean: 'No wear (predict no change)',
 };
 const REPO = 'https://github.com/Eahiya/f1-strategy-intelligence/blob/main/docs/METHODOLOGY.md';
@@ -75,6 +75,67 @@ function Confusion({ sc }) {
   );
 }
 
+function DecileChart({ hist, n }) {
+  const [hover, setHover] = React.useState(null);
+  const uniform = n / 10;
+  const max = Math.max(...hist, uniform) * 1.1;
+  const H = 140;
+  return (
+    <div>
+      <div className="relative" style={{ height: H }} role="img"
+           aria-label={`Actual race times by decile of the simulated range: ${hist.join(', ')}; ${Math.round(uniform)} each if calibrated`}>
+        <div className="absolute inset-x-0 border-t border-dashed border-[var(--muted)]"
+             style={{ bottom: `${(100 * uniform) / max}%` }} />
+        <span className="absolute right-0 muted text-[12px] num -translate-y-full pr-1"
+              style={{ bottom: `${(100 * uniform) / max}%` }}>{Math.round(uniform)} if calibrated</span>
+        <div className="absolute inset-0 grid grid-cols-10 gap-[2px] items-end">
+          {hist.map((v, i) => (
+            <div key={i} className="relative h-full flex items-end cursor-default"
+                 onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)}>
+              <div className="w-full rounded-t-[4px] bg-[var(--text)]" style={{ height: `${(100 * v) / max}%`, opacity: hover === null || hover === i ? 1 : 0.55 }} />
+              {hover === i && (
+                <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 panel px-2 py-1 text-[12px] whitespace-nowrap z-10">
+                  <span className="num font-semibold">{v}</span> drivers between the {i * 10}th and {(i + 1) * 10}th percentile
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="grid grid-cols-10 gap-[2px] mt-1 muted text-[11px] num text-center">
+        {hist.map((_, i) => <span key={i}>{i * 10}–{(i + 1) * 10}</span>)}
+      </div>
+      <p className="muted text-[12px] mt-1">Where each real race time fell among its simulated times (percentile).
+        Tall end bars mean the range is too narrow, short ones that it is too wide; a lopsided shape means a bias.</p>
+    </div>
+  );
+}
+
+function AgeTable({ rows }) {
+  return (
+    <table className="w-full text-[14px]">
+      <thead><tr className="muted text-left">
+        <th className="font-normal py-1">Laps into the stint</th>
+        <th className="font-normal text-right">Bayesian model</th><th className="font-normal text-right">Linear rate</th>
+        <th className="font-normal text-right hidden md:table-cell">Actual change</th>
+        <th className="font-normal text-right hidden md:table-cell">Model change</th>
+        <th className="font-normal text-right hidden md:table-cell">Laps</th></tr></thead>
+      <tbody>
+        {rows.map((r) => (
+          <tr key={r.bucket} className="border-t border-[var(--rule)]">
+            <td className="py-2 num">{r.bucket}</td>
+            <td className={`num text-right ${r.model_mae <= r.linear_mae ? 'font-semibold' : ''}`}>{r.model_mae.toFixed(3)} s</td>
+            <td className={`num text-right ${r.linear_mae < r.model_mae ? 'font-semibold' : ''}`}>{r.linear_mae.toFixed(3)} s</td>
+            <td className="num text-right hidden md:table-cell">{r.actual_mean >= 0 ? '+' : ''}{r.actual_mean.toFixed(2)} s</td>
+            <td className="num text-right hidden md:table-cell">{r.model_mean >= 0 ? '+' : ''}{r.model_mean.toFixed(2)} s</td>
+            <td className="num text-right hidden md:table-cell">{r.n.toLocaleString()}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
 export default function ModelReport() {
   const state = useAsync(() => getReport(), []);
   return (
@@ -127,6 +188,22 @@ export default function ModelReport() {
                 </tbody>
               </table>
             </section>
+
+            {(m.lap_delta_by_age || []).length > 0 && (
+              <section className="panel p-5">
+                <h2 className="section-title">Wear error by stint age</h2>
+                <p className="muted text-[14px] reading mb-4">The same error, split by how far into the stint the lap was.
+                  Average change is relative to the stint's first clean lap.</p>
+                <AgeTable rows={m.lap_delta_by_age} />
+              </section>
+            )}
+
+            {m.calibration.pit_hist && (
+              <section className="panel p-5">
+                <h2 className="section-title">Calibration by decile</h2>
+                <DecileChart hist={m.calibration.pit_hist} n={m.calibration.n} />
+              </section>
+            )}
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <section className="panel p-5">

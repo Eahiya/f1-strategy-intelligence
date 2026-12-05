@@ -43,6 +43,12 @@ def test_degradation_curve_has_bands(client):
     assert len(comp["points"]) <= 400 and comp["points"]
 
 
+def test_degradation_reports_tyre_management(client):
+    r = client.get("/api/v2/circuits/monza/degradation", params={"era": "2023-2025"}).json()
+    m = r["management"]
+    assert isinstance(m["per_10_laps"], float) and m["sentence"]
+
+
 def test_optimize_returns_ranked(client):
     r = client.post("/api/v2/strategy/optimize", json={"era": "2023-2025", "circuit": "monza"})
     assert r.status_code == 200
