@@ -148,6 +148,21 @@ def _close(a, b, tol):
     return a == b
 
 
+def _same_or_tied(a, b):
+    from strategy_engine.sim.explain import TIE_S
+    same = {k: v for k, v in a.items() if k != "mean"} == {k: v for k, v in b.items() if k != "mean"}
+    return abs(a["mean"] - b["mean"]) < (1.0 if same else TIE_S)
+
+
+def test_same_or_tied_accepts_float_noise_and_ties_but_not_a_different_plan():
+    mh = {"label": "M-H", "compounds": ["MEDIUM", "HARD"], "pit_laps": [21], "stops": 1}
+    hm = {"label": "H-M", "compounds": ["HARD", "MEDIUM"], "pit_laps": [29], "stops": 1}
+    assert _same_or_tied({**mh, "mean": 4170.882}, {**mh, "mean": 4171.238})
+    assert _same_or_tied({**mh, "mean": 4169.495}, {**hm, "mean": 4169.632})
+    assert not _same_or_tied({**mh, "mean": 4169.495}, {**hm, "mean": 4171.0})
+    assert not _same_or_tied({**mh, "mean": 4169.0}, {**mh, "mean": 4171.0})
+
+
 def test_close_tolerates_last_digit_float_noise_only():
     assert _close({"m": {"mae": 0.1768, "n": 2160}}, {"m": {"mae": 0.1769, "n": 2160}}, tol=1e-3)
     assert not _close({"m": {"mae": 0.1768, "n": 2160}}, {"m": {"mae": 0.19, "n": 2160}}, tol=1e-3)
@@ -168,10 +183,13 @@ def test_parallel_folds_match_sequential():
     # match exactly; the figures computed from the fit may differ slightly (seen in CI: MAE 0.1768 against 0.1769,
     # and a plan's mean race time 4170.88 s against 4171.24 s).
     assert _close(one["lap_delta"], two["lap_delta"], tol=1e-3), (one["lap_delta"], two["lap_delta"])
-    plans = lambda res: [{k: v for k, v in r["recommended"].items() if k != "mean"} for r in res["per_race"]]
-    assert plans(one) == plans(two)
-    means = lambda res: [r["recommended"]["mean"] for r in res["per_race"]]
-    assert _close(means(one), means(two), tol=1.0), (means(one), means(two))
+    # Near-tied plans (often the same tyres in reverse order) can swap places on that noise, so each race must get
+    # the same plan, or two plans the optimiser itself would call a tie (seen in CI: M-H at 4169.50 s against H-M
+    # at 4169.63 s).
+    picks = lambda res: [r["recommended"] for r in res["per_race"]]
+    assert len(picks(one)) == len(picks(two))
+    for a, b in zip(picks(one), picks(two)):
+        assert _same_or_tied(a, b), (a, b)
     assert one["calibration"] == two["calibration"]
 
 
