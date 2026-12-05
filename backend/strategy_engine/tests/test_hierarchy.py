@@ -78,3 +78,15 @@ def test_draws_have_requested_length():
     fit = fit_hierarchy(obs, seed=6, n_draws=123)
     assert all(len(d) == 123 for d in fit.draws.values())
     assert fit.rhat_max <= 1.05
+
+
+def test_repeated_fits_do_not_accumulate_compiled_code():
+    """Every NUTS run compiles afresh; without clearing JAX's caches each fit leaked ~600 memory mappings, and a
+    long process (the test suite, a backtest worker) aborted at the kernel's mapping limit."""
+    obs, _ = _synthetic()
+    maps = lambda: sum(1 for _ in open("/proc/self/maps"))  # noqa: E731
+    fit_hierarchy(obs, seed=7)
+    before = maps()
+    for s in (8, 9):
+        fit_hierarchy(obs, seed=s)
+    assert maps() - before < 100

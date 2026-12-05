@@ -140,9 +140,13 @@ def fit_hierarchy(obs: pd.DataFrame, seed, n_draws: int = 400, warmup: Optional[
         if rhat <= RHAT_MAX and div <= DIVERGENCE_MAX:
             break
     else:
+        jax.clear_caches()
         raise HierarchyConvergenceError(f"r-hat {rhat:.3f} ({worst}), divergences {div:.1%} after 3 attempts")
 
     post = mcmc.get_samples()
+    # Each run compiles afresh and JAX never frees the code: without this a long process (the test suite, a
+    # backtest worker) leaks ~600 memory mappings per fit and aborts at the kernel's limit.
+    jax.clear_caches()
     mu_cell = np.asarray(post["mu_cell"])[:, :len(cells)]
     tau_c = np.asarray(post["tau_circuit"])
     sig = np.asarray(post["sigma_season"])

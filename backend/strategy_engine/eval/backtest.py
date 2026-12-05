@@ -219,8 +219,8 @@ def run_backtest(laps: pd.DataFrame, facts: dict, allocations: Optional[pd.DataF
         # the same cores and run slower than a single process. Spawned workers inherit this environment.
         os.environ.update(XLA_FLAGS="--xla_cpu_multi_thread_eigen=false intra_op_parallelism_threads=1",
                           OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", MKL_NUM_THREADS="1")
-        # A fresh pool every few races per worker: each worker's memory grows with every NUTS fit (JAX caches),
-        # and long-lived workers run out of memory before the backtest ends. (max_tasks_per_child can deadlock.)
+        # A fresh pool every few races per worker bounds anything a worker accumulates across folds (this is how
+        # the JAX compiled-code leak, now fixed in fit_hierarchy, first showed up). max_tasks_per_child can deadlock.
         batch, outs = 4 * workers, []
         for i in range(0, len(metas), batch):
             with ProcessPoolExecutor(workers, mp_context=multiprocessing.get_context("spawn"),
@@ -289,16 +289,32 @@ def limitations(r: dict) -> list:
     if ld and ld["lgbm"]["mae"] < ld["model"]["mae"]:
         out.append(f"The LightGBM challenger predicts within-stint lap-time change more accurately "
                    f"(MAE {ld['lgbm']['mae']:.3f} s vs {ld['model']['mae']:.3f} s), but it has no explicit tyre "
-                   f"curve, so the parametric model is used for simulation.")
+                   f"curve, so the Bayesian tyre model is used for simulation.")
     for key, name in (("baseline_mean", "no-change baseline"), ("baseline_linear", "linear baseline")):
         if ld and ld[key]["mae"] <= ld["model"]["mae"]:
-            out.append(f"The parametric tyre model does not beat the {name} on held-out lap-time change "
+            out.append(f"The Bayesian tyre model does not beat the {name} on held-out lap-time change "
                        f"(MAE {ld['model']['mae']:.3f} s vs {ld[key]['mae']:.3f} s): within-stint change is small "
-                       f"next to lap-to-lap noise, and long stints flatten out more than a fitted curve expects.")
+                       f"next to lap-to-lap noise.")
+    worst = max((b for b in r.get("lap_delta_by_age") or [] if b["n"] >= 1000),
+                key=lambda b: b["model_mean"] - b["actual_mean"], default=None)
+    if worst and worst["model_mean"] - worst["actual_mean"] > 0.2:
+        out.append(f"Long stints wear less than the model expects: at tyre ages {worst['bucket']} laps it predicts "
+                   f"{worst['model_mean']:.2f} s of wear against {worst['actual_mean']:.2f} s measured. That fits drivers "
+                   f"saving tyres on long stints, or teams only running long stints on tyres that are lasting, "
+                   f"but the stint-length effect the model estimates could not be separated from zero.")
     cal = r.get("calibration") or {}
     if cal.get("n") and cal["inside_p10_p90"] < 0.75:
         out.append(f"The simulated race-time range is too narrow: {cal['inside_p10_p90']:.0%} of actual race times "
                    f"fell inside p10-p90, where a calibrated model would hold 80%.")
+    elif cal.get("n") and cal["inside_p10_p90"] > 0.85:
+        out.append(f"The simulated race-time range is slightly too wide: {cal['inside_p10_p90']:.1%} of actual race "
+                   f"times fell inside p10-p90, where a calibrated model would hold 80% (target band 75-85%).")
+    hist = cal.get("pit_hist")
+    if hist and sum(hist):
+        upper = sum(hist[len(hist) // 2:]) / sum(hist)
+        if upper > 0.55:
+            out.append(f"Real race times were slower than the simulated median for {upper:.0%} of drivers, so the "
+                       f"simulator is slightly optimistic about race pace.")
     out.append("Fuel effect and cliff breakpoints are estimated once per era on all races, so held-out races "
                "share those two quantities with training (mild optimism).")
     out.append("Safety-car timing is random in the simulation; real teams react to the actual safety car, which "

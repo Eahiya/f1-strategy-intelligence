@@ -57,16 +57,6 @@ def make_raw_race(n_laps=30, drivers=((1, "VER", "Red Bull"), (4, "NOR", "McLare
 REF = RaceRef(2024, 16, 9590, 1244, "monza", "Italian Grand Prix", "Italy", "2024-09-01")
 
 
-@pytest.fixture(autouse=True, scope="session")
-def _short_nuts_chains():
-    """Shorter NUTS chains keep the suite quick; test_hierarchy checks recovery at the fitting defaults."""
-    from strategy_engine.model import hierarchy
-    saved = dict(hierarchy.SETTINGS)
-    hierarchy.SETTINGS.update(warmup=150, samples=150)
-    yield
-    hierarchy.SETTINGS.update(saved)
-
-
 @pytest.fixture
 def raw_race_factory():
     return make_raw_race
