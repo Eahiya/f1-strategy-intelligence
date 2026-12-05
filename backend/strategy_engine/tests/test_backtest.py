@@ -141,6 +141,8 @@ def test_lap_error_by_stint_age(result):
 def _close(a, b, tol):
     if isinstance(a, dict):
         return a.keys() == b.keys() and all(_close(a[k], b[k], tol) for k in a)
+    if isinstance(a, list):
+        return isinstance(b, list) and len(a) == len(b) and all(_close(x, y, tol) for x, y in zip(a, b))
     if isinstance(a, float) or isinstance(b, float):
         return abs(a - b) <= tol
     return a == b
@@ -150,6 +152,8 @@ def test_close_tolerates_last_digit_float_noise_only():
     assert _close({"m": {"mae": 0.1768, "n": 2160}}, {"m": {"mae": 0.1769, "n": 2160}}, tol=1e-3)
     assert not _close({"m": {"mae": 0.1768, "n": 2160}}, {"m": {"mae": 0.19, "n": 2160}}, tol=1e-3)
     assert not _close({"m": {"mae": 0.1768, "n": 2160}}, {"m": {"mae": 0.1768, "n": 2159}}, tol=1e-3)
+    assert _close([4170.882, 5000.0], [4171.238, 5000.0], tol=1.0)
+    assert not _close([4170.882], [4173.0], tol=1.0) and not _close([1.0], [1.0, 2.0], tol=1.0)
 
 
 def test_parallel_folds_match_sequential():
@@ -159,10 +163,15 @@ def test_parallel_folds_match_sequential():
     kw = dict(n_boot=10, n_sims=100, lgbm_trees=30)
     one = backtest.run_backtest(laps, facts, workers=1, **kw)
     two = backtest.run_backtest(laps, facts, workers=2, **kw)
-    # Worker processes can sum floats in a different order, so the rounded error figures may differ in the last
-    # digit (seen in CI: MAE 0.1768 against 0.1769). Plans and calibration must still match exactly.
+    # Workers run XLA and BLAS single-threaded while the sequential run is multi-threaded, so reductions add floats
+    # in a different order and the fit differs in the last digits. Seeds are the same, so the chosen plans must
+    # match exactly; the figures computed from the fit may differ slightly (seen in CI: MAE 0.1768 against 0.1769,
+    # and a plan's mean race time 4170.88 s against 4171.24 s).
     assert _close(one["lap_delta"], two["lap_delta"], tol=1e-3), (one["lap_delta"], two["lap_delta"])
-    assert [r["recommended"] for r in one["per_race"]] == [r["recommended"] for r in two["per_race"]]
+    plans = lambda res: [{k: v for k, v in r["recommended"].items() if k != "mean"} for r in res["per_race"]]
+    assert plans(one) == plans(two)
+    means = lambda res: [r["recommended"]["mean"] for r in res["per_race"]]
+    assert _close(means(one), means(two), tol=1.0), (means(one), means(two))
     assert one["calibration"] == two["calibration"]
 
 
