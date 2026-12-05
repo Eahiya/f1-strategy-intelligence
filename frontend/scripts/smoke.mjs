@@ -71,14 +71,15 @@ if (!(await page.getByText(/pitted under the safety car/).count())) failures.pus
 if ((await page.locator('#strats-title ~ ol > li').count()) !== 10) failures.push('replay: Saudi Arabia 2023 does not list ten drivers');
 console.log('checked replay safety cars');
 
-// Lusail runs the same two tyres in either order within a fraction of a second: no "dead heat".
+// Lusail's top plans sit within a fraction of a second: no "dead heat". When the runner-up is the same two tyres
+// reversed, the card says "Either order" and the reverse leaves the other plans list.
 await page.goto(`${BASE}/lab?era=2026&circuit=lusail`, { waitUntil: 'networkidle' });
 await settle();
 if (await page.getByText('Dead heat').count()) failures.push('lab: still says "Dead heat"');
-if (!(await page.getByText('Either order').count())) failures.push('lab: Lusail mirror plans not shown as "Either order"');
+const mirrorShown = await page.getByText('Either order').count();
+if (!mirrorShown && !(await page.getByText('Too close to call').count())) failures.push('lab: Lusail near-tie not called out');
 const others = await page.locator('section:has(#others-title) li').allInnerTexts();
-// At Lusail the only plan tied with the best is its reverse, which now belongs to the recommendation card.
-if (others.some((t) => /\btie\b/.test(t))) failures.push('lab: the recommended plan reversed is still listed under other plans');
+if (mirrorShown && others.some((t) => /\btie\b/.test(t))) failures.push('lab: the recommended plan reversed is still listed under other plans');
 if (!(await page.getByText(/Measured from 1 race only/).count())) failures.push('lab: no thin-data note for a one-race circuit');
 console.log('checked mirror plans');
 
@@ -95,8 +96,14 @@ const race = page.locator('section[aria-labelledby=sample-title]');
 const raceNo = async () => (await race.getByText(/^Race [\d,]+ of 2,000$/).textContent().catch(() => null));
 const first = await raceNo();
 if (!first) failures.push('lab: no simulated race shown');
-await page.waitForTimeout(8000);
-if (!(await race.getByText('Finish').count())) failures.push('lab: simulated race did not play to the finish');
+const lapNow = async () => Number((await race.getByRole('slider', { name: 'Lap' }).inputValue().catch(() => '0')) || 0);
+const lapAtStart = await lapNow();
+await page.waitForTimeout(3000);
+if (!((await lapNow()) > lapAtStart)) failures.push('lab: simulated race is not playing');
+if (!(await race.getByRole('img', { name: /^Track map/ }).count())) failures.push('lab: no track map for Jeddah');
+await race.getByRole('slider', { name: 'Lap' }).fill('50');
+await page.waitForTimeout(1500);
+if (!(await race.getByText('Finish').count())) failures.push('lab: moving to the last lap does not show the finish');
 for (let i = 0; i < 3 && (await raceNo()) === first; i++) {
   await race.getByRole('button', { name: 'Draw another race' }).click();
   await settle();

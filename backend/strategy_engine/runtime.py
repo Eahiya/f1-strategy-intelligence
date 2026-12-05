@@ -30,8 +30,9 @@ def _read(path: Path, default=None):
 
 
 class Engine:
-    def __init__(self, laps, facts, model, backtest, funnel, races):
+    def __init__(self, laps, facts, model, backtest, funnel, races, tracks=None):
         self.laps, self.facts, self.model = laps, facts, model
+        self.tracks = tracks or {}
         self.backtest, self.funnel, self.races_meta = backtest or {}, funnel or {}, races or []
         self._deltas = stint_deltas(laps, model["fuel_s_per_lap"]) if len(laps) else laps
         self._opt = lru_cache(maxsize=256)(self._optimize_uncached)
@@ -41,7 +42,7 @@ class Engine:
         d = Path(artifact_dir)
         laps = pd.read_parquet(d / "laps.parquet")
         return cls(laps, _read(d / "circuits.json"), _read(d / "model.json"), _read(d / "backtest.json"),
-                   _read(d / "funnel.json"), _read(d / "races.json"))
+                   _read(d / "funnel.json"), _read(d / "races.json"), _read(d / "tracks.json"))
 
     # ---- lookups -------------------------------------------------------------------------------------
     def eras(self) -> dict:
@@ -114,6 +115,12 @@ class Engine:
         return {"circuit": circuit, "name": fc["name"], "era": era, "compounds": comps,
                 "management": {"per_10_laps": round(m, 3), "sentence": sentence}}
 
+    def track(self, circuit: str) -> dict:
+        """The circuit's outline for the track map, traced from real car positions."""
+        if circuit not in self.tracks:
+            raise NotFound(f"no track outline for circuit '{circuit}'")
+        return {"circuit": circuit, **self.tracks[circuit]}
+
     # ---- strategy ------------------------------------------------------------------------------------
     def _optimize_uncached(self, era, circuit, sc, pit):
         return optimize(self.model, self.facts, era, circuit, sc_override=sc, pit_loss_override=pit)
@@ -180,8 +187,8 @@ class Engine:
                     reason = "neutral"
                 elif stretch:
                     reason = "wear_faster" if stretch < 0 else "wear_slower"
-                pits.append({"lap": p, "planned": int(planned), "under": under, "reason": reason,
-                             "loss": round(float(loss), 2)})
+                pits.append({"lap": p, "planned": int(planned), "expected": int(prev_a + planned - prev_p),
+                             "under": under, "reason": reason, "loss": round(float(loss), 2)})
                 prev_a, prev_p = p, planned
             out.append({"label": s.label(), "compounds": list(s.compounds), "pit_laps": actual,
                         "planned_pit_laps": list(s.pit_laps),

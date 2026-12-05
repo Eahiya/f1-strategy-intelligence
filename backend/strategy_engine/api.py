@@ -62,6 +62,11 @@ def degradation(circuit: str, era: str, engine: Engine = Depends(get_engine)):
     return _call(engine.degradation, era, circuit)
 
 
+@router.get("/circuits/{circuit}/track")
+def track(circuit: str, engine: Engine = Depends(get_engine)):
+    return _call(engine.track, circuit)
+
+
 @router.post("/strategy/optimize")
 def optimize(body: OptimizeBody, engine: Engine = Depends(get_engine)):
     return _call(engine.optimize, body.era, body.circuit, body.sc_per_race, body.pit_loss_s)

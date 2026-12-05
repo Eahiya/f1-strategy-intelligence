@@ -13,6 +13,8 @@ def client(tmp_path_factory):
     out = tmp_path_factory.mktemp("artifacts")
     pipeline.run(["ingest", "build", "fit", "backtest"], [2024], client_factory=clients(), artifact_dir=out,
                  n_boot=10)
+    (out / "tracks.json").write_text('{"monza": {"points": [[0, 0], [10, 0], [10, 5]], "viewbox": [10, 5], '
+                                     '"session_key": 1, "lap": 20, "driver_number": 1}}')
     engine = Engine.load(out)
     app = FastAPI()
     app.include_router(router)
@@ -180,8 +182,16 @@ def test_sample_race_says_where_each_plan_planned_to_stop_and_why_it_moved(clien
             assert [p["lap"] for p in plan["pits"]] == plan["pit_laps"]
             for p in plan["pits"]:
                 assert p["planned"] in asked["pit_laps"]
+                assert (p["lap"] != p["expected"]) == (p["reason"] is not None)   # moved only with a reason
                 assert p["reason"] in (None, "neutral", "wear_faster", "wear_slower")
                 if p["reason"] == "neutral":
                     assert p["under"] is not None
                 seen.add(p["reason"])
     assert {"neutral"} & seen, "three safety cars a race should bring some stop forward in 60 races"
+
+
+def test_track_outline_is_served_for_a_circuit_that_has_one(client):
+    r = client.get("/api/v2/circuits/monza/track")
+    assert r.status_code == 200
+    assert r.json()["points"][1] == [10, 0] and r.json()["viewbox"] == [10, 5]
+    assert client.get("/api/v2/circuits/spa/track").status_code == 404

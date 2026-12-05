@@ -1,4 +1,4 @@
-import { cumulative, describeTrack, samplePlans, standingsAt } from './sampleRace';
+import { seekTime, cumulative, describeTrack, samplePlans, standingsAt } from './sampleRace';
 
 const plan = (label, laps) => ({ label, compounds: label.split('-'), lap_times: laps });
 
@@ -47,7 +47,51 @@ describe('pitSentence', () => {
       .toBe('lap 38 instead of 34, tyres lasting longer than planned (21.6 s)');
   });
   test('a stop that only follows an earlier one that moved', () => {
-    expect(pitSentence({ lap: 30, planned: 34, under: null, reason: null, loss: 21.6 }, 21.6))
+    expect(pitSentence({ lap: 30, planned: 34, expected: 30, under: null, reason: null, loss: 21.6 }, 21.6))
       .toBe('lap 30 (21.6 s)');
+  });
+  test('a moved stop is compared with where it would have been after earlier changes', () => {
+    expect(pitSentence({ lap: 53, planned: 56, expected: 49, under: null, reason: 'wear_slower', loss: 21.6 }, 21.6))
+      .toBe('lap 53 instead of 49, tyres lasting longer than planned (21.6 s)');
+  });
+});
+
+describe('where a plan is on track', () => {
+  const { positionAt, pointAlong, leaderLap } = require('./sampleRace');
+  // three laps of 100 s; lap 2 includes a 20 s pit stop
+  const plan = { lap_times: [100, 120, 100], pits: [{ lap: 2, loss: 20 }] };
+
+  test('part-way round a lap', () => {
+    expect(positionAt(plan, 50)).toEqual({ done: 0, frac: 0.5, inPit: false, finished: false });
+  });
+  test('the racing part of the in-lap, then waiting in the pit', () => {
+    expect(positionAt(plan, 150)).toEqual({ done: 1, frac: 0.5, inPit: false, finished: false });
+    expect(positionAt(plan, 210)).toEqual({ done: 1, frac: 1, inPit: true, finished: false });
+  });
+  test('finished after the last lap', () => {
+    expect(positionAt(plan, 400)).toEqual({ done: 3, frac: 0, inPit: false, finished: true });
+  });
+  test('pointAlong interpolates round a closed outline', () => {
+    const pts = [[0, 0], [10, 0], [10, 10], [0, 10]];
+    expect(pointAlong(pts, 0)).toEqual([0, 0]);
+    expect(pointAlong(pts, 0.125)).toEqual([5, 0]);
+    expect(pointAlong(pts, 0.875)).toEqual([0, 5]);   // closing edge back to the start
+  });
+  test('leaderLap is the lap the leader is on, capped at the race distance', () => {
+    const other = { lap_times: [110, 110, 110], pits: [] };
+    expect(leaderLap([plan, other], 50, 3)).toBe(1);
+    expect(leaderLap([plan, other], 105, 3)).toBe(2);
+    expect(leaderLap([plan, other], 1000, 3)).toBe(3);
+  });
+});
+
+describe('seekTime', () => {
+  const cums = [[90, 180, 270], [92, 181, 275]];
+  it('puts the leader at the start of the chosen lap', () => {
+    expect(seekTime(cums, 1, 3)).toBe(0);
+    expect(seekTime(cums, 2, 3)).toBe(90);
+  });
+  it('plays the whole race out when the last lap is chosen, so every plan has finished', () => {
+    expect(seekTime(cums, 3, 3)).toBe(275);
   });
 });
