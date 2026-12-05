@@ -106,7 +106,7 @@ function DecileChart({ hist, n }) {
         {hist.map((_, i) => <span key={i}>{i * 10}–{(i + 1) * 10}</span>)}
       </div>
       <p className="muted text-[12px] mt-1">Where each real race time fell among its simulated times (percentile).
-        Tall end bars mean the range is too narrow; a lopsided shape means a bias.</p>
+        Tall end bars mean the range is too narrow, short ones that it is too wide; a lopsided shape means a bias.</p>
     </div>
   );
 }
@@ -116,7 +116,7 @@ function AgeTable({ rows }) {
     <table className="w-full text-[14px]">
       <thead><tr className="muted text-left">
         <th className="font-normal py-1">Laps into the stint</th>
-        <th className="font-normal text-right">Pooled model</th><th className="font-normal text-right">Linear rate</th>
+        <th className="font-normal text-right">Bayesian model</th><th className="font-normal text-right">Linear rate</th>
         <th className="font-normal text-right hidden md:table-cell">Actual change</th>
         <th className="font-normal text-right hidden md:table-cell">Model change</th>
         <th className="font-normal text-right hidden md:table-cell">Laps</th></tr></thead>

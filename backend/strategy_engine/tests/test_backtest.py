@@ -78,6 +78,22 @@ def test_limitations_report_lost_baselines_and_undercoverage():
     assert "66%" in text and "80%" in text
 
 
+def test_limitations_report_overwide_range_and_long_stint_bias():
+    from strategy_engine.eval.backtest import limitations
+    r = {"excluded": [], "per_race": [],
+         "lap_delta": {"model": {"mae": 1.03}, "baseline_mean": {"mae": 1.07}, "baseline_linear": {"mae": 1.02},
+                       "lgbm": {"mae": 0.95}},
+         "lap_delta_by_age": [{"bucket": "0-5", "n": 5000, "actual_mean": 0.0, "model_mean": 0.0},
+                              {"bucket": "20-30", "n": 5000, "actual_mean": 0.64, "model_mean": 1.09},
+                              {"bucket": "45+", "n": 800, "actual_mean": -0.06, "model_mean": 2.47}],
+         "calibration": {"inside_p10_p90": 0.8518, "n": 533, "pit_hist": [19, 37, 27, 78, 72, 58, 42, 68, 72, 60]}}
+    text = " ".join(limitations(r))
+    assert "slightly too wide" in text and "85%" in text
+    assert "slower than the simulated median" in text      # 300 of 533 above the median
+    assert "20-30" in text and "1.09" in text and "0.64" in text
+    assert "45+" not in text          # too few laps to quote
+
+
 def _race(rows, R=6):
     """rows: driver -> (finish_pos, [(lap, stint, compound), ...])"""
     recs = [{"driver": d, "team": "T", "finish_pos": pos, "race_laps": R, "lap": lap, "stint": st,

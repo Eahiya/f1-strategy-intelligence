@@ -6,10 +6,11 @@ Pitwall fits tyre-degradation models to **103,123 real Formula 1 laps (92 races,
 thousands of races per candidate strategy, and recommends when to pit and on which tyres. It then checks itself:
 every race is held out in turn and the model's recommendation is compared with what the top ten actually did.
 
-The short version of that check: the strategy recommendations match the top ten's number of stops in **57%** of
-races and put the first stop **7 laps** (median) from where teams stopped. The tyre model itself does **not** beat
-a simple linear wear rate at predicting lap-by-lap times, and its race-time ranges are too narrow. All of this is
-measured on held-out races and reported in the app; see [Results](#results).
+The short version of that check: the strategy recommendations match the top ten's number of stops in **58%** of
+races and put the first stop **7 laps** (median) from where teams stopped, and **85%** of real race times land
+inside the simulated 80% range (slightly too wide; it was 67%). The Bayesian tyre model still does **not** beat a
+simple linear wear rate at predicting lap-by-lap times. All of this is measured on held-out races and reported
+in the app; see [Results](#results).
 
 ![Strategy Lab: recommended plan for the Bahrain Grand Prix](docs/screenshots/lab.png)
 
@@ -33,11 +34,12 @@ measured on held-out races and reported in the app; see [Results](#results).
 2. **Cleaning**: opening laps, pit laps, safety-car and red-flag laps, restarts, wet running and traffic laps are
    removed, leaving 79,411 clean laps. Stops are read from real tyre changes, not the pit-lane table.
 3. **Tyre model**: per race, lap time = driver pace + compound offset + wear (with a "cliff") + fuel + warm-up.
-   Wear is fitted within stints; circuits are shrunk toward the era average for the same Pirelli compound with
-   empirical-Bayes weights. 2023-25 and 2026 cars are separate eras and never pooled.
+   Wear is fitted within stints; a Bayesian hierarchical model (NumPyro) pools races into circuit curves, with
+   Pirelli grade effects and a season-to-season spread, so the 80% bands describe the next race at a circuit.
+   2023-25 and 2026 cars are separate eras and never pooled.
 4. **Simulator**: vectorised Monte Carlo, 2,000 races per plan, with safety cars and VSCs at each circuit's
-   measured rate, measured pit losses, tyre parameters drawn from bootstrap refits, and common random numbers so
-   plans are compared on identical races.
+   measured rate, measured pit losses, tyre parameters drawn from the Bayesian model, persistent (AR(1)) lap
+   noise, and common random numbers so plans are compared on identical races.
 5. **Optimizer**: enumerates legal 1-3 stop plans, screens them in closed form, simulates the best and refines
    pit laps.
 
@@ -49,17 +51,24 @@ Leave-one-race-out backtest over 84 dry races.
 
 | Check | Result |
 |---|---|
-| Tyre wear: error predicting lap-by-lap slowdown within a stint | 1.037 s, vs 1.018 s for a linear wear rate, 1.069 s for "no wear" and 0.948 s for a LightGBM challenger |
-| Stop count matches most of the top ten | 57% of races |
-| Recommended first stop vs top-ten median | 9.7 laps apart on average, 7 laps median |
-| Real race times inside the simulated 80% range | 67% (a calibrated model would give 80%) |
+| Tyre wear: error predicting lap-by-lap slowdown within a stint | 1.030 s, vs 1.018 s for a linear wear rate, 1.069 s for "no wear" and 0.948 s for a LightGBM challenger |
+| Stop count matches most of the top ten | 58% of races (48 of 83) |
+| Recommended first stop vs top-ten median | 9.4 laps apart on average, 7 laps median |
+| Real race times inside the simulated 80% range | 85.2% of 533 drivers (target 75-85%; was 67%) |
+
+This version set out to beat the linear wear rate and bring calibration to about 80%. Calibration went from 67%
+to 85.2%, just above the target band. The wear target was **missed**: 1.030 s against 1.018 s, because the model
+expects more wear on long stints than happens.
 
 ## Limitations
 
-- The tyre model is not more accurate than a linear wear rate on held-out laps; LightGBM is, but it has no tyre
-  curve the simulator could use.
-- The simulator leaves out overtaking, traffic, tyre management and teams reacting to an actual safety car, so
-  its race-time ranges are too narrow and many stop-count misses are safety-car races.
+- The tyre model is not more accurate than a linear wear rate on held-out laps: it over-predicts wear past 20
+  laps of tyre age. A tyre-management effect (gentler driving on planned long stints) was tested but could not
+  be separated from zero, so it is not applied. LightGBM is more accurate, but it has no tyre curve the
+  simulator could use.
+- The simulated race-time ranges are now slightly too wide (85.2% inside the 80% range) and slightly optimistic.
+- The simulator leaves out overtaking, traffic and teams reacting to an actual safety car, so many stop-count
+  misses are safety-car races.
 - 2026 has one race per circuit so far, so its circuit curves lean on the era average.
 - Wet races are excluded.
 
@@ -77,14 +86,19 @@ npm install
 REACT_APP_API_URL=http://localhost:8000 npm start
 ```
 
-The fitted artifacts are committed, so nothing needs downloading to run the app. To rebuild everything from the
-public APIs (download, clean, fit, backtest; the backtest takes about half an hour):
+The fitted artifacts are committed, so nothing needs downloading to run the app. Rebuilding them needs Python
+3.12 and the pinned fitting stack (JAX, NumPyro, LightGBM), which the live API never installs. To rebuild
+everything from the public APIs (download, clean, fit, backtest; the backtest takes about an hour on 4 workers):
 
 ```bash
-cd backend && venv/bin/python -m strategy_engine.pipeline --stage all
+cd backend && python3.12 -m venv venv && venv/bin/pip install -r requirements-fit.txt
 ```
 
-Tests: `cd backend && venv/bin/pytest strategy_engine/tests` (engine) and
+```bash
+cd backend && venv/bin/python -m strategy_engine.pipeline --stage all --workers 4
+```
+
+Tests: `cd backend && venv/bin/pytest strategy_engine/tests` (engine; needs `requirements-fit.txt`) and
 `BASE_URL=http://localhost:3000 node frontend/scripts/smoke.mjs` (every screen in both eras).
 
 ## Deployment

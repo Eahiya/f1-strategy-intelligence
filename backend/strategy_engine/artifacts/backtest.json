@@ -164,8 +164,11 @@
  "limitations": [
   "8 of 92 races were excluded from fitting and evaluation (wet running or no clean laps).",
   "The recommended stop count differed from what most top-10 finishers did in 36 races (e.g. 2023 Saudi Arabian Grand Prix, 2023 Australian Grand Prix, 2023 Belgian Grand Prix, 2023 Japanese Grand Prix, 2023 Qatar Grand Prix, 2023 United States Grand Prix, 2023 S\u00e3o Paulo Grand Prix, 2023 Las Vegas Grand Prix).",
-  "The LightGBM challenger predicts within-stint lap-time change more accurately (MAE 0.948 s vs 1.030 s), but it has no explicit tyre curve, so the parametric model is used for simulation.",
-  "The parametric tyre model does not beat the linear baseline on held-out lap-time change (MAE 1.030 s vs 1.018 s): within-stint change is small next to lap-to-lap noise, and long stints flatten out more than a fitted curve expects.",
+  "The LightGBM challenger predicts within-stint lap-time change more accurately (MAE 0.948 s vs 1.030 s), but it has no explicit tyre curve, so the Bayesian tyre model is used for simulation.",
+  "The Bayesian tyre model does not beat the linear baseline on held-out lap-time change (MAE 1.030 s vs 1.018 s): within-stint change is small next to lap-to-lap noise.",
+  "Long stints wear less than the model expects: at tyre ages 30-45 laps it predicts 1.57 s of wear against 0.83 s measured. That fits drivers saving tyres on long stints, or teams only running long stints on tyres that are lasting, but the stint-length effect the model estimates could not be separated from zero.",
+  "The simulated race-time range is slightly too wide: 85.2% of actual race times fell inside p10-p90, where a calibrated model would hold 80% (target band 75-85%).",
+  "Real race times were slower than the simulated median for 56% of drivers, so the simulator is slightly optimistic about race pace.",
   "Fuel effect and cliff breakpoints are estimated once per era on all races, so held-out races share those two quantities with training (mild optimism).",
   "Safety-car timing is random in the simulation; real teams react to the actual safety car, which explains many stop-count mismatches."
  ],
