@@ -120,7 +120,7 @@ def _init_worker(state: dict, nuts_settings: dict) -> None:
 def _evaluate_race(meta: dict) -> dict:
     """Everything the backtest needs from one held-out race. Runs in the main process or a worker."""
     laps, facts, cache, full, deltas = (_STATE[k] for k in ("laps", "facts", "cache", "full", "deltas"))
-    n_boot, n_sims, lgbm_trees = _STATE["n_boot"], _STATE["n_sims"], _STATE["lgbm_trees"]
+    n_boot, n_sims = _STATE["n_boot"], _STATE["n_sims"]
     sk, era, circ = meta["session_key"], meta["era"], meta["circuit"]
     race = laps[laps.session_key == sk]
     if race.drop_reason.eq("wet_race").all() or not race.clean.any():
@@ -138,7 +138,7 @@ def _evaluate_race(meta: dict) -> dict:
         m_pred = _model_pred(test, model, facts)
         lin = np.array([slopes.get((e, c), 0.0) * a for e, c, a in zip(test.era, test.compound, test.age_delta)])
         out["preds"] = {"model": m_pred.tolist(), "baseline_mean": [0.0] * len(test),
-                        "baseline_linear": lin.tolist(), "lgbm": lgbm.fit_predict(train, test, lgbm_trees).tolist(),
+                        "baseline_linear": lin.tolist(), "lgbm": _STATE["lgbm_preds"][sk],
                         "actual": test.delta.tolist()}
         out["ages"] = test.age_delta.tolist()
         lap_mae = float(np.mean(np.abs(m_pred - test.delta.to_numpy())))
@@ -201,15 +201,24 @@ def run_backtest(laps: pd.DataFrame, facts: dict, allocations: Optional[pd.DataF
     cache: dict = {}
     full = fit_model(laps, facts, n_boot=n_boot, cache=cache)
     deltas = stint_deltas(laps, full["fuel_s_per_lap"])
-    state = dict(laps=laps, facts=facts, cache=cache, full=full, deltas=deltas, n_boot=n_boot, n_sims=n_sims,
-                 lgbm_trees=lgbm_trees)
     races = laps.drop_duplicates("session_key").sort_values(["season", "round"])
+    # LightGBM baseline per held-out race, in this process: it does not depend on the tyre model, and
+    # LightGBM stalls inside spawned worker processes.
+    lgbm_preds = {int(sk): lgbm.fit_predict(deltas[deltas.session_key != sk], test, lgbm_trees).tolist()
+                  for sk, test in deltas.groupby("session_key")}
+    state = dict(laps=laps, facts=facts, cache=cache, full=full, deltas=deltas, n_boot=n_boot, n_sims=n_sims,
+                 lgbm_preds=lgbm_preds)
     metas = [{"session_key": int(m.session_key), "era": m.era, "circuit": m.circuit, "season": int(m.season),
               "round": int(m["round"]), "name": m.get("circuit_name", m.circuit)} for _, m in races.iterrows()]
     if workers > 1:
         import multiprocessing
+        import os
         from concurrent.futures import ProcessPoolExecutor
         from strategy_engine.model import hierarchy
+        # One thread per worker: XLA, BLAS and OpenMP pools in every worker would otherwise contend for
+        # the same cores and run slower than a single process. Spawned workers inherit this environment.
+        os.environ.update(XLA_FLAGS="--xla_cpu_multi_thread_eigen=false intra_op_parallelism_threads=1",
+                          OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", MKL_NUM_THREADS="1")
         with ProcessPoolExecutor(workers, mp_context=multiprocessing.get_context("spawn"),
                                  initializer=_init_worker, initargs=(state, dict(hierarchy.SETTINGS))) as pool:
             outs = list(pool.map(_evaluate_race, metas))
