@@ -6,12 +6,12 @@
    19,
    37,
    27,
-   78,
-   72,
+   66,
+   84,
    58,
-   42,
-   68,
-   72,
+   43,
+   66,
+   73,
    60
   ]
  },
@@ -166,7 +166,7 @@
   "The recommended stop count differed from what most top-10 finishers did in 36 races (e.g. 2023 Saudi Arabian Grand Prix, 2023 Australian Grand Prix, 2023 Belgian Grand Prix, 2023 Japanese Grand Prix, 2023 Qatar Grand Prix, 2023 United States Grand Prix, 2023 S\u00e3o Paulo Grand Prix, 2023 Las Vegas Grand Prix).",
   "The LightGBM challenger predicts within-stint lap-time change more accurately (MAE 0.948 s vs 1.030 s), but it has no explicit tyre curve, so the Bayesian tyre model is used for simulation.",
   "The Bayesian tyre model does not beat the linear baseline on held-out lap-time change (MAE 1.030 s vs 1.018 s): within-stint change is small next to lap-to-lap noise.",
-  "Long stints wear less than the model expects: at tyre ages 30-45 laps it predicts 1.57 s of wear against 0.83 s measured. That fits drivers saving tyres on long stints, or teams only running long stints on tyres that are lasting, but the stint-length effect the model estimates could not be separated from zero.",
+  "Long stints wear less than the model expects: 30-45 laps into a stint it predicts 1.57 s of wear against 0.83 s measured. That fits drivers saving tyres on long stints, or teams only running long stints on tyres that are lasting, but the stint-length effect the model estimates could not be separated from zero.",
   "The simulated race-time range is slightly too wide: 85.2% of actual race times fell inside p10-p90, where a calibrated model would hold 80% (target band 75-85%).",
   "Real race times were slower than the simulated median for 56% of drivers, so the simulator is slightly optimistic about race pace.",
   "Fuel effect and cliff breakpoints are estimated once per era on all races, so held-out races share those two quantities with training (mild optimism).",
@@ -2551,7 +2551,7 @@
      "SOFT"
     ],
     "label": "H-S",
-    "mean": 5060.503,
+    "mean": 5060.785,
     "pit_laps": [
      28
     ],
@@ -16489,7 +16489,7 @@
      "SOFT"
     ],
     "label": "M-S-S",
-    "mean": 5012.188,
+    "mean": 5012.387,
     "pit_laps": [
      17,
      38
@@ -16713,7 +16713,7 @@
      "SOFT"
     ],
     "label": "H-S",
-    "mean": 5665.743,
+    "mean": 5666.311,
     "pit_laps": [
      28
     ],
@@ -16930,7 +16930,7 @@
      "SOFT"
     ],
     "label": "M-S",
-    "mean": 5308.403,
+    "mean": 5309.087,
     "pit_laps": [
      28
     ],
@@ -17147,7 +17147,7 @@
      "MEDIUM"
     ],
     "label": "S-M",
-    "mean": 5571.375,
+    "mean": 5571.832,
     "pit_laps": [
      30
     ],
@@ -17376,7 +17376,7 @@
      "SOFT"
     ],
     "label": "M-S",
-    "mean": 5468.168,
+    "mean": 5468.407,
     "pit_laps": [
      32
     ],
@@ -17701,7 +17701,7 @@
      "MEDIUM"
     ],
     "label": "S-M",
-    "mean": 6378.188,
+    "mean": 6378.255,
     "pit_laps": [
      42
     ],
@@ -17997,7 +17997,7 @@
      "MEDIUM"
     ],
     "label": "M-H-M",
-    "mean": 5492.873,
+    "mean": 5493.129,
     "pit_laps": [
      23,
      42
@@ -18288,7 +18288,7 @@
      "SOFT"
     ],
     "label": "S-M-S",
-    "mean": 5117.045,
+    "mean": 5117.497,
     "pit_laps": [
      24,
      47
@@ -18578,7 +18578,7 @@
      "HARD"
     ],
     "label": "M-H",
-    "mean": 5196.015,
+    "mean": 5196.511,
     "pit_laps": [
      29
     ],
@@ -18813,7 +18813,7 @@
      "SOFT"
     ],
     "label": "H-S",
-    "mean": 5244.816,
+    "mean": 5245.361,
     "pit_laps": [
      21
     ],
@@ -19103,7 +19103,7 @@
      "SOFT"
     ],
     "label": "S-M-S",
-    "mean": 5976.169,
+    "mean": 5975.934,
     "pit_laps": [
      24,
      45
@@ -19442,7 +19442,7 @@
      "HARD"
     ],
     "label": "S-S-H",
-    "mean": 5547.112,
+    "mean": 5547.393,
     "pit_laps": [
      24,
      48
@@ -19672,7 +19672,7 @@
      "MEDIUM"
     ],
     "label": "S-M",
-    "mean": 4613.417,
+    "mean": 4613.896,
     "pit_laps": [
      31
     ],
@@ -19895,7 +19895,7 @@
      "HARD"
     ],
     "label": "S-H",
-    "mean": 5750.701,
+    "mean": 5750.786,
     "pit_laps": [
      20
     ],
@@ -20118,7 +20118,7 @@
      "SOFT"
     ],
     "label": "M-S",
-    "mean": 5945.252,
+    "mean": 5945.505,
     "pit_laps": [
      25
     ],
@@ -20461,7 +20461,7 @@
      "SOFT"
     ],
     "label": "H-S",
-    "mean": 6375.252,
+    "mean": 6373.156,
     "pit_laps": [
      28
     ],
@@ -20696,7 +20696,7 @@
      "MEDIUM"
     ],
     "label": "S-M",
-    "mean": 6167.244,
+    "mean": 6167.504,
     "pit_laps": [
      31
     ],
@@ -20931,7 +20931,7 @@
      "HARD"
     ],
     "label": "S-H",
-    "mean": 5725.173,
+    "mean": 5725.535,
     "pit_laps": [
      28
     ],
@@ -21238,7 +21238,7 @@
      "MEDIUM"
     ],
     "label": "S-M",
-    "mean": 5907.319,
+    "mean": 5907.709,
     "pit_laps": [
      36
     ],
@@ -21455,7 +21455,7 @@
      "MEDIUM"
     ],
     "label": "S-M",
-    "mean": 5272.989,
+    "mean": 5273.134,
     "pit_laps": [
      26
     ],
@@ -21733,7 +21733,7 @@
      "HARD"
     ],
     "label": "M-M-H",
-    "mean": 5172.393,
+    "mean": 5172.777,
     "pit_laps": [
      22,
      44

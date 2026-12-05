@@ -147,6 +147,10 @@ Every race is held out in turn (leave-one-race-out). The model is refitted witho
 The tyre model is compared with three alternatives: predict no change, a single linear wear rate per compound
 and era, and a LightGBM model on the same features (a flexible challenger with no explicit tyre curve).
 
+A circuit raced only once in an era (every 2026 circuit) has no data left when its race is held out. Its
+tyre curve then comes from the era and grade averages, and its lap-noise level from the era's pooled level in
+the held-out model, so the width of its simulated range owes nothing to the race being scored.
+
 Two quantities are not fully held out: the fuel effect and the cliff breakpoints are fitted once per era on all
 races, and circuit facts (pit loss, safety-car rate) include the held-out race. Both make the results mildly
 optimistic.
@@ -194,7 +198,7 @@ Where real race times fall in the simulated distribution (10 equal bins; a calib
 
 | Bin (share of simulations faster than the real time) | 0-10% | 10-20% | 20-30% | 30-40% | 40-50% | 50-60% | 60-70% | 70-80% | 80-90% | 90-100% |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Drivers | 19 | 37 | 27 | 78 | 72 | 58 | 42 | 68 | 72 | 60 |
+| Drivers | 19 | 37 | 27 | 66 | 84 | 58 | 43 | 66 | 73 | 60 |
 
 The ends are under-filled (too wide), and 56% of real times are slower than the simulated median (slightly
 optimistic about pace).
