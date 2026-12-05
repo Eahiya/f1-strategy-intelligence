@@ -48,7 +48,7 @@ export default function AppShell({ children }) {
   const search = params.get('era') ? `?era=${params.get('era')}` : '';
   return (
     <div className="v2">
-      <header className="sticky top-0 z-20 bg-[var(--bg)]/95 backdrop-blur border-b border-[var(--rule)]">
+      <header className="sticky top-0 z-20 bg-[var(--bg)] border-b border-[var(--rule)]">
         <div className="max-w-[1480px] mx-auto px-4 md:px-8 flex flex-wrap items-center gap-x-8 gap-y-2 pt-3 md:pt-0">
           <a href="/lab" className="display text-[22px] font-bold leading-none no-underline md:py-4">
             Pit<span className="text-[var(--red)]">wall</span>
