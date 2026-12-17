@@ -57,7 +57,7 @@ function Replay({ season, round }) {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <Verdict label="Number of stops" value={r.stop_match ? 'Matches' : 'Differs'} good={r.stop_match}
                        sub={`model ${r.recommended.stops}, most of the top ten ${r.actual_stops_mode ?? '–'}`} />
-              <Verdict label="First stop" value={r.first_stop_error == null ? '–' : `${r.first_stop_error.toFixed(0)} laps apart`}
+              <Verdict label="First stop" value={r.first_stop_error == null ? '–' : lapsApart(r.first_stop_error)}
                        sub={`model lap ${r.recommended.pit_laps[0] ?? '–'}, top-ten median lap ${r.actual_first_stop_median ?? '–'}`} />
               <Verdict label="Tyre wear error" value={r.lap_mae == null ? '–' : `${r.lap_mae.toFixed(2)} s`}
                        sub="mean absolute, per lap within a stint" />
@@ -111,6 +111,9 @@ function Replay({ season, round }) {
     </AsyncView>
   );
 }
+
+
+const lapsApart = (n) => { const k = Math.round(n); return k === 0 ? 'Same lap' : `${k} ${k === 1 ? 'lap' : 'laps'} apart`; };
 
 export default function RaceReplay() {
   const { era, erasError, retryEras } = useEra();
