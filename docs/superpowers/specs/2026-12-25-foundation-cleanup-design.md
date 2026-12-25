@@ -40,9 +40,9 @@ every later step. Create React App is unmaintained.
 ## Approaches considered
 
 - CI speed: (a) split slow tests behind a pytest marker, run fast set on every push
-  and the slow set in a parallel job; (b) pytest-xdist only; (c) both. **Pick (c)**:
-  mark the slow tests (`@pytest.mark.slow`), run fast and slow as parallel jobs, use
-  xdist in the slow job, cache pip. Branch protection does not exist, so both jobs
+  and the slow set in a parallel job; (b) pytest-xdist only; (c) both. **Picked (c), then changed to sharding**:
+  xdist on one runner made each multi-threaded fit slower (25 min). Slow tests now run in five
+  matrix shards across machines (slowest ~7 min); fast tests run in their own job (< 1 min). Branch protection does not exist, so both jobs
   simply report.
 - Frontend: (a) Vite + Vitest; (b) Next.js. **Pick (a)**: same SPA, smallest change.
 

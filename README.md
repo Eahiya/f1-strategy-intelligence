@@ -268,8 +268,9 @@ cd frontend && npm test && npm run lint
 cd frontend && BASE_URL=http://localhost:3000 node scripts/smoke.mjs   # every screen, both eras, in a real browser
 ```
 
-GitHub Actions runs four jobs in parallel on every push and pull request: the fast engine tests, the slow ones
-(model fits and backtests), the frontend lint, tests and build, and the browser smoke test against a local API.
+GitHub Actions runs on every push and pull request, all jobs in parallel: the fast engine tests (under a minute),
+the model fits and backtests split across five machines (about 7 minutes), the frontend lint, tests and build, and
+the browser smoke test against a local API.
 
 ## Deployment
 
