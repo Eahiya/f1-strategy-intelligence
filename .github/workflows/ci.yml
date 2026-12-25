@@ -28,8 +28,24 @@ jobs:
         run: pytest strategy_engine/tests -q -m "not slow" --durations=10
 
   engine-slow:
-    name: Engine tests (model fits and backtests)
+    name: Engine tests (${{ matrix.shard.name }})
     runs-on: ubuntu-latest
+    # Model fits already use every core, so slow tests are split across machines rather than processes.
+    # Each shard is defined by what it leaves out, so every slow test runs in exactly one of them.
+    strategy:
+      fail-fast: false
+      matrix:
+        shard:
+          - name: backtest
+            args: strategy_engine/tests/test_backtest.py --deselect strategy_engine/tests/test_backtest.py::test_parallel_folds_match_sequential
+          - name: parallel backtest
+            args: strategy_engine/tests/test_backtest.py::test_parallel_folds_match_sequential
+          - name: hold-out fits
+            args: strategy_engine/tests/test_degradation.py -k "unidentified_race_offset or exclude_session or held_out_race or fold_without"
+          - name: tyre fits
+            args: strategy_engine/tests/test_degradation.py -k "not (unidentified_race_offset or exclude_session or held_out_race or fold_without)"
+          - name: API, hierarchy and pipeline
+            args: strategy_engine/tests/ --ignore=strategy_engine/tests/test_backtest.py --ignore=strategy_engine/tests/test_degradation.py
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -37,10 +53,10 @@ jobs:
           python-version: '3.12'
           cache: pip
           cache-dependency-path: backend/requirements-fit.txt
-      - run: pip install -r backend/requirements-fit.txt pytest-xdist==3.8.0
-      - name: Fits and backtests, spread over the runner's cores
+      - run: pip install -r backend/requirements-fit.txt
+      - name: Slow tests in this shard
         working-directory: backend
-        run: pytest strategy_engine/tests -q -m slow -n auto --dist loadgroup --durations=10
+        run: python -m pytest ${{ matrix.shard.args }} -q -m slow --durations=10
 
   frontend:
     name: Frontend lint, tests and build
