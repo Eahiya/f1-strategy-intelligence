@@ -123,3 +123,21 @@ def tiny_model(b1=0.05, b2=0.2, bp=20, offsets=None, resid=0.0, n_boot=10, label
                              "allocation": allocation,
                              "max_stint": max_stint or {"SOFT": 25, "MEDIUM": 35, "HARD": 45}, "min_stint": 5}}}
     return model, facts
+
+
+# Tests run in two CI jobs: `-m "not slow"` (seconds) and `-m slow` (model fits and backtests, minutes).
+# Tests that share an expensive module fixture are marked here and kept on one xdist worker, so the
+# fixture is built once.
+SHARED_SLOW_FIXTURES = {"client": "api-pipeline", "result": "backtest-result"}
+
+
+def pytest_configure(config):
+    config.addinivalue_line("markers", "slow: fits a model or runs a backtest (minutes); CI runs these in their own job")
+
+
+def pytest_collection_modifyitems(config, items):
+    for item in items:
+        for name, group in SHARED_SLOW_FIXTURES.items():
+            if name in getattr(item, "fixturenames", ()):
+                item.add_marker(pytest.mark.slow)
+                item.add_marker(pytest.mark.xdist_group(group))

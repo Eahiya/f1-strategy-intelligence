@@ -3,7 +3,7 @@
 **Formula 1 race strategy, simulated from real lap data.**
 
 [![Live app](https://img.shields.io/badge/live-f1--strategy--platform.vercel.app-e10600)](https://f1-strategy-platform.vercel.app)
-[![Strategy engine tests](https://github.com/Eahiya/f1-strategy-intelligence/actions/workflows/engine.yml/badge.svg)](https://github.com/Eahiya/f1-strategy-intelligence/actions/workflows/engine.yml)
+[![CI](https://github.com/Eahiya/f1-strategy-intelligence/actions/workflows/ci.yml/badge.svg)](https://github.com/Eahiya/f1-strategy-intelligence/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Python 3.12](https://img.shields.io/badge/python-3.12-3776ab)
 ![React 18](https://img.shields.io/badge/react-18-61dafb)
@@ -152,8 +152,8 @@ hiding it.
 |---|---|
 | Modelling | Python 3.12, NumPy, pandas, JAX + NumPyro (Bayesian hierarchy), LightGBM (challenger model) |
 | API | FastAPI, Pydantic |
-| Frontend | React 18, React Router, Tailwind CSS, Recharts, SVG circuit maps |
-| Testing | pytest, Jest, Playwright smoke test |
+| Frontend | React 18, Vite, React Router, Tailwind CSS, Recharts, SVG circuit maps |
+| Testing | pytest, Vitest, ESLint, Playwright smoke test |
 | Hosting | Vercel (Python runtime for the API, static build for the app), GitHub Actions CI |
 
 ## Getting started
@@ -170,7 +170,7 @@ The fitted models are committed in `backend/strategy_engine/artifacts/`, so noth
 ```bash
 cd backend
 python3.12 -m venv venv
-venv/bin/pip install "fastapi>=0.115" "pydantic>=2.6" "numpy>=1.26" "pandas>=2.2" "pyarrow>=23.0.1" uvicorn
+venv/bin/pip install -r requirements.txt
 venv/bin/uvicorn strategy_engine.serve:app --port 8000
 ```
 
@@ -182,7 +182,7 @@ npm install
 REACT_APP_API_URL=http://localhost:8000 npm start
 ```
 
-Then open http://localhost:3000.
+Then open http://localhost:3000. `npm run build` writes the production build to `frontend/build/`.
 
 ### Rebuild the models from scratch (optional)
 
@@ -245,36 +245,38 @@ backend/strategy_engine/
 frontend/src/v2/
 ├── pages/       # Strategy Lab, Tyre Model, Race Replay, Model Report
 ├── components/  # Charts, stint bars, the simulated race and track map
-└── *.js         # API client and pure helpers, with Jest tests
+└── *.js         # API client and pure helpers, with Vitest tests
 docs/
 ├── METHODOLOGY.md   # Full method and results
 └── screenshots/
 ```
 
-Other top-level folders (`backend/app`, `nginx`, `monitoring`, `notebooks`) and [docs/archive](docs/archive)
-are from earlier versions of the project. The live app does not use them.
+[docs/archive](docs/archive) holds design notes from earlier versions of the project.
 
 ## Testing
 
 ```bash
-cd backend && venv/bin/pytest strategy_engine/tests       # engine tests (needs requirements-fit.txt)
+cd backend && venv/bin/pytest strategy_engine/tests -m "not slow"   # fast engine tests, about a minute
+cd backend && venv/bin/pytest strategy_engine/tests                # everything, including fits and backtests
 ```
 
 ```bash
-cd frontend && CI=true npx react-scripts test --watchAll=false
+cd frontend && npm test && npm run lint
 ```
 
 ```bash
 cd frontend && BASE_URL=http://localhost:3000 node scripts/smoke.mjs   # every screen, both eras, in a real browser
 ```
 
-GitHub Actions runs the engine tests and the frontend build on every push that touches them.
+GitHub Actions runs four jobs in parallel on every push and pull request: the fast engine tests, the slow ones
+(model fits and backtests), the frontend lint, tests and build, and the browser smoke test against a local API.
 
 ## Deployment
 
 - **API:** runs on Vercel's Python runtime from `backend/`. `pyproject.toml` names `strategy_engine.serve:app`
   and installs only the five packages it needs.
-- **App:** the React app is a separate Vercel project, pointed at the API with `REACT_APP_API_URL`.
+- **App:** the Vite build of the React app is a separate Vercel project, pointed at the API with `REACT_APP_API_URL`.
+- **Elsewhere:** `backend/Procfile` and `requirements.txt` run the same API with uvicorn on hosts such as Railway.
 - **Releases:** both deploy from `main`.
 
 ## Data sources and acknowledgements

@@ -1,5 +1,6 @@
 import numpy as np
 import pandas as pd
+import pytest
 
 from strategy_engine.data.circuits import circuit_facts
 from strategy_engine.model.degradation import fit_model
@@ -18,6 +19,7 @@ def test_fuel_effect_recovered():
     assert abs(estimate_fuel_effect(laps) - 0.06) < 0.01
 
 
+@pytest.mark.slow
 def test_deg_params_recovered():
     m = fit(make_lap_table(n_races=8))
     p = m["circuits"]["2023-2025"]["monza"]["MEDIUM"]
@@ -27,6 +29,7 @@ def test_deg_params_recovered():
     assert abs(m["fuel_s_per_lap"]["2023-2025"] - 0.06) < 0.01
 
 
+@pytest.mark.slow
 def test_sparse_circuit_falls_back_to_pooled():
     base = {"MEDIUM": dict(offset=0, b1=0.05, b2=0.2, breakpoint=20),
             "HARD": dict(offset=0.6, b1=0.03, b2=0.1, breakpoint=30)}
@@ -48,6 +51,7 @@ def test_sparse_circuit_falls_back_to_pooled():
     assert compound_params(m, {"allocation": None}, "2023-2025", "z", "SOFT") == g
 
 
+@pytest.mark.slow
 def test_exclude_session_removes_race():
     laps = make_lap_table(n_races=4)
     full = fit(laps)["circuits"]["2023-2025"]["monza"]["MEDIUM"]["n_stints"]
@@ -55,12 +59,14 @@ def test_exclude_session_removes_race():
     assert excl < full
 
 
+@pytest.mark.slow
 def test_bootstrap_shape():
     m = fit(make_lap_table(n_races=3), n_boot=15)
     assert len(m["bootstrap"]["2023-2025"]["monza"]["MEDIUM"]) == 15
     assert len(m["bootstrap"]["2023-2025"]["monza"]["MEDIUM"][0]) == 3
 
 
+@pytest.mark.slow
 def test_rare_grade_falls_back_to_its_label():
     common = make_lap_table(n_races=6)
     common["grade"] = common.compound.map({"MEDIUM": "C3", "HARD": "C2"})
@@ -99,6 +105,7 @@ def test_slopes_are_within_stint_when_stint_levels_shift():
     assert abs(fit.params["HARD"]["b1"] - 0.03) < 0.005
 
 
+@pytest.mark.slow
 def test_single_short_stint_does_not_set_compound_slope():
     laps = make_lap_table(n_races=6)
     # One driver in one race bolts on softs for the last 4 laps; traffic makes them look terrible.
@@ -119,6 +126,7 @@ def _with_warmup(laps, warm):
     return laps
 
 
+@pytest.mark.slow
 def test_warmup_on_first_flying_lap_is_estimated():
     from strategy_engine.model.linear import fit_race
     from strategy_engine.model.degradation import _clean
@@ -153,6 +161,7 @@ def _z_soft_laps():
     return pd.concat(races + [z], ignore_index=True)
 
 
+@pytest.mark.slow
 def test_noisy_single_race_circuit_now_has_its_own_shrunk_curve():
     laps = _z_soft_laps()
     m = fit_model(laps, circuit_facts(laps, None), n_boot=3)
@@ -163,6 +172,7 @@ def test_noisy_single_race_circuit_now_has_its_own_shrunk_curve():
     assert "MEDIUM" in m["circuits"]["2023-2025"]["monza"]
 
 
+@pytest.mark.slow
 def test_fold_without_circuits_only_race_falls_back():
     from strategy_engine.sim.simulator import compound_params
     laps = _z_soft_laps()
@@ -173,6 +183,7 @@ def test_fold_without_circuits_only_race_falls_back():
     assert p is not None and all(np.isfinite(p[k]) for k in ("offset", "b1", "b2"))
 
 
+@pytest.mark.slow
 def test_bootstrap_rows_are_predictive_draws():
     m = fit(make_lap_table(n_races=6), n_boot=25)
     rows = np.asarray(m["bootstrap"]["2023-2025"]["monza"]["MEDIUM"])
@@ -204,6 +215,7 @@ def test_compound_offset_is_not_reported_when_no_driver_ran_two_compounds():
     assert fit.params["MEDIUM"]["offset_valid"] is True
 
 
+@pytest.mark.slow
 def test_unidentified_race_offset_does_not_reach_the_circuit_curve():
     laps = make_lap_table(n_races=6)
     bad = _one_compound_per_driver(laps[laps.session_key == laps.session_key.min()])
@@ -214,6 +226,7 @@ def test_unidentified_race_offset_does_not_reach_the_circuit_curve():
     assert abs(hard["offset"] - truth["offset"]) < 0.3
 
 
+@pytest.mark.slow
 def test_unidentified_race_offset_does_not_reach_the_bootstrap_draws():
     from strategy_engine.model.degradation import PARAMS
     laps = make_lap_table(n_races=6)
@@ -231,6 +244,7 @@ def test_unidentified_race_offset_does_not_reach_the_bootstrap_draws():
     assert max(abs(x - hard["offset"]) for x in draws) < 1.0
 
 
+@pytest.mark.slow
 def test_held_out_race_does_not_reach_management_or_lap_noise():
     """As in the backtest: one shared cache, the held-out race excluded. Scrambling that race's laps must not move
     the tyre-management estimate or the lap-noise persistence used to predict it."""
@@ -247,6 +261,7 @@ def test_held_out_race_does_not_reach_management_or_lap_noise():
     assert a["noise_ar1"] == b["noise_ar1"]
 
 
+@pytest.mark.slow
 def test_tyres_never_get_faster_with_age_in_any_draw():
     """A tyre that barely wears, measured noisily, must not be drawn as one that gets quicker as it ages:
     every draw and every curve keeps wear at or above zero, before and after the cliff."""

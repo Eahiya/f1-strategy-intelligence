@@ -1,6 +1,7 @@
 import json
 
 import pandas as pd
+import pytest
 
 from strategy_engine import pipeline
 from strategy_engine.tests.conftest import make_raw_race
@@ -39,6 +40,7 @@ def clients():
     return lambda name: fakes[name]
 
 
+@pytest.mark.slow
 def test_pipeline_end_to_end_on_fake_client(tmp_path):
     pipeline.run(["ingest", "build", "fit"], [2024], client_factory=clients(), artifact_dir=tmp_path,
                  n_boot=10)
