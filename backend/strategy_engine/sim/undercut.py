@@ -1,0 +1,90 @@
+"""Two cars, one place: does pitting first (the undercut) or staying out (the overcut) win it?
+
+From the line before `lap`, car A runs gap_s behind car D. Each car runs its tyres to its stop, then a new set,
+with lap times from the circuit's tyre model (the same draws for both cars: they race on the same track), its
+own pace offset and its own persistent lap noise. Safety cars are not included: this is the green-flag
+question. After both stops, whoever leads has the place unless the car behind passes on track: within a
+second, it tries each lap with the circuit's passing odds; otherwise it is held up 0.3 s behind.
+"""
+from dataclasses import dataclass
+
+import numpy as np
+
+from strategy_engine.sim.simulator import SimContext, ar1_noise
+
+ATTACK_S = 1.0       # within this, the car behind can try to pass
+HELD_S = 0.3         # how close a car that cannot pass sits behind
+
+
+@dataclass(frozen=True)
+class Car:
+    compound: str     # tyres on now
+    age: int          # their age on `lap`
+    next: str         # tyres fitted at the stop
+    pit_lap: int      # the in-lap
+    pace: float = 0.0  # s/lap added to this car (negative: quicker)
+
+
+@dataclass(frozen=True)
+class Passing:
+    """Chance per lap that a car within ATTACK_S passes: logistic in its pace advantage (s/lap) and the gap."""
+    intercept: float
+    slope: float
+    gap: float
+
+    def chance(self, advantage, gap):
+        return 1.0 / (1.0 + np.exp(-(self.intercept + self.slope * advantage + self.gap * gap)))
+
+
+def _lap_times(car: Car, lap: int, R: int, ctx: SimContext, idx: np.ndarray, noise: np.ndarray):
+    """(expected, actual) lap times from `lap` to the flag, without base pace and fuel (both cars share them)."""
+    t = np.arange(lap, R + 1)
+    old = t <= car.pit_lap
+    age = np.where(old, car.age + (t - lap), t - car.pit_lap - 1).astype(float)
+    out = np.zeros((len(idx), len(t)))
+    for comp, on in ((car.compound, old), (car.next, ~old)):
+        if not on.any():
+            continue
+        p = ctx.params[comp]
+        if comp in ctx.boot:
+            b = ctx.boot[comp][idx % len(ctx.boot[comp])]
+            off, b1, b2 = b[:, :1], b[:, 1:2], b[:, 2:3]
+        else:
+            off, b1, b2 = (np.full((len(idx), 1), float(p[k])) for k in ("offset", "b1", "b2"))
+        a = age[on][None, :]
+        out[:, on] = off + b1 * a + b2 * np.maximum(0.0, a - float(p["breakpoint"]))
+    out[:, (~old) & (age == 1)] += ctx.warmup_s
+    out[:, t == car.pit_lap] += ctx.pit_loss_s
+    out += car.pace
+    return out, out + ctx.resid_sd * noise
+
+
+def two_car(ctx: SimContext, a: Car, d: Car, gap_s: float, lap: int, passing: Passing, seed: int = 0) -> dict:
+    R, n = ctx.race_laps, ctx.n
+    last_stop = max(a.pit_lap, d.pit_lap)
+    if min(a.pit_lap, d.pit_lap) < lap or last_stop + 1 > R - 1:
+        raise ValueError(f"both stops must fall between lap {lap} and lap {R - 2}")
+    for comp in {a.compound, a.next, d.compound, d.next}:
+        if comp not in ctx.params:
+            raise ValueError(f"no {comp.lower()} tyre data at this circuit")
+    rng = np.random.default_rng(seed)
+    n_boot = max([len(b) for b in ctx.boot.values()] or [1])
+    idx = rng.integers(0, n_boot, n)
+    noise = [ar1_noise(rng.standard_normal((n, R - lap + 1)), ctx.ar1) for _ in range(2)]
+    ea, ta = _lap_times(a, lap, R, ctx, idx, noise[0])
+    ed, td = _lap_times(d, lap, R, ctx, idx, noise[1])
+
+    j = last_stop + 1 - lap                       # column of the later car's out-lap
+    G = gap_s + ta[:, :j + 1].sum(axis=1) - td[:, :j + 1].sum(axis=1)   # > 0: A behind
+    ahead_after = G < 0
+    margin = -G
+    for k in range(j + 1, R - lap + 1):           # racing to the flag
+        a_behind = G > 0
+        adv = np.where(a_behind, ed[:, k] - ea[:, k], ea[:, k] - ed[:, k])
+        passed = (np.abs(G) < ATTACK_S) & (rng.random(n) < passing.chance(adv, np.abs(G)))
+        new = G + ta[:, k] - td[:, k]
+        G = np.where(a_behind, np.where(passed, -HELD_S, np.maximum(new, HELD_S)),
+                     np.where(passed, HELD_S, np.minimum(new, -HELD_S)))
+    q = np.percentile(margin, [10, 50, 90])
+    return {"ahead_after_stops": round(float(ahead_after.mean()), 4), "ahead_at_flag": round(float((G < 0).mean()), 4),
+            "margin_s": {"p10": round(float(q[0]), 2), "p50": round(float(q[1]), 2), "p90": round(float(q[2]), 2)}}
