@@ -49,6 +49,10 @@ what teams actually did in races it never saw.
 - **What if.** Change the safety-car rate or the pit-stop time loss, and every plan is simulated again.
 - **Try your own plan.** Build a strategy stint by stint and run it through the same simulated races as the
   recommendation, so the comparison is like-for-like.
+- **Head-to-head.** Pick any two plans, or your own against one, and see how often each finishes ahead on the same
+  2,000 races, the typical margin, the race-by-race spread, and how a safety car changes it.
+- **Share a scenario.** The address keeps every setting: what-if values, your plan, the head-to-head pair and the
+  simulated race on screen. **Copy link** copies it, and the link opens on exactly that view.
 
 **Tyre Model**
 - Shows fitted wear curves for each compound at each circuit, with 80% bands and the clean laps behind them.
@@ -215,6 +219,7 @@ Base path: `/api/v2`. All responses are JSON.
 | GET | `/circuits/{circuit}/track` | The circuit outline as SVG points |
 | POST | `/strategy/optimize` | Every plan ranked, with race-time distributions, average lap times and a plain-language explanation |
 | POST | `/strategy/simulate` | Results for one plan you define |
+| POST | `/strategy/compare` | Two plans on the same races: share won, margin percentiles and histogram, with and without a safety car |
 | POST | `/strategy/sample-race` | One simulated race lap by lap: lap times, safety cars, and each pit stop with the reason it moved |
 | GET | `/races?era=` | Past races available for replay |
 | GET | `/races/{season}/{round}/replay` | The held-out plan against the top ten's actual strategies |

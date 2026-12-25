@@ -30,6 +30,7 @@ export const getDegradation = (era, id) => request(`/circuits/${id}/degradation$
 export const getTrack = (id) => request(`/circuits/${id}/track`);
 export const optimize = (body) => request('/strategy/optimize', { method: 'POST', body: JSON.stringify(body) });
 export const simulateStrategy = (body) => request('/strategy/simulate', { method: 'POST', body: JSON.stringify(body) });
+export const comparePlans = (body) => request('/strategy/compare', { method: 'POST', body: JSON.stringify(body) });
 export const sampleRace = (body) => request('/strategy/sample-race', { method: 'POST', body: JSON.stringify(body) });
 export const getRaces = (era) => request(`/races${qs({ era })}`);
 export const getReplay = (season, round) => request(`/races/${season}/${round}/replay`);

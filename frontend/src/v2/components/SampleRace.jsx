@@ -153,11 +153,15 @@ const Standings = memo(function Standings({ plans, lap, raceLaps }) {
 });
 
 /** One of the 2,000 simulated races, played on the real circuit for the best plan and its two nearest rivals. */
-export default function SampleRace({ era, circuit, ranked, overrides }) {
+export default function SampleRace({ era, circuit, ranked, overrides, race: chosen, onRace }) {
   const plans = useMemo(() => samplePlans(ranked).map((r) => ({ compounds: r.compounds, pit_laps: r.pit_laps })),
                         [ranked]);
   const plansKey = JSON.stringify(plans);
-  const [race, setRace] = useState(randomRace);
+  // The race on screen is part of the shareable link; with none chosen yet, draw one and record it.
+  const [drawn] = useState(randomRace);
+  const race = chosen ?? drawn;
+  useEffect(() => { if (chosen == null) onRace(drawn, { replace: true }); }, [chosen, drawn]); // eslint-disable-line react-hooks/exhaustive-deps
+  const setRace = (r) => onRace(r);
   const state = useAsync(() => sampleRace({ era, circuit, plans, race, ...overrides }),
                          [era, circuit, plansKey, race, overrides]);
   const d = state.data;

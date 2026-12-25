@@ -1,5 +1,6 @@
 import React from 'react';
 import { NavLink, useSearchParams } from 'react-router-dom';
+import { clearScenario } from '../scenario';
 import { getEras, useAsync } from '../api';
 
 const NAV = [
@@ -16,7 +17,7 @@ export function useEra() {
   const eras = useAsync(() => getEras(), []);
   const era = params.get('era') || eras.data?.default || null;
   const setEra = (e) => {
-    const next = new URLSearchParams(params);
+    const next = clearScenario(params);   // a what-if or plan for one era need not fit the other
     next.set('era', e);
     setParams(next);
   };

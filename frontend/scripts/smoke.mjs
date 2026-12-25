@@ -12,7 +12,9 @@ const BAD = /\bNaN\b|\bundefined\b|\bnull\b|Infinity/;
 
 const failures = [];
 const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: BASE });
+const page = await context.newPage();
 page.on('pageerror', (e) => failures.push(`page error: ${e.message}`));
 
 for (const era of ERAS) {
@@ -48,7 +50,9 @@ await navigate('/lab?era=2023-2025&circuit=spa-francorchamps');
 await page.getByRole('button', { name: 'Simulate plan' }).click();
 await settle();
 if (await page.locator('[role="alert"]').count()) {
-  failures.push(`own plan after a circuit change: ${await page.locator('[role="alert"]').first().innerText()}`);
+  const laps = await page.locator('input[type="number"]').evaluateAll((els) => els.map((e) => e.value));
+  failures.push(`own plan after a circuit change: ${await page.locator('[role="alert"]').first().innerText()} `
+    + `(at ${page.url()}, pit laps ${laps})`);
 }
 console.log('checked own plan resets on a circuit change');
 
@@ -118,8 +122,44 @@ if (!(await page.getByText('Calibration by decile').count())) failures.push('rep
 if (!(await page.getByText('Wear error by stint age').count())) failures.push('report: no wear-error-by-age table');
 console.log('checked report diagnostics');
 
+// A shared link restores the whole scenario; the head-to-head pair is recorded and survives a reload; the copy
+// button copies this scenario; another circuit starts clean.
+const SHARED = `${BASE}/lab?era=2023-2025&circuit=miami&sc=2.5&pit=24&plan=M21-H&race=126`;
+await page.goto(SHARED, { waitUntil: 'networkidle', timeout: 120000 });
+await settle();
+const sliders = await page.locator('input[type="range"]').evaluateAll((els) => els.map((e) => e.value));
+if (!(sliders.includes('2.5') && sliders.includes('24'))) failures.push(`shared link: sliders show ${sliders}`);
+if ((await page.locator('input[type="number"]').first().inputValue()) !== '21') failures.push('shared link: own plan not restored');
+if (!(await page.getByText('Race 127 of 2,000').count())) failures.push('shared link: simulated race 127 not shown');
+const h2h = page.locator('[data-testid="h2h-result"]');
+await h2h.waitFor({ timeout: 60000 }).catch(() => failures.push('head-to-head: no result'));
+if (!/finishes ahead in \d+% of 2,000 races/.test(await h2h.innerText().catch(() => ''))) failures.push('head-to-head: no win rate');
+if (!(await page.locator('select[aria-labelledby="h2h-a"] option', { hasText: 'Your plan:' }).count())) {
+  failures.push('head-to-head: your plan is not offered');
+}
+const pickB = page.locator('select[aria-labelledby="h2h-b"]');
+const third = await pickB.locator('option').nth(2).getAttribute('value');
+await pickB.selectOption(third);
+await settle();
+const vs = new URL(page.url()).searchParams.get('vs');
+if (!vs || !vs.endsWith(`~${third}`)) failures.push(`head-to-head: pair not in the link (vs=${vs})`);
+await page.reload({ waitUntil: 'networkidle', timeout: 120000 });
+await settle();
+if ((await pickB.inputValue()) !== third) failures.push('head-to-head: pair lost on reload');
+await page.getByRole('button', { name: 'Copy link to this scenario' }).click();
+const copied = await page.evaluate(() => navigator.clipboard.readText()).catch(() => '');
+const cp = new URL(copied || 'http://x/');
+if (cp.searchParams.get('circuit') !== 'miami' || cp.searchParams.get('vs') !== vs || cp.searchParams.get('race') !== '126') {
+  failures.push(`copy link: copied "${copied}"`);
+}
+await page.getByRole('option', { name: /Belgian Grand Prix/ }).click();
+await settle();
+const left = [...new URL(page.url()).searchParams.keys()].filter((k) => ['sc', 'pit', 'plan', 'vs'].includes(k));
+if (left.length) failures.push(`circuit change kept ${left.join(', ')} from the last circuit`);
+console.log('checked shared scenario links and head-to-head');
+
 await page.goto(`${BASE}/legacy`, { waitUntil: 'networkidle' });
-if (!page.url().endsWith('/lab')) failures.push(`/legacy: expected a redirect to /lab, got ${page.url()}`);
+if (new URL(page.url()).pathname !== '/lab') failures.push(`/legacy: expected a redirect to /lab, got ${page.url()}`);
 console.log('checked /legacy redirects to /lab');
 
 await browser.close();

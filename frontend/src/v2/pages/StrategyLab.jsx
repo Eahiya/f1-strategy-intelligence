@@ -11,6 +11,9 @@ import StintBar, { stintsFromPlan } from '../components/StintBar';
 import { ErrorState, LoadingState } from '../components/States';
 import { PlanLabel, TyreGlyph } from '../components/Tyre';
 import { groupMirrors, isMirror } from '../plans';
+import { clearScenario, readScenario, writeScenario } from '../scenario';
+import HeadToHead from '../components/HeadToHead';
+import CopyLink from '../components/CopyLink';
 import { COMPOUND_NAMES, SERIES, TIE_S, TOOLTIP, formatClock, formatGap, formatPct, formatRaceTime, formatSec, planName } from '../theme';
 
 function useDebounced(value, ms) {
@@ -145,23 +148,24 @@ function OtherPlans({ data }) {
   );
 }
 
-function BuildYourOwn({ era, circuit, raceLaps, allowed, overrides }) {
-  const startPlan = () => [{ compound: allowed[1] || allowed[0], end: Math.round(raceLaps / 2) },
-                           { compound: allowed[allowed.length - 1], end: raceLaps }];
+// Remounted (keyed) for each era and circuit, so a plan typed for one race never carries over to another.
+function BuildYourOwn({ era, circuit, raceLaps, allowed, overrides, linked, onRun }) {
+  const startPlan = () => (linked
+    ? linked.compounds.map((compound, i) => ({ compound, end: i < linked.pit_laps.length ? linked.pit_laps[i] : raceLaps }))
+    : [{ compound: allowed[1] || allowed[0], end: Math.round(raceLaps / 2) },
+       { compound: allowed[allowed.length - 1], end: raceLaps }]);
   const [stints, setStints] = useState(startPlan);
   const [state, setState] = useState({ loading: false, error: null, data: null });
-  useEffect(() => {
-    setState({ loading: false, error: null, data: null });
-    setStints(startPlan());
-  }, [era, circuit]); // eslint-disable-line react-hooks/exhaustive-deps
   const update = (i, patch) => setStints((s) => s.map((x, j) => (j === i ? { ...x, ...patch } : x)));
   const run = () => {
+    const plan = { compounds: stints.map((s) => s.compound), pit_laps: stints.slice(0, -1).map((s) => Number(s.end)) };
     setState({ loading: true, error: null, data: null });
-    simulateStrategy({ era, circuit, compounds: stints.map((s) => s.compound),
-                       pit_laps: stints.slice(0, -1).map((s) => Number(s.end)), ...overrides })
-      .then((data) => setState({ loading: false, error: null, data }))
+    simulateStrategy({ era, circuit, ...plan, ...overrides })
+      .then((data) => { setState({ loading: false, error: null, data }); onRun(data); })
       .catch((error) => setState({ loading: false, error, data: null }));
   };
+  // A shared link with a plan in it opens with that plan already simulated.
+  useEffect(() => { if (linked) run(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <section className="panel p-5 md:p-6" aria-labelledby="own-title">
       <h2 id="own-title" className="section-title">Try your own plan</h2>
@@ -253,9 +257,15 @@ function WhatIf({ info, sc, pit, setSc, setPit }) {
 }
 
 function Results({ era, circuit, info }) {
-  const [sc, setSc] = useState(null);
-  const [pit, setPit] = useState(null);
-  useEffect(() => { setSc(null); setPit(null); }, [era, circuit]);
+  const [params, setParams] = useSearchParams();
+  const scen = useMemo(() => readScenario(params, info), [params, info]);
+  // Every setting is kept in the URL (replacing, not adding, history entries) so the page can be shared.
+  const record = (patch, opts = { replace: true }) => setParams((p) => writeScenario(p, patch), opts);
+  const { sc, pit } = scen;
+  const setSc = (v) => record({ sc: v });
+  const setPit = (v) => record({ pit: v });
+  const [own, setOwn] = useState(null);           // your simulated plan, offered in the head-to-head
+  useEffect(() => setOwn(null), [era, circuit]);
   const dsc = useDebounced(sc, 350);
   const dpit = useDebounced(pit, 350);
   const overrides = useMemo(() => ({
@@ -267,7 +277,10 @@ function Results({ era, circuit, info }) {
   return (
     <div className="flex flex-col gap-8">
       <header>
-        <h1 className="text-[40px] md:text-[56px] font-bold leading-[0.95]">{info.name}</h1>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <h1 className="text-[40px] md:text-[56px] font-bold leading-[0.95]">{info.name}</h1>
+          <CopyLink circuit={circuit} />
+        </div>
         <dl className="flex flex-wrap gap-x-8 gap-y-3 mt-4">
           <Fact label="Race distance">{info.race_laps} laps</Fact>
           <Fact label="Pit stop loss">{formatSec(info.pit_loss_s)}</Fact>
@@ -297,6 +310,8 @@ function Results({ era, circuit, info }) {
         <div className={`flex flex-col gap-8 transition-opacity ${state.loading ? 'opacity-60' : ''}`} aria-busy={state.loading}>
           <Recommendation data={state.data} />
           <OtherPlans data={state.data} />
+          <HeadToHead era={era} circuit={circuit} ranked={state.data.ranked} own={own} overrides={overrides}
+                      pair={scen.vs} onPair={(vs) => record({ vs })} />
           <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
             <section className="panel p-5" aria-labelledby="dist-title">
               <h2 id="dist-title" className="section-title">How the top plans finish</h2>
@@ -311,12 +326,15 @@ function Results({ era, circuit, info }) {
               <LapTrace ranked={state.data.ranked} raceLaps={state.data.race_laps} />
             </section>
           </div>
-          <SampleRace era={era} circuit={circuit} ranked={state.data.ranked} overrides={overrides} />
+          <SampleRace era={era} circuit={circuit} ranked={state.data.ranked} overrides={overrides}
+                      race={scen.race} onRace={(race, opts) => record({ race }, opts)} />
         </div>
       )}
 
       <WhatIf info={info} sc={sc} pit={pit} setSc={setSc} setPit={setPit} />
-      <BuildYourOwn era={era} circuit={circuit} raceLaps={info.race_laps} allowed={allowed} overrides={overrides} />
+      <BuildYourOwn key={`${era}/${circuit}`} era={era} circuit={circuit} raceLaps={info.race_laps} allowed={allowed}
+                    overrides={overrides} linked={scen.plan}
+                    onRun={(plan) => { setOwn(plan); record({ plan }); }} />
     </div>
   );
 }
@@ -328,7 +346,7 @@ export default function StrategyLab() {
   const list = circuits.data || [];
   const selected = list.find((c) => c.id === params.get('circuit')) || list.find((c) => c.id === 'monza') || list[0];
   const choose = (id) => {
-    const next = new URLSearchParams(params);
+    const next = clearScenario(params);   // what-ifs, plans and the race shown belong to one circuit
     next.set('circuit', id);
     setParams(next);
   };
