@@ -270,7 +270,11 @@ function Results({ era, circuit, info }) {
   const dpit = useDebounced(pit, 350);
   const overrides = useMemo(() => ({
     ...(dsc != null ? { sc_per_race: dsc } : {}), ...(dpit != null ? { pit_loss_s: dpit } : {}) }), [dsc, dpit]);
-  const state = useAsync(() => optimize({ era, circuit, ...overrides }), [era, circuit, overrides]);
+  const optimized = useAsync(() => optimize({ era, circuit, ...overrides }), [era, circuit, overrides]);
+  // While another circuit's plans load, the last ones stay on screen only if they are for this circuit: sending
+  // them to the simulated race or the head-to-head with the new circuit would ask for impossible stops.
+  const fresh = optimized.data?.circuit === circuit && optimized.data?.era === era;
+  const state = { ...optimized, data: fresh ? optimized.data : null };
   const allowed = ['SOFT', 'MEDIUM', 'HARD'].filter((c) => c in info.max_stint && (!info.allocation || c in info.allocation));
   const races = `${info.n_races} ${info.n_races === 1 ? 'race' : 'races'}`;
 

@@ -11,11 +11,15 @@ const PAGES = ['/lab', '/tires', '/replay', '/report'];
 const BAD = /\bNaN\b|\bundefined\b|\bnull\b|Infinity/;
 
 const failures = [];
+const rejected = [];   // requests the API refused: the app should never send another circuit's plans
 const browser = await chromium.launch();
 const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
 await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: BASE });
 const page = await context.newPage();
 page.on('pageerror', (e) => failures.push(`page error: ${e.message}`));
+page.on('response', (r) => {
+  if (r.status() === 422) rejected.push(`${r.url().replace(/^.*\/api\/v2/, '')} ${r.request().postData()}`);
+});
 
 for (const era of ERAS) {
   for (const path of PAGES) {
@@ -158,11 +162,29 @@ const left = [...new URL(page.url()).searchParams.keys()].filter((k) => ['sc', '
 if (left.length) failures.push(`circuit change kept ${left.join(', ')} from the last circuit`);
 console.log('checked shared scenario links and head-to-head');
 
+// The real race plays on the track map from the real lap times: Bahrain 2023 ends with the real result, and a race
+// whose timing has a long gap says so instead.
+await page.goto(`${BASE}/replay?era=2023-2025&race=2023-1`, { waitUntil: 'networkidle', timeout: 120000 });
+await settle();
+const real = page.locator('section[aria-labelledby="real-title"]');
+await real.locator('ol[aria-label="Running order"] li').nth(19).waitFor({ timeout: 60000 })
+  .catch(() => failures.push('real race: no running order for 20 cars'));
+if (!(await real.locator('svg[role="img"] circle').count())) failures.push('real race: no cars on the track map');
+await real.locator('input[type="range"]').fill('57');
+await page.waitForTimeout(500);
+const podium = (await real.locator('ol[aria-label="Running order"]').innerText()).split('\n').slice(0, 6).join(' ');
+if (!/1\s+VER\s+Winner\s+2\s+PER\s+\+12\.0 s/.test(podium)) failures.push(`real race: wrong result at the flag (${podium})`);
+await page.goto(`${BASE}/replay?era=2023-2025&race=2025-6`, { waitUntil: 'networkidle', timeout: 120000 });
+await page.locator('[data-testid="trace-unavailable"]').waitFor({ timeout: 60000 })
+  .catch(() => failures.push('real race: Miami 2025 should explain that its timing is incomplete'));
+console.log('checked the real-race replay');
+
 await page.goto(`${BASE}/legacy`, { waitUntil: 'networkidle' });
 if (new URL(page.url()).pathname !== '/lab') failures.push(`/legacy: expected a redirect to /lab, got ${page.url()}`);
 console.log('checked /legacy redirects to /lab');
 
 await browser.close();
+for (const r of rejected) failures.push(`the API refused a request the app made: ${r}`);
 if (failures.length) {
   console.error(`\n${failures.length} problem(s):\n- ${failures.join('\n- ')}`);
   process.exit(1);

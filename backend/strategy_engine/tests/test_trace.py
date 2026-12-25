@@ -85,18 +85,23 @@ def test_red_flag_stoppage_is_cut_but_the_gaps_are_kept():
 def test_pit_stops_and_stints_come_from_the_lap_record():
     comps = ["MEDIUM"] * 4 + ["HARD"] * 6
     times = [90.0] * LAPS
-    times[3] = 110.0
+    times[4] = 112.0                     # the out-lap carries most of a stop's time
     out = race_trace(race({"AAA": dict(times=times, pos=1, pits=[4], compounds=comps, team="McLaren")}), pit_loss_s=20)
     a = by_code(out)["AAA"]
     assert a["team"] == "McLaren"
-    assert a["pits"] == [{"lap": 4, "loss": 20.0}]
+    assert a["pits"] == [{"lap": 4, "wait": 22.0}]
     assert a["stints"] == [{"compound": "MEDIUM", "first": 1, "last": 4}, {"compound": "HARD", "first": 5, "last": 10}]
 
 
-def test_pit_wait_never_exceeds_most_of_the_in_lap():
-    times = [30.0] * LAPS
-    out = race_trace(race({"AAA": dict(times=times, pos=1, pits=[4])}), pit_loss_s=25)
-    assert by_code(out)["AAA"]["pits"][0]["loss"] <= 0.6 * 30.0
+def test_pit_wait_falls_back_to_the_circuit_loss_when_the_out_lap_shows_none():
+    out = race_trace(race({"AAA": dict(times=[90.0] * LAPS, pos=1, pits=[4])}), pit_loss_s=21)
+    assert by_code(out)["AAA"]["pits"] == [{"lap": 4, "wait": 21.0}]
+
+
+def test_a_car_that_pits_and_never_comes_out_has_no_wait():
+    out = race_trace(race({"AAA": dict(times=[90.0] * LAPS, pos=1), "BBB": dict(times=[91.0] * 4, pos=2, pits=[4])}),
+                     pit_loss_s=21)
+    assert by_code(out)["BBB"]["pits"] == []
 
 
 def test_laps_logged_without_a_tyre_join_the_neighbouring_stint():

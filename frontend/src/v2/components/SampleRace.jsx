@@ -1,4 +1,4 @@
-import React, { memo, useEffect, useMemo, useRef, useState } from 'react';
+import React, { memo, useEffect, useMemo, useState } from 'react';
 import { CartesianGrid, Line, LineChart, ReferenceArea, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { getTrack, sampleRace, useAsync } from '../api';
 import { cumulative, describeTrack, leaderLap, pitSentence, pointAlong, positionAt, samplePlans, seekTime, standingsAt } from '../sampleRace';
@@ -7,46 +7,10 @@ import ChartLegend from './ChartLegend';
 import StintBar, { TrackRow, stintsFromPlan } from './StintBar';
 import { ErrorState, LoadingState } from './States';
 import { PlanLabel } from './Tyre';
+import usePlayback from './usePlayback';
 
 const N_RACES = 2000;
-const MS_PER_LAP = 700; // playback speed: a 57-lap race takes about 40 s
 const randomRace = () => Math.floor(Math.random() * N_RACES);
-const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-
-/** Race clock (seconds of simulated race time) that plays once per new race, and can be paused, replayed or
- *  moved to the end of any lap. */
-function usePlayback(end, raceLaps, key) {
-  const [t, setT] = useState(end);
-  const [playing, setPlaying] = useState(false);
-  const last = useRef(null);
-  useEffect(() => {
-    if (!end) return;
-    if (reducedMotion()) { setT(end); setPlaying(false); } else { setT(0); setPlaying(true); }
-  }, [end, key]);
-  useEffect(() => {
-    if (!playing) return undefined;
-    const speed = end / (raceLaps * MS_PER_LAP);       // race seconds per real millisecond
-    let frame;
-    const tick = (now) => {
-      const dt = last.current == null ? 0 : now - last.current;
-      last.current = now;
-      setT((x) => {
-        const next = x + dt * speed;
-        if (next >= end) { setPlaying(false); return end; }
-        return next;
-      });
-      frame = requestAnimationFrame(tick);
-    };
-    frame = requestAnimationFrame(tick);
-    return () => { cancelAnimationFrame(frame); last.current = null; };
-  }, [playing, end, raceLaps]);
-  const toggle = () => {
-    if (playing) setPlaying(false);
-    else { if (t >= end) setT(0); setPlaying(true); }
-  };
-  return { t, playing, toggle, seek: (x) => { setPlaying(false); setT(x); } };
-}
-
 const TRACK_COLOUR = { SC: '#ffd12e', VSC: '#ffd12e' };
 
 /** The real circuit, with one dot per plan placed by its simulated race time. Under a safety car or VSC the

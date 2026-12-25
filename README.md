@@ -60,6 +60,10 @@ what teams actually did in races it never saw.
   measured.
 
 **Race Replay**
+- **Watch the real race.** Every car is played back on the circuit from its real lap times, in team colours,
+  with a live running order, gaps, tyres, pit stops and safety-car periods. Scrub to any lap; at the flag it notes
+  any car classified lower after a penalty or disqualification. Time stopped under a red flag is cut.
+  Miami 2025 can't be replayed: the timing feed lost laps 2 to 25.
 - For each past race, the model is refitted with that race left out and asked for a plan. Its plan is shown
   against the top ten's actual strategies, with safety-car laps marked.
 
@@ -223,6 +227,7 @@ Base path: `/api/v2`. All responses are JSON.
 | POST | `/strategy/sample-race` | One simulated race lap by lap: lap times, safety cars, and each pit stop with the reason it moved |
 | GET | `/races?era=` | Past races available for replay |
 | GET | `/races/{season}/{round}/replay` | The held-out plan against the top ten's actual strategies |
+| GET | `/races/{season}/{round}/trace` | Every car's real lap times, pit stops and tyres, for the track-map replay |
 | GET | `/model/report` | Dataset, cleaning funnel, backtest metrics and limitations |
 
 The POST endpoints take `era` and `circuit`, plus optional `sc_per_race` and `pit_loss_s` to override the

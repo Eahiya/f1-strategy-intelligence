@@ -9,7 +9,16 @@ import pandas as pd
 from strategy_engine.eval.backtest import neutralised_periods
 
 MAX_GAP_LAPS = 3        # longer stretches of missing timing can't be filled without inventing the gaps
-PIT_SHARE_MAX = 0.6     # a stop's time in the pit lane is shown at the end of the in-lap, at most this share of it
+PIT_SHARE_MAX = 0.6     # a stop's wait, at the start of the out-lap, is at most this share of that lap
+
+
+def _pit_wait(laps: list, in_lap: int, pit_loss_s: float) -> float:
+    """Seconds a car stands in the pit lane at the start of its out-lap: how much slower the in- and out-laps were
+    than the car's own laps either side, or the circuit's usual pit loss where that shows nothing."""
+    around = [laps[i] for i in range(max(0, in_lap - 4), min(len(laps), in_lap + 4)) if i not in (in_lap - 1, in_lap)]
+    excess = laps[in_lap - 1] + laps[in_lap] - 2 * float(np.median(around)) if around else 0.0
+    wait = excess if excess > 2.0 else pit_loss_s
+    return round(float(min(wait, PIT_SHARE_MAX * laps[in_lap])), 2)
 
 
 class IncompleteTiming(ValueError):
@@ -89,9 +98,8 @@ def race_trace(race: pd.DataFrame, pit_loss_s: float) -> dict:
             else:
                 retired = True
         d = race[race.driver == drv]
-        inlap = dict(zip(d.lap, d.lap_time))
-        pits = [{"lap": int(p), "loss": round(float(min(pit_loss_s, PIT_SHARE_MAX * t[int(p) - 1])), 2)}
-                for p in sorted(d.lap[d.pit_in.astype(bool)]) if int(p) <= len(t) and inlap.get(p) is not None]
+        pits = [{"lap": int(p), "wait": _pit_wait(t, int(p), pit_loss_s)}
+                for p in sorted(d.lap[d.pit_in.astype(bool)]) if int(p) < len(t)]
         pos = meta.finish_pos.get(drv)
         drivers.append({"driver": str(drv), "team": str(meta.team.get(drv)),
                         "finish_pos": None if pd.isna(pos) else int(pos),
