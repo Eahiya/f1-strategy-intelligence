@@ -84,7 +84,7 @@ console.log('checked replay safety cars');
 await page.goto(`${BASE}/lab?era=2026&circuit=lusail`, { waitUntil: 'networkidle' });
 await settle();
 if (await page.getByText('Dead heat').count()) failures.push('lab: still says "Dead heat"');
-const mirrorShown = await page.getByText('Either order').count();
+const mirrorShown = await page.getByText('Either order', { exact: true }).count();   // the top card, not a grouped pair lower down
 if (!mirrorShown && !(await page.getByText('Too close to call').count())) failures.push('lab: Lusail near-tie not called out');
 const others = await page.locator('section:has(#others-title) li').allInnerTexts();
 if (mirrorShown && others.some((t) => /\btie\b/.test(t))) failures.push('lab: the recommended plan reversed is still listed under other plans');

@@ -107,9 +107,10 @@ flowchart LR
    race reports.
 2. **Cleaning.** Opening laps, pit laps, safety-car and red-flag laps, restarts, wet running and laps in traffic
    are removed, leaving 79,411 clean laps. Stops are read from real tyre changes, not the pit-lane table.
-3. **Tyre model.** For each race, lap time = driver pace + compound offset + wear + fuel + warm-up. A tyre
-   gets a "cliff" (faster wear after some lap) only if, on races held out of the fit, it predicts wear clearly
-   better than steady wear; on the current data none does. A Bayesian hierarchical model (NumPyro) pools races into circuit curves, with Pirelli grade effects
+3. **Tyre model.** For each race, lap time = driver pace + compound offset + wear + fuel + warm-up. Each tyre
+   has a "cliff", a lap after which it wears faster. Each cliff is also checked on races held out of the fit:
+   none predicts wear clearly better than steady wear, but the cliffs are kept because the race calls are much
+   better with them (see below). A Bayesian hierarchical model (NumPyro) pools races into circuit curves, with Pirelli grade effects
    and a season-to-season spread, so its 80% bands describe the *next* race at a circuit. 2023–25 and 2026 cars
    are separate eras and are never pooled.
 4. **Simulator.** A vectorised Monte Carlo runs 2,000 races per plan. It includes:
@@ -135,14 +136,15 @@ turn, the whole model is refitted without it, and its predictions are compared w
 
 | Check | Result |
 |---|---|
-| Real race times inside the simulated 80% range | **82.7%** of 533 drivers (target 75–85%) |
-| Recommended stop count matches most of the top ten | **58%** of races (48 of 83) |
-| Recommended first stop vs the top ten's median | 7.5 laps median, 9.9 laps mean |
-| Tyre wear: error predicting lap-by-lap slowdown within a stint | 1.026 s, against 1.018 s for a linear wear rate, 1.069 s for "no wear" and 0.948 s for a LightGBM challenger |
+| Real race times inside the simulated 80% range | **81.6%** of 533 drivers (target 75–85%) |
+| Recommended stop count matches most of the top ten | **56%** of races (47 of 84) |
+| Recommended first stop vs the top ten's median | 8.5 laps median, 10.6 laps mean |
+| Tyre wear: error predicting lap-by-lap slowdown within a stint | 1.027 s, against 1.018 s for a linear wear rate, 1.069 s for "no wear" and 0.948 s for a LightGBM challenger |
 
 The race-time ranges are well calibrated. The tyre model, however, does **not** yet beat a simple linear wear rate
-on per-lap error, because it expects more wear on long stints than happens. The app reports this rather than
-hiding it.
+on per-lap error, because it expects more wear on long stints than happens. Dropping the tyre cliffs fixes that
+(1.002 s, held out), but then the simulator calls most two-stop races one-stop and its first stops land 14 laps
+from the real ones, so the cliffs stay. The app reports this rather than hiding it.
 
 ## Limitations
 

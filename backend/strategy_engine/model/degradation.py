@@ -256,8 +256,12 @@ def fit_model(laps: pd.DataFrame, facts: dict, exclude_session: Optional[int] = 
         clean = _clean(el)
         if era not in cache:
             fuel0 = estimate_fuel_effect(clean)
-            found = search_breakpoints(clean, fuel0)
-            bps, cliffs = choose_cliffs(clean, estimate_fuel_effect(clean, found), found)
+            bps = search_breakpoints(clean, fuel0)
+            # Every cliff the search finds is kept. On held-out races none predicts wear clearly better than
+            # steady wear (the report says so), but without them the simulator calls most two-stop races
+            # one-stop and its pit laps drift ~4.5 laps further from the real ones: the cliff stands in for
+            # what ends real stints (tyre saving, teams only running long on tyres that last).
+            _, cliffs = choose_cliffs(clean, estimate_fuel_effect(clean, bps), bps)
             fuel = estimate_fuel_effect(clean, bps)
             cache[era] = {"fuel": fuel, "bps": bps, "cliffs": cliffs, "fits": fit_races(clean, fuel, bps)}
         fuel, bps = cache[era]["fuel"], cache[era]["bps"]

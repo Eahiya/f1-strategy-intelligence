@@ -150,7 +150,7 @@ export default function ModelReport() {
               <h1 className="text-[40px] md:text-[56px] font-bold leading-[0.95]">How well does it work?</h1>
               <p className="muted mt-3 reading">
                 Every race is held out in turn: the model is refitted without it, then judged on that race's tyre wear,
-                stop count and pit timing. The fuel effect, and whether each tyre has a cliff, are settled on all races of an
+                stop count and pit timing. The fuel effect and where each tyre's cliff falls are settled on all races of an
                 era, so they are not fully held out.
               </p>
             </header>
