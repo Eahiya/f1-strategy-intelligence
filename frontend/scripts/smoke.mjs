@@ -11,9 +11,15 @@ const PAGES = ['/lab', '/tires', '/replay', '/report'];
 const BAD = /\bNaN\b|\bundefined\b|\bnull\b|Infinity/;
 
 const failures = [];
+const rejected = [];   // requests the API refused: the app should never send another circuit's plans
 const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: BASE });
+const page = await context.newPage();
 page.on('pageerror', (e) => failures.push(`page error: ${e.message}`));
+page.on('response', (r) => {
+  if (r.status() === 422) rejected.push(`${r.url().replace(/^.*\/api\/v2/, '')} ${r.request().postData()}`);
+});
 
 for (const era of ERAS) {
   for (const path of PAGES) {
@@ -48,7 +54,9 @@ await navigate('/lab?era=2023-2025&circuit=spa-francorchamps');
 await page.getByRole('button', { name: 'Simulate plan' }).click();
 await settle();
 if (await page.locator('[role="alert"]').count()) {
-  failures.push(`own plan after a circuit change: ${await page.locator('[role="alert"]').first().innerText()}`);
+  const laps = await page.locator('input[type="number"]').evaluateAll((els) => els.map((e) => e.value));
+  failures.push(`own plan after a circuit change: ${await page.locator('[role="alert"]').first().innerText()} `
+    + `(at ${page.url()}, pit laps ${laps})`);
 }
 console.log('checked own plan resets on a circuit change');
 
@@ -76,7 +84,7 @@ console.log('checked replay safety cars');
 await page.goto(`${BASE}/lab?era=2026&circuit=lusail`, { waitUntil: 'networkidle' });
 await settle();
 if (await page.getByText('Dead heat').count()) failures.push('lab: still says "Dead heat"');
-const mirrorShown = await page.getByText('Either order').count();
+const mirrorShown = await page.getByText('Either order', { exact: true }).count();   // the top card, not a grouped pair lower down
 if (!mirrorShown && !(await page.getByText('Too close to call').count())) failures.push('lab: Lusail near-tie not called out');
 const others = await page.locator('section:has(#others-title) li').allInnerTexts();
 if (mirrorShown && others.some((t) => /\btie\b/.test(t))) failures.push('lab: the recommended plan reversed is still listed under other plans');
@@ -118,11 +126,87 @@ if (!(await page.getByText('Calibration by decile').count())) failures.push('rep
 if (!(await page.getByText('Wear error by stint age').count())) failures.push('report: no wear-error-by-age table');
 console.log('checked report diagnostics');
 
+// A shared link restores the whole scenario; the head-to-head pair is recorded and survives a reload; the copy
+// button copies this scenario; another circuit starts clean.
+const SHARED = `${BASE}/lab?era=2023-2025&circuit=miami&sc=2.5&pit=24&plan=M21-H&race=126`;
+await page.goto(SHARED, { waitUntil: 'networkidle', timeout: 120000 });
+await settle();
+const sliders = await page.locator('input[type="range"]').evaluateAll((els) => els.map((e) => e.value));
+if (!(sliders.includes('2.5') && sliders.includes('24'))) failures.push(`shared link: sliders show ${sliders}`);
+if ((await page.locator('input[type="number"]').first().inputValue()) !== '21') failures.push('shared link: own plan not restored');
+if (!(await page.getByText('Race 127 of 2,000').count())) failures.push('shared link: simulated race 127 not shown');
+const h2h = page.locator('[data-testid="h2h-result"]');
+await h2h.waitFor({ timeout: 60000 }).catch(() => failures.push('head-to-head: no result'));
+if (!/finishes ahead in \d+% of 2,000 races/.test(await h2h.innerText().catch(() => ''))) failures.push('head-to-head: no win rate');
+if (!(await page.locator('select[aria-labelledby="h2h-a"] option', { hasText: 'Your plan:' }).count())) {
+  failures.push('head-to-head: your plan is not offered');
+}
+const pickB = page.locator('select[aria-labelledby="h2h-b"]');
+const third = await pickB.locator('option').nth(2).getAttribute('value');
+await pickB.selectOption(third);
+await settle();
+const vs = new URL(page.url()).searchParams.get('vs');
+if (!vs || !vs.endsWith(`~${third}`)) failures.push(`head-to-head: pair not in the link (vs=${vs})`);
+await page.reload({ waitUntil: 'networkidle', timeout: 120000 });
+await settle();
+if ((await pickB.inputValue()) !== third) failures.push('head-to-head: pair lost on reload');
+await page.getByRole('button', { name: 'Copy link to this scenario' }).click();
+const copied = await page.evaluate(() => navigator.clipboard.readText()).catch(() => '');
+const cp = new URL(copied || 'http://x/');
+if (cp.searchParams.get('circuit') !== 'miami' || cp.searchParams.get('vs') !== vs || cp.searchParams.get('race') !== '126') {
+  failures.push(`copy link: copied "${copied}"`);
+}
+await page.getByRole('option', { name: /Belgian Grand Prix/ }).click();
+await settle();
+const left = [...new URL(page.url()).searchParams.keys()].filter((k) => ['sc', 'pit', 'plan', 'vs'].includes(k));
+if (left.length) failures.push(`circuit change kept ${left.join(', ')} from the last circuit`);
+console.log('checked shared scenario links and head-to-head');
+
+// The real race plays on the track map from the real lap times: Bahrain 2023 ends with the real result, and a race
+// whose timing has a long gap says so instead.
+await page.goto(`${BASE}/replay?era=2023-2025&race=2023-1`, { waitUntil: 'networkidle', timeout: 120000 });
+await settle();
+const real = page.locator('section[aria-labelledby="real-title"]');
+await real.locator('ol[aria-label="Running order"] li').nth(19).waitFor({ timeout: 60000 })
+  .catch(() => failures.push('real race: no running order for 20 cars'));
+if (!(await real.locator('svg[role="img"] circle').count())) failures.push('real race: no cars on the track map');
+await real.locator('input[type="range"]').fill('57');
+await page.waitForTimeout(500);
+const podium = (await real.locator('ol[aria-label="Running order"]').innerText()).split('\n').slice(0, 6).join(' ');
+if (!/1\s+VER\s+Winner\s+2\s+PER\s+\+12\.0 s/.test(podium)) failures.push(`real race: wrong result at the flag (${podium})`);
+await page.goto(`${BASE}/replay?era=2023-2025&race=2025-6`, { waitUntil: 'networkidle', timeout: 120000 });
+await page.locator('[data-testid="trace-unavailable"]').waitFor({ timeout: 60000 })
+  .catch(() => failures.push('real race: Miami 2025 should explain that its timing is incomplete'));
+console.log('checked the real-race replay');
+
 await page.goto(`${BASE}/legacy`, { waitUntil: 'networkidle' });
-if (!page.url().endsWith('/lab')) failures.push(`/legacy: expected a redirect to /lab, got ${page.url()}`);
+if (new URL(page.url()).pathname !== '/lab') failures.push(`/legacy: expected a redirect to /lab, got ${page.url()}`);
 console.log('checked /legacy redirects to /lab');
 
+// Team pace: every team ranked with a gap, a season switch, teammates; a season left in the link from the other
+// era gives way to the era's latest season.
+await page.goto(`${BASE}/pace?era=2023-2025&season=2023`, { waitUntil: 'networkidle' });
+await settle();
+if ((await page.locator('ol[aria-label="Teams, fastest first"] > li').count()) < 10) failures.push('pace: fewer than ten teams ranked');
+if (!(await page.getByRole('heading', { name: /^2023: average gap/ }).count())) failures.push('pace: season from the link not shown');
+if (!(await page.getByRole('radio', { name: '2025', exact: true }).count())) failures.push('pace: no season switch');
+if (!(await page.getByText(/faster than|too close to call/).count())) failures.push('pace: no teammate comparison');
+await page.goto(`${BASE}/pace?era=2026&season=2023`, { waitUntil: 'networkidle' });
+await settle();
+if (!(await page.getByRole('heading', { name: /^2026: average gap/ }).count())) failures.push('pace: 2026 era still shows a 2023 season');
+console.log('checked team pace');
+
+// Undercut: the Lab's circuit facts say what passing takes, and the tool answers both ways.
+await page.goto(`${BASE}/lab?era=2023-2025&circuit=monte-carlo`, { waitUntil: 'networkidle' });
+await settle();
+if (!(await page.getByText('To pass here').count())) failures.push('undercut: no passing fact for the circuit');
+await page.getByRole('button', { name: 'Compare the options' }).click();
+await page.getByText('Overcut: they pit first, you stay out').waitFor({ timeout: 20000 }).catch(() => {});
+if ((await page.locator('section[aria-labelledby="undercut-title"] tbody tr').count()) !== 6) failures.push('undercut: expected six options');
+console.log('checked undercut');
+
 await browser.close();
+for (const r of rejected) failures.push(`the API refused a request the app made: ${r}`);
 if (failures.length) {
   console.error(`\n${failures.length} problem(s):\n- ${failures.join('\n- ')}`);
   process.exit(1);

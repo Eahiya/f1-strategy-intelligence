@@ -5,6 +5,8 @@ import pytest
 from strategy_engine.model import hierarchy
 from strategy_engine.model.hierarchy import fit_hierarchy
 
+pytestmark = pytest.mark.slow  # every test here runs NUTS
+
 
 @pytest.fixture(autouse=True)
 def _fitting_defaults():

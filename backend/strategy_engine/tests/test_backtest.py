@@ -171,6 +171,7 @@ def test_close_tolerates_last_digit_float_noise_only():
     assert not _close([4170.882], [4173.0], tol=1.0) and not _close([1.0], [1.0, 2.0], tol=1.0)
 
 
+@pytest.mark.slow
 def test_parallel_folds_match_sequential():
     laps = pd.concat([make_lap_table(PARAMS, n_races=2, seed=i, circuit=c, session_offset=100 * i, noise=0.15)
                       for i, c in enumerate(["a", "b"])], ignore_index=True)

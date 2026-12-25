@@ -123,3 +123,18 @@ def tiny_model(b1=0.05, b2=0.2, bp=20, offsets=None, resid=0.0, n_boot=10, label
                              "allocation": allocation,
                              "max_stint": max_stint or {"SOFT": 25, "MEDIUM": 35, "HARD": 45}, "min_stint": 5}}}
     return model, facts
+
+
+# CI runs `-m "not slow"` (seconds) in one job and splits `-m slow` (model fits and backtests, minutes)
+# across several. Tests that use an expensive shared module fixture are marked slow here.
+SHARED_SLOW_FIXTURES = ("client", "result")
+
+
+def pytest_configure(config):
+    config.addinivalue_line("markers", "slow: fits a model or runs a backtest (minutes); CI runs these in their own job")
+
+
+def pytest_collection_modifyitems(config, items):
+    for item in items:
+        if any(name in getattr(item, "fixturenames", ()) for name in SHARED_SLOW_FIXTURES):
+            item.add_marker(pytest.mark.slow)

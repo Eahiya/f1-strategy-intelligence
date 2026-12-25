@@ -55,6 +55,75 @@ def search_breakpoints(clean: pd.DataFrame, fuel: float) -> Dict[str, int]:
     return bps
 
 
+CLIFF_FOLDS = 5
+CLIFF_MIN_SE = 2.0     # a cliff must beat steady wear by this many standard errors across races
+CLIFF_MIN_GAIN = 0.005  # and by at least this much a lap (s): smaller gains are not worth a cliff in the plans
+
+
+def _stint_changes(clean: pd.DataFrame, fuel: float) -> pd.DataFrame:
+    """Fuel-corrected change in lap time from each stint's first clean lap, with tyre ages: what the backtest
+    scores a tyre curve on."""
+    c = clean.assign(fc=clean.lap_time - fuel * (clean.race_laps - clean.lap)).sort_values("lap")
+    g = c.groupby(["session_key", "driver", "stint"])
+    c = c.assign(delta=c.fc - g.fc.transform("first"), age0=g.tire_age.transform("first"),
+                 key=_key_column(c))
+    return c[c.tire_age > c.age0]
+
+
+def _curve_change(b1, b2, bp, age, age0):
+    hinge = (lambda a: np.maximum(0.0, a - bp)) if bp is not None else (lambda a: 0.0)
+    return b1 * (age - age0) + b2 * (hinge(age) - hinge(age0))
+
+
+def choose_cliffs(clean: pd.DataFrame, fuel: float, bps: Dict[str, int]):
+    """Keep a compound's cliff only if it predicts held-out races better than steady wear.
+
+    The breakpoint search minimises in-sample error, which a model with an extra term never loses, so it finds a
+    cliff for every compound. Here races are split into CLIFF_FOLDS folds; each fold's within-stint lap-time
+    changes are predicted from the median per-race curve of the other folds, once with the cliff and once with
+    steady wear, and the cliff stays only if it is clearly better: the median race's gain beats CLIFF_MIN_SE robust
+    standard errors and CLIFF_MIN_GAIN. Median and MAD, not mean and SD, because one race with broken stint records
+    (every car on one set, as OpenF1 has 2024 Monaco) would otherwise decide it. Returns (kept breakpoints, report)."""
+    with_cliff, steady = fit_races(clean, fuel, bps), fit_races(clean, fuel, {})
+    changes = _stint_changes(clean, fuel)
+    races = sorted(with_cliff)
+    fold = {sk: i % CLIFF_FOLDS for i, sk in enumerate(races)}
+    kept, report = {}, []
+    for key, bp in sorted(bps.items()):
+        rows = changes[changes.key == key]
+        per_race = {}    # session -> {variant: mean absolute error}
+        for f in range(CLIFF_FOLDS):
+            test = rows[rows.session_key.map(fold) == f]
+            if test.empty:
+                continue
+            preds = {}
+            for name, fits, b in (("cliff", with_cliff, bp), ("steady", steady, None)):
+                ps = [p for sk, fit in fits.items() if fold[sk] != f for p in fit.params.values()
+                      if p["key"] == key and p["n_stints"] >= MIN_RACE_STINTS]
+                if ps:
+                    b1, b2 = (float(np.median([p[k] for p in ps])) for k in ("b1", "b2"))
+                    preds[name] = _curve_change(b1, b2, b, test.tire_age.to_numpy(float), test.age0.to_numpy(float))
+            if len(preds) < 2:
+                continue
+            for sk, idx in test.groupby("session_key").indices.items():
+                actual = test.delta.to_numpy()[idx]
+                per_race[sk] = {k: float(np.mean(np.abs(v[idx] - actual))) for k, v in preds.items()}
+        if len(per_race) < 3:
+            continue
+        gain = np.array([r["steady"] - r["cliff"] for r in per_race.values()])
+        mid = float(np.median(gain))
+        # standard error of a median, from the MAD (both scaled to match a normal spread)
+        se = float(1.2533 * 1.4826 * np.median(np.abs(gain - mid)) / np.sqrt(len(gain)))
+        keep = mid > max(CLIFF_MIN_SE * se, CLIFF_MIN_GAIN)   # clearly and usefully better
+        if keep:
+            kept[key] = bp
+        report.append({"key": key, "breakpoint": int(bp), "kept": bool(keep), "races": len(per_race),
+                       "mae_cliff": round(float(np.mean([r["cliff"] for r in per_race.values()])), 4),
+                       "mae_steady": round(float(np.mean([r["steady"] for r in per_race.values()])), 4),
+                       "gain": round(mid, 4), "gain_se": round(se, 4)})
+    return kept, report
+
+
 def fit_races(clean: pd.DataFrame, fuel: float, bps: Dict[str, int]) -> Dict[int, RaceFit]:
     return {int(sk): fit_race(d, fuel, bps) for sk, d in clean.groupby("session_key") if d.driver.nunique() >= 2}
 
@@ -107,9 +176,12 @@ def _pool_hierarchically(per: dict, bps: Dict[str, int], n_draws: int, seed_part
 
     fits, diag = {}, {}
     for p in PARAMS:
+        # A race with no laps past the cliff, or a compound without one, says nothing about b2 (its b2 is 0 with
+        # no error): left in, it would pull the pooled value to zero.
         rows = [dict(circuit=c, label=l, key=keys[(c, l)], y=e[p], se=e[f"se_{p}"])
                 for (c, l) in keys for e in per[c][l]
-                if not (p == "offset" and (l == "MEDIUM" or not e.get("offset_valid", True)))]
+                if not (p == "offset" and (l == "MEDIUM" or not e.get("offset_valid", True)))
+                and not (p == "b2" and e["se_b2"] == 0)]
         if not rows:
             continue
         obs = pd.DataFrame(rows)
@@ -133,7 +205,8 @@ def _pool_hierarchically(per: dict, bps: Dict[str, int], n_draws: int, seed_part
         return fits[p].group_mean[g] if p in fits and g in fits[p].group_mean else 0.0
 
     def breakpoint_of(g, members):
-        return int(bps.get(g, bps.get(raw_key[members[0]], int(np.median(list(bps.values()))))))
+        fallback = int(np.median(list(bps.values()))) if bps else max(BP_GRID)   # no cliff anywhere: b2 is 0
+        return int(bps.get(g, bps.get(raw_key[members[0]], fallback)))
 
     glob = {}
     for group_of in (lambda cl: cl[1], lambda cl: keys[cl]):   # labels first, then grades
@@ -184,9 +257,15 @@ def fit_model(laps: pd.DataFrame, facts: dict, exclude_session: Optional[int] = 
         if era not in cache:
             fuel0 = estimate_fuel_effect(clean)
             bps = search_breakpoints(clean, fuel0)
+            # Every cliff the search finds is kept. On held-out races none predicts wear clearly better than
+            # steady wear (the report says so), but without them the simulator calls most two-stop races
+            # one-stop and its pit laps drift ~4.5 laps further from the real ones: the cliff stands in for
+            # what ends real stints (tyre saving, teams only running long on tyres that last).
+            _, cliffs = choose_cliffs(clean, estimate_fuel_effect(clean, bps), bps)
             fuel = estimate_fuel_effect(clean, bps)
-            cache[era] = {"fuel": fuel, "bps": bps, "fits": fit_races(clean, fuel, bps)}
+            cache[era] = {"fuel": fuel, "bps": bps, "cliffs": cliffs, "fits": fit_races(clean, fuel, bps)}
         fuel, bps = cache[era]["fuel"], cache[era]["bps"]
+        model.setdefault("cliffs", {})[era] = cache[era].get("cliffs", [])
         fits = {sk: f for sk, f in cache[era]["fits"].items() if sk != exclude_session}
         model["fuel_s_per_lap"][era] = fuel
         model["warmup_s"][era] = round(float(np.median([f.warmup for f in fits.values()])), 4) if fits else 0.0

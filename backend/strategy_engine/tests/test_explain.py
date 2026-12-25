@@ -85,3 +85,16 @@ def test_explanation_facts_flag_a_mirror_plan():
     mirrored = explanation_facts({**base, "ranked": [plan(["SOFT", "MEDIUM"], [20], 0.0), plan(["MEDIUM", "SOFT"], [30], 0.02)]})
     other = explanation_facts({**base, "ranked": [plan(["SOFT", "MEDIUM"], [20], 0.0), plan(["SOFT", "MEDIUM"], [22], 0.02)]})
     assert mirrored["mirror"] is True and other["mirror"] is False
+
+
+def test_explanation_of_steady_wear_names_no_cliff():
+    from strategy_engine.sim.explain import explain
+    text = explain(_facts(b1=0.045, b2=0.0))
+    assert "0.045 s per lap, steadily" in text and "after 8 laps" not in text
+
+
+def test_explanation_gives_both_safety_car_stop_costs_when_they_differ():
+    from strategy_engine.sim.explain import explain
+    text = explain(_facts(pit_loss=21.5, pit_loss_sc=18.1, pit_loss_sc_later=14.3))
+    assert "18.1 s as a safety car comes out and 14.3 s once the field is behind it" in text
+    assert "or 27.7 s under a safety car" in explain(_facts())     # older results without the later cost

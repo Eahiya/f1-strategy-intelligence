@@ -9,8 +9,13 @@ import numpy as np
 import pandas as pd
 
 from strategy_engine.config import DEFAULT_ERA, ERAS
+from strategy_engine.data.trace import IncompleteTiming, race_trace
+
+PIT_LOSS_FALLBACK_S = 22.0   # a typical stop, for a circuit with no fitted figure in any era
 from strategy_engine.eval.backtest import neutralised_periods, stint_deltas
 from strategy_engine.sim.optimizer import allowed_compounds, is_legal, optimize, ranked_entry
+from strategy_engine.model.passing import passing_params
+from strategy_engine.sim.undercut import Car, Passing, two_car
 from strategy_engine.sim.simulator import (Scenarios, Strategy, compound_params, draw_scenarios, make_context,
                                           pool_key, simulate)
 
@@ -29,10 +34,16 @@ def _read(path: Path, default=None):
     return json.loads(path.read_text()) if path.exists() else default
 
 
+UNDERCUT_COVERS = (1, 2, 3)
+UNDERCUT_RACES = 2000
+
+
 class Engine:
-    def __init__(self, laps, facts, model, backtest, funnel, races, tracks=None):
+    def __init__(self, laps, facts, model, backtest, funnel, races, tracks=None, pace=None, passing=None):
         self.laps, self.facts, self.model = laps, facts, model
+        self.passing = passing or {"fit": None, "needs": {}, "check": {}}
         self.tracks = tracks or {}
+        self.pace_fits = pace or {"seasons": {}, "checks": {}}
         self.backtest, self.funnel, self.races_meta = backtest or {}, funnel or {}, races or []
         self._deltas = stint_deltas(laps, model["fuel_s_per_lap"]) if len(laps) else laps
         self._opt = lru_cache(maxsize=256)(self._optimize_uncached)
@@ -42,7 +53,8 @@ class Engine:
         d = Path(artifact_dir)
         laps = pd.read_parquet(d / "laps.parquet")
         return cls(laps, _read(d / "circuits.json"), _read(d / "model.json"), _read(d / "backtest.json"),
-                   _read(d / "funnel.json"), _read(d / "races.json"), _read(d / "tracks.json"))
+                   _read(d / "funnel.json"), _read(d / "races.json"), _read(d / "tracks.json"),
+                   _read(d / "pace.json"), _read(d / "passing.json"))
 
     # ---- lookups -------------------------------------------------------------------------------------
     def eras(self) -> dict:
@@ -65,8 +77,10 @@ class Engine:
                 continue
             out.append({"id": cid, "name": f["name"], "country": f["country"], "race_laps": f["race_laps"],
                         "n_races": f["n_races"], "pit_loss_s": f["pit_loss_s"], "pit_loss_sc_s": f["pit_loss_sc_s"],
+                        "pit_loss_sc_later_s": f.get("pit_loss_sc_later_s", f["pit_loss_sc_s"]),
                         "sc_per_race": f["sc_per_race"], "vsc_per_race": f["vsc_per_race"],
-                        "allocation": f["allocation"], "max_stint": f["max_stint"]})
+                        "allocation": f["allocation"], "max_stint": f["max_stint"],
+                        "pass_needs_s": self.passing["needs"].get(era, {}).get(cid)})
         return sorted(out, key=lambda c: c["name"])
 
     # ---- degradation ---------------------------------------------------------------------------------
@@ -145,6 +159,42 @@ class Engine:
                                     "best_label": best["label"]}
         return entry
 
+    def compare(self, era: str, circuit: str, plans, sc_per_race=None, pit_loss_s=None) -> dict:
+        """Two plans on the same simulated races: how often the first finishes ahead and by how much.
+        Margins are B minus A in seconds, so a positive margin means A was faster."""
+        if len(plans) != 2:
+            raise Illegal("compare exactly two plans")
+        fc = self._facts(era, circuit)
+        ctx = make_context(self.model, self.facts, era, circuit, n=SIM_RACES, sc_override=sc_per_race,
+                           pit_loss_override=pit_loss_s)
+        a, b = (self._strategy(fc, ctx, p["compounds"], p["pit_laps"]) for p in plans)
+        if a == b:
+            raise Illegal("pick two different plans")
+        scen = draw_scenarios(ctx, self.model)
+        ra, rb = simulate(a, ctx, self.model, scen), simulate(b, ctx, self.model, scen)
+        margin = rb.total - ra.total
+        ahead = margin > 0
+        neutral = (scen.sc | scen.vsc).any(axis=1)
+        lo, hi = np.percentile(margin, [1, 99])
+        if hi - lo < 1e-6:
+            lo, hi = lo - 0.5, hi + 0.5
+        edges = np.linspace(lo, hi, COMPARE_BINS + 1)
+        counts, _ = np.histogram(np.clip(margin, lo, hi), bins=edges)
+
+        def split(mask):
+            n = int(mask.sum())
+            return {"races": n, "a_ahead": round(float(ahead[mask].mean()), 4) if n else None}
+
+        return {"era": era, "circuit": circuit, "n_races": SIM_RACES,
+                "plans": [{"label": s.label(), "compounds": list(s.compounds), "pit_laps": list(s.pit_laps),
+                           "stops": s.stops, "mean": round(float(r.total.mean()), 3)}
+                          for s, r in ((a, ra), (b, rb))],
+                "a_ahead": round(float(ahead.mean()), 4),
+                "margin": {q: round(float(np.percentile(margin, v)), 3)
+                           for q, v in (("p10", 10), ("median", 50), ("p90", 90))},
+                "histogram": {"edges": [round(float(e), 3) for e in edges], "counts": [int(c) for c in counts]},
+                "neutralised": split(neutral), "green": split(~neutral)}
+
     @staticmethod
     def _strategy(fc, ctx, compounds, pit_laps) -> Strategy:
         s = Strategy(tuple(c.upper() for c in compounds), tuple(int(p) for p in pit_laps))
@@ -177,9 +227,9 @@ class Engine:
             laps = res.lap_mean.copy()
             actual = [int(p) for p in res.pit_laps[0]]
             pits, prev_a, prev_p = [], 0, 0
-            for p, planned in zip(actual, s.pit_laps):
+            losses = ctx.stop_losses(sc[None, :], vsc[None, :], np.asarray([actual], int))[0]
+            for p, planned, loss in zip(actual, s.pit_laps, losses):
                 under = "SC" if sc[p - 1] else "VSC" if vsc[p - 1] else None
-                loss = ctx.pit_loss_sc_s if under else ctx.pit_loss_s
                 laps[p - 1] += loss
                 stretch = (p - prev_a) - (planned - prev_p)      # stint made longer (+) or shorter (-)
                 reason = None
@@ -196,6 +246,7 @@ class Engine:
                         "lap_times": [round(float(t), 3) for t in laps], "pits": pits})
         return {"era": era, "circuit": circuit, "race": race, "n_races": SIM_RACES, "race_laps": ctx.race_laps,
                 "pit_loss_s": round(ctx.pit_loss_s, 2), "pit_loss_sc_s": round(ctx.pit_loss_sc_s, 2),
+                "pit_loss_sc_later_s": round(ctx.pit_loss_sc_later_s, 2),
                 "track": _periods(sc, vsc), "plans": out}
 
     # ---- races / report ------------------------------------------------------------------------------
@@ -215,6 +266,73 @@ class Engine:
                 return {**r, "neutralised": neutralised_periods(race)}
         raise NotFound(f"no evaluated race for {season} round {rnd}")
 
+    def trace(self, season: int, rnd: int) -> dict:
+        """The real race lap by lap for every car, for the track-map replay."""
+        race = self.laps[(self.laps.season == season) & (self.laps["round"] == rnd)]
+        if race.empty:
+            raise NotFound(f"no lap data for {season} round {rnd}")
+        circuit = str(race.circuit.iloc[0])
+        # A circuit the era's model has no figures for borrows its pit loss from another era.
+        era = str(race.era.iloc[0])
+        losses = [f[circuit]["pit_loss_s"] for e, f in sorted(self.facts.items(), key=lambda kv: kv[0] != era)
+                  if circuit in f]
+        try:
+            trace = race_trace(race, float(losses[0]) if losses else PIT_LOSS_FALLBACK_S)
+        except IncompleteTiming as e:
+            raise NotFound(f"can't replay this race: {e}") from e
+        return {"season": season, "round": rnd, "circuit": circuit, "name": str(race.circuit_name.iloc[0]),
+                **trace}
+
+    # ---- undercut and track position -------------------------------------------------------------------
+    def undercut(self, era: str, circuit: str, lap: int, gap_s: float, you: dict, them: dict,
+                 pace_s: float = 0.0) -> dict:
+        """You run gap_s behind them before `lap`. Undercut: you stop on `lap` and they cover 1-3 laps later.
+        Overcut: they stop on `lap` and you stay out 1-3 laps longer. pace_s: how much quicker you are, s/lap."""
+        fc = self._facts(era, circuit)
+        R = int(fc["race_laps"])
+        if not 1 <= lap <= R - 1 - (UNDERCUT_COVERS[-1] + 1):
+            raise Illegal(f"the first stop must be between lap 1 and lap {R - 2 - UNDERCUT_COVERS[-1]} here")
+        ctx = make_context(self.model, self.facts, era, circuit, n=UNDERCUT_RACES)
+        legal = allowed_compounds(fc, ctx.params)
+        for c in (you["compound"], you["next"], them["compound"], them["next"]):
+            if c.upper() not in legal:
+                raise Illegal(f"{c.lower()} is not a tyre for this race; choose from {', '.join(legal).lower()}")
+        fit = self.passing.get("fit")
+        # Without a passing model (no close laps in the build) nobody passes on track: the order after the stops holds.
+        passing = Passing(*passing_params(fit, era, circuit)) if fit else Passing(-30.0, 0.0, 0.0)
+        car = lambda c, pit, pace: Car(c["compound"].upper(), int(c["age"]), c["next"].upper(), pit, pace)
+
+        def one(you_pit, them_pit, d):
+            try:
+                r = two_car(ctx, car(you, you_pit, -pace_s), car(them, them_pit, 0.0), gap_s, lap, passing, seed=d)
+            except ValueError as e:
+                raise Illegal(str(e)) from e
+            return {"cover_laps": d, **r}
+        local = fit["circuits"].get(era, {}).get(circuit) if fit else None
+        return {"era": era, "circuit": circuit, "lap": lap, "gap_s": gap_s, "pace_s": pace_s,
+                "needs_s": self.passing["needs"].get(era, {}).get(circuit),
+                "passing": {"close_laps": local["close_laps"] if local else 0, "passes": local["passes"] if local else 0},
+                "undercut": [one(lap, lap + d, d) for d in UNDERCUT_COVERS],
+                "overcut": [one(lap + d, lap, d) for d in UNDERCUT_COVERS],
+                "check": self.passing.get("check", {})}
+
+    def pace(self, season: Optional[int] = None, era: Optional[str] = None) -> dict:
+        """Team and driver race pace for one season (default: the latest of the era, or of all), with the era's
+        held-out checks. seasons lists the seasons of that season's era."""
+        fits = self.pace_fits["seasons"]
+        seasons = sorted((s for s in fits if era is None or fits[s]["era"] == era), key=int)
+        if season is None and not seasons:
+            raise NotFound(f"no pace estimates for {era or 'this build'}")
+        key = str(season) if season is not None else seasons[-1]
+        if era is not None and key in fits and fits[key]["era"] != era and seasons:
+            key = seasons[-1]          # a season from the other era (left in a link): the era wins, as in Replay
+        if key not in fits:
+            raise NotFound(f"no pace estimates for {season}; seasons: {', '.join(sorted(fits, key=int))}")
+        fit = fits[key]
+        same = sorted((s for s in fits if fits[s]["era"] == fit["era"]), key=int)
+        return {"season": int(key), "seasons": [int(s) for s in same], **fit,
+                "checks": self.pace_fits["checks"].get(fit["era"], {})}
+
     def report(self) -> dict:
         laps = self.laps
         metrics = {k: v for k, v in self.backtest.items() if k not in ("per_race", "excluded", "limitations")}
@@ -228,6 +346,7 @@ class Engine:
 
 
 SIM_RACES = 2000
+COMPARE_BINS = 30
 
 
 def _periods(sc, vsc) -> List[dict]:

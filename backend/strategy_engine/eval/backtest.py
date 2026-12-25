@@ -337,8 +337,13 @@ def limitations(r: dict) -> list:
         if upper > 0.55:
             out.append(f"Real race times were slower than the simulated median for {upper:.0%} of drivers, so the "
                        f"simulator is slightly optimistic about race pace.")
-    out.append("Fuel effect and cliff breakpoints are estimated once per era on all races, so held-out races "
-               "share those two quantities with training (mild optimism).")
+    tested = [c for era in (r.get("cliffs") or {}).values() for c in era]
+    if tested and not any(c["kept"] for c in tested):
+        out.append("No tyre's cliff predicts held-out wear clearly better than steady wear, but the cliffs are kept: "
+                   "without them the simulator calls most two-stop races one-stop and its pit laps are about 4.5 laps "
+                   "further from the real ones.")
+    out.append("The fuel effect and where each tyre's cliff falls are settled once per era on all races, "
+               "so held-out races share those with training (mild optimism).")
     out.append("Safety-car timing is random in the simulation; real teams react to the actual safety car, which "
                "explains many stop-count mismatches.")
     return out

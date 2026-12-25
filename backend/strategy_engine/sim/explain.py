@@ -22,6 +22,7 @@ def explanation_facts(result: dict) -> dict:
     facts = {"best_stops": best["stops"], "best_label": best["label"], "longest_compound": comp,
              "stint_laps": b - a, "deg_loss": round(_deg_loss(p, b - a), 3), "b1": p["b1"],
              "b2": p["b2"], "breakpoint": p["breakpoint"], "pit_loss": inputs["pit_loss_s"], "pit_loss_sc": inputs["pit_loss_sc_s"],
+             "pit_loss_sc_later": inputs.get("pit_loss_sc_later_s"),
              "sc_per_race": inputs["sc_per_race"], "sc_measured": inputs.get("sc_measured", True), "tie_s": TIE_S}
     if len(ranked) > 1:
         facts["gap_next"] = ranked[1]["gap_to_best"]
@@ -57,10 +58,16 @@ def explain(result: dict) -> str:
         sc = f"this circuit averages {f['sc_per_race']:.1f} safety cars per race"
     else:
         sc = "the races measured here had no safety cars"
-    parts.append(f"A pit stop costs {f['pit_loss']:.1f} s here, or {f['pit_loss_sc']:.1f} s under a safety car, "
-                 f"and {sc}.")
+    later = f.get("pit_loss_sc_later")
+    if later is not None and abs(later - f["pit_loss_sc"]) >= 0.05:
+        under = f"{f['pit_loss_sc']:.1f} s as a safety car comes out and {later:.1f} s once the field is behind it"
+    else:
+        under = f"or {f['pit_loss_sc']:.1f} s under a safety car"
+    parts.append(f"A pit stop costs {f['pit_loss']:.1f} s here, {under}, and {sc}.")
     if f["b1"] <= 0:
         wear = f"it hardly wears for the first {f['breakpoint']:.0f} laps, then slows each lap"
+    elif not f.get("b2"):
+        wear = f"{f['b1']:.3f} s per lap, steadily"
     elif f.get("b2", 0) < 0:
         wear = f"{f['b1']:.3f} s per lap, levelling off after {f['breakpoint']:.0f} laps of use"
     else:

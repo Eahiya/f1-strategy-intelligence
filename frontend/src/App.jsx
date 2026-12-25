@@ -7,6 +7,7 @@ import StrategyLab from './v2/pages/StrategyLab';
 import TireModel from './v2/pages/TireModel';
 import RaceReplay from './v2/pages/RaceReplay';
 import ModelReport from './v2/pages/ModelReport';
+import Pace from './v2/pages/Pace';
 
 const page = (Component) => (
   <AppShell>
@@ -22,6 +23,7 @@ const App = () => (
         <Route path="/lab" element={page(StrategyLab)} />
         <Route path="/tires" element={page(TireModel)} />
         <Route path="/replay" element={page(RaceReplay)} />
+        <Route path="/pace" element={page(Pace)} />
         <Route path="/report" element={page(ModelReport)} />
         <Route path="*" element={<Navigate to="/lab" replace />} />
       </Routes>

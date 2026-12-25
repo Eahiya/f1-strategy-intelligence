@@ -1,7 +1,8 @@
 import pandas as pd
+import pytest
 
 from strategy_engine.data.build import build_lap_table
-from strategy_engine.data.circuits import apply_grades, circuit_facts
+from strategy_engine.data.circuits import SC_LATER_PRIOR_STOPS, apply_grades, circuit_facts
 from strategy_engine.data.ingest import RaceRef
 from strategy_engine.tests.conftest import make_raw_race
 
@@ -120,3 +121,22 @@ def test_max_stint_counts_final_stints():
              for i in range(4)]
     f = circuit_facts(table(*races), no_alloc())["2023-2025"]["spa"]
     assert f["max_stint"]["HARD"] == 20
+
+
+def test_a_stop_later_in_a_safety_car_period_costs_less_than_one_as_it_comes_out():
+    three = ((1, "VER", "Red Bull"), (4, "NOR", "McLaren"), (16, "LEC", "Ferrari"))
+    stops = {0: 14, 1: 17}            # VER stops as the safety car comes out, NOR three laps into it; LEC stays out
+    stints = lambda i: ((("MEDIUM", 1, stops[i], 0), ("HARD", stops[i] + 1, 30, 0)) if i in stops
+                        else (("MEDIUM", 1, 30, 0),))
+    over = {(n, l): 110.0 for n in (1, 4, 16) for l in range(14, 21)}       # the field under the safety car
+    over.update({(1, 14): 118.0, (1, 15): 118.0, (4, 17): 114.0, (4, 18): 114.0})   # 16 s and 8 s lost
+    sc_race = make_raw_race(drivers=three, deg=0.0, sc=(14, 20), overrides=over, stints_fn=stints)
+    green = make_raw_race(drivers=ONE, deg=0.0, overrides={(1, 15): 92.0, (1, 16): 92.0})   # a 20 s stop
+    f = circuit_facts(table((ref(1), green), (ref(2, rnd=2), green), (ref(3, rnd=3), sc_race)), no_alloc())
+    m = f["2023-2025"]["monza"]
+    assert m["pit_loss_s"] == pytest.approx(20.0)
+    assert m["pit_loss_sc_s"] == pytest.approx(16.0)                         # 0.8 of a green stop
+    k = SC_LATER_PRIOR_STOPS                                                 # one later stop, held back to 0.8
+    assert m["pit_loss_sc_later_s"] == pytest.approx(20.0 * (0.4 + k * 0.8) / (1 + k), abs=1e-3)
+    assert m["pit_loss_vsc_s"] == pytest.approx(16.0)                        # no VSC stops: as the safety car
+    assert m["pit_loss_vsc_later_s"] == m["pit_loss_sc_later_s"]

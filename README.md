@@ -3,7 +3,7 @@
 **Formula 1 race strategy, simulated from real lap data.**
 
 [![Live app](https://img.shields.io/badge/live-f1--strategy--platform.vercel.app-e10600)](https://f1-strategy-platform.vercel.app)
-[![Strategy engine tests](https://github.com/Eahiya/f1-strategy-intelligence/actions/workflows/engine.yml/badge.svg)](https://github.com/Eahiya/f1-strategy-intelligence/actions/workflows/engine.yml)
+[![CI](https://github.com/Eahiya/f1-strategy-intelligence/actions/workflows/ci.yml/badge.svg)](https://github.com/Eahiya/f1-strategy-intelligence/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Python 3.12](https://img.shields.io/badge/python-3.12-3776ab)
 ![React 18](https://img.shields.io/badge/react-18-61dafb)
@@ -49,6 +49,16 @@ what teams actually did in races it never saw.
 - **What if.** Change the safety-car rate or the pit-stop time loss, and every plan is simulated again.
 - **Try your own plan.** Build a strategy stint by stint and run it through the same simulated races as the
   recommendation, so the comparison is like-for-like.
+- **Head-to-head.** Pick any two plans, or your own against one, and see how often each finishes ahead on the same
+  2,000 races, the typical margin, the race-by-race spread, and how a safety car changes it.
+- **Undercut or overcut?** You're behind a car: set the gap, both cars' tyres and how much quicker you are (or
+  pick two teams from Team Pace). The two cars race 2,000 times: how often you're ahead after both stops and at
+  the flag, if they cover 1, 2 or 3 laps later, and the same if they pit first and you stay out. Each circuit shows
+  how much quicker a car needs to be to pass there: 1.5 s/lap at Monaco, under 0.1 s/lap at Abu Dhabi.
+  On 157 real undercuts in dry races the simulation called 62% right, against 54% for "the car ahead keeps the
+  place" and 47% for "the car that pits first wins".
+- **Share a scenario.** The address keeps every setting: what-if values, your plan, the head-to-head pair and the
+  simulated race on screen. **Copy link** copies it, and the link opens on exactly that view.
 
 **Tyre Model**
 - Shows fitted wear curves for each compound at each circuit, with 80% bands and the clean laps behind them.
@@ -56,8 +66,22 @@ what teams actually did in races it never saw.
   measured.
 
 **Race Replay**
+- **Watch the real race.** Every car is played back on the circuit from its real lap times, in team colours,
+  with a live running order, gaps, tyres, pit stops and safety-car periods. Scrub to any lap; at the flag it notes
+  any car classified lower after a penalty or disqualification. Time stopped under a red flag is cut.
+  Miami 2025 can't be replayed: the timing feed lost laps 2 to 25.
 - For each past race, the model is refitted with that race left out and asked for a plan. Its plan is shown
   against the top ten's actual strategies, with safety-car laps marked.
+
+**Team Pace**
+- **Who has the pace?** Each team's race pace per season, as its average gap to the fastest car with an 80%
+  range, and round by round: a line for the car's underlying pace (upgrades show as it moves) and a dot for each
+  race (some cars suit some tracks).
+- Teammates compared in the same car, with how often each finished a race ahead on pace.
+- Checked by predicting each race from the races before it: off by 0.34 s/lap per driver in 2023–25, against
+  0.47 for "same as last race" and 0.37 for the season average. In 2026 it only matches the season average.
+- Tested whether some teams wear their tyres faster: on held-out races, no clear difference, so the Strategy Lab
+  plans for an average car.
 
 **Model Report**
 - Shows data coverage, the cleaning funnel, every backtest metric, calibration by decile and the known
@@ -75,9 +99,13 @@ The app works on phones, and has separate models for **2023–25 cars** and the 
 |---|---|
 | ![Tyre Model: wear curves at Qatar 2026, with the unmeasured soft drawn dashed](docs/screenshots/tires.png) | ![Race Replay: the model's plan for the 2023 Saudi Arabian Grand Prix against the top ten](docs/screenshots/replay.png) |
 
-| Model Report | On a phone |
+| Team Pace | Model Report |
 |---|---|
-| ![Model Report: backtest metrics and calibration](docs/screenshots/report.png) | <img src="docs/screenshots/phone-lab.png" width="48%" alt="Strategy Lab on a phone"> <img src="docs/screenshots/phone-race.png" width="48%" alt="A simulated race on a phone"> |
+| ![Team Pace: the 2025 ranking with 80% ranges, round-by-round pace and teammates](docs/screenshots/pace.png) | ![Model Report: backtest metrics and calibration](docs/screenshots/report.png) |
+
+| On a phone |
+|---|
+| <img src="docs/screenshots/phone-lab.png" width="48%" alt="Strategy Lab on a phone"> <img src="docs/screenshots/phone-race.png" width="48%" alt="A simulated race on a phone"> |
 
 ## How it works
 
@@ -99,13 +127,16 @@ flowchart LR
    race reports.
 2. **Cleaning.** Opening laps, pit laps, safety-car and red-flag laps, restarts, wet running and laps in traffic
    are removed, leaving 79,411 clean laps. Stops are read from real tyre changes, not the pit-lane table.
-3. **Tyre model.** For each race, lap time = driver pace + compound offset + wear (with a "cliff") + fuel +
-   warm-up. A Bayesian hierarchical model (NumPyro) pools races into circuit curves, with Pirelli grade effects
+3. **Tyre model.** For each race, lap time = driver pace + compound offset + wear + fuel + warm-up. Each tyre
+   has a "cliff", a lap after which it wears faster. Each cliff is also checked on races held out of the fit:
+   none predicts wear clearly better than steady wear, but the cliffs are kept because the race calls are much
+   better with them (see below). A Bayesian hierarchical model (NumPyro) pools races into circuit curves, with Pirelli grade effects
    and a season-to-season spread, so its 80% bands describe the *next* race at a circuit. 2023–25 and 2026 cars
    are separate eras and are never pooled.
 4. **Simulator.** A vectorised Monte Carlo runs 2,000 races per plan. It includes:
    - safety cars and VSCs at each circuit's measured rate;
-   - measured pit losses, which are lower under a safety car;
+   - measured pit losses: cheaper under a safety car or VSC, and cheapest once the field is already behind the
+     safety car;
    - tyre parameters drawn from the Bayesian model;
    - persistent lap noise;
    - plans that react to tyre wear and safety cars within each race.
@@ -113,7 +144,17 @@ flowchart LR
    Every plan runs through the same random races, so the differences between plans are not sampling noise.
 5. **Optimizer.** Enumerates legal 1–3 stop plans, screens them in closed form, simulates the best and refines
    their pit laps.
-6. **Circuit maps.** Each outline is traced from one clean racing lap of real car positions (OpenF1
+6. **Team pace.** Each driver's fuel- and tyre-corrected pace in each race, from the race's tyre fit, is split
+   into the team's trend (a random walk across rounds), a one-race term for how well the car suits the track,
+   the driver's offset within the team and the field's shift. The model is linear and Gaussian, so its
+   posterior is exact; its four spreads are chosen by marginal likelihood.
+7. **Passing and the undercut.** The running order on every lap is rebuilt from cumulative lap times. Each green
+   lap a car starts within a second of the car ahead is a chance to pass (about 14,000 in dry races); the chance
+   is logistic in the follower's expected pace advantage (driver, compound and tyre age, from the race's own fit)
+   and the gap, with circuit intercepts pooled towards the era's average. The undercut tool runs two cars on the
+   circuit's tyre model, pit loss and lap noise; a car that can't pass sits 0.7 s behind, the median gap of
+   close laps without a pass. Safety cars are left out.
+8. **Circuit maps.** Each outline is traced from one clean racing lap of real car positions (OpenF1
    `/location`) and resampled to 300 points. All 26 circuits have a map.
 
 The full method, formulas and cleaning counts are in [docs/METHODOLOGY.md](docs/METHODOLOGY.md).
@@ -125,14 +166,15 @@ turn, the whole model is refitted without it, and its predictions are compared w
 
 | Check | Result |
 |---|---|
-| Real race times inside the simulated 80% range | **82.7%** of 533 drivers (target 75–85%) |
-| Recommended stop count matches most of the top ten | **58%** of races (48 of 83) |
-| Recommended first stop vs the top ten's median | 7.5 laps median, 9.9 laps mean |
-| Tyre wear: error predicting lap-by-lap slowdown within a stint | 1.026 s, against 1.018 s for a linear wear rate, 1.069 s for "no wear" and 0.948 s for a LightGBM challenger |
+| Real race times inside the simulated 80% range | **81.6%** of 533 drivers (target 75–85%) |
+| Recommended stop count matches most of the top ten | **56%** of races (47 of 84) |
+| Recommended first stop vs the top ten's median | 8.5 laps median, 10.6 laps mean |
+| Tyre wear: error predicting lap-by-lap slowdown within a stint | 1.027 s, against 1.018 s for a linear wear rate, 1.069 s for "no wear" and 0.948 s for a LightGBM challenger |
 
 The race-time ranges are well calibrated. The tyre model, however, does **not** yet beat a simple linear wear rate
-on per-lap error, because it expects more wear on long stints than happens. The app reports this rather than
-hiding it.
+on per-lap error, because it expects more wear on long stints than happens. Dropping the tyre cliffs fixes that
+(1.002 s, held out), but then the simulator calls most two-stop races one-stop and its first stops land 14 laps
+from the real ones, so the cliffs stay. The app reports this rather than hiding it.
 
 ## Limitations
 
@@ -141,8 +183,12 @@ hiding it.
   accurate per lap, but it has no tyre curve the simulator could use.
 - **Single races vary a lot.** One simulated race can swing by tens of seconds between plans. This is mostly
   because each compound's pace is uncertain by about 0.85 s a lap. The averages over 2,000 races are stable.
-- **Not simulated:** overtaking, track position and traffic. Many stop-count misses are races where a safety
-  car fell at a convenient moment.
+- **Not simulated in the full race:** overtaking, track position and traffic; only the two-car undercut tool
+  models them. Many stop-count misses are races where a safety car fell at a convenient moment.
+- **Passing differs less between circuits than you might expect.** Most of the difference comes from pace and
+  the gap; held-out races gain little from a separate rate per circuit, so thinly raced circuits sit close to
+  the average. The undercut check uses the tyre model fitted on all races, including the ones predicted, and
+  treats both cars as equally quick.
 - **2026** has one race per circuit so far, so its circuit curves lean on the era average.
 - **Wet races** are excluded.
 
@@ -152,8 +198,8 @@ hiding it.
 |---|---|
 | Modelling | Python 3.12, NumPy, pandas, JAX + NumPyro (Bayesian hierarchy), LightGBM (challenger model) |
 | API | FastAPI, Pydantic |
-| Frontend | React 18, React Router, Tailwind CSS, Recharts, SVG circuit maps |
-| Testing | pytest, Jest, Playwright smoke test |
+| Frontend | React 18, Vite, React Router, Tailwind CSS, Recharts, SVG circuit maps |
+| Testing | pytest, Vitest, ESLint, Playwright smoke test |
 | Hosting | Vercel (Python runtime for the API, static build for the app), GitHub Actions CI |
 
 ## Getting started
@@ -170,7 +216,7 @@ The fitted models are committed in `backend/strategy_engine/artifacts/`, so noth
 ```bash
 cd backend
 python3.12 -m venv venv
-venv/bin/pip install "fastapi>=0.115" "pydantic>=2.6" "numpy>=1.26" "pandas>=2.2" "pyarrow>=23.0.1" uvicorn
+venv/bin/pip install -r requirements.txt
 venv/bin/uvicorn strategy_engine.serve:app --port 8000
 ```
 
@@ -182,7 +228,7 @@ npm install
 REACT_APP_API_URL=http://localhost:8000 npm start
 ```
 
-Then open http://localhost:3000.
+Then open http://localhost:3000. `npm run build` writes the production build to `frontend/build/`.
 
 ### Rebuild the models from scratch (optional)
 
@@ -201,7 +247,7 @@ cd backend
 venv/bin/python -m strategy_engine.pipeline --stage all --workers 4
 ```
 
-Single stages are `--stage fit`, `--stage backtest` and `--stage tracks`.
+Single stages are `--stage fit`, `--stage pace`, `--stage passing`, `--stage backtest` and `--stage tracks`.
 
 ## API
 
@@ -215,9 +261,13 @@ Base path: `/api/v2`. All responses are JSON.
 | GET | `/circuits/{circuit}/track` | The circuit outline as SVG points |
 | POST | `/strategy/optimize` | Every plan ranked, with race-time distributions, average lap times and a plain-language explanation |
 | POST | `/strategy/simulate` | Results for one plan you define |
+| POST | `/strategy/compare` | Two plans on the same races: share won, margin percentiles and histogram, with and without a safety car |
 | POST | `/strategy/sample-race` | One simulated race lap by lap: lap times, safety cars, and each pit stop with the reason it moved |
 | GET | `/races?era=` | Past races available for replay |
 | GET | `/races/{season}/{round}/replay` | The held-out plan against the top ten's actual strategies |
+| GET | `/races/{season}/{round}/trace` | Every car's real lap times, pit stops and tyres, for the track-map replay |
+| POST | `/strategy/undercut` | Two cars, one place: the undercut and overcut with 1-3 laps between stops, after the stops and at the flag |
+| GET | `/pace?era=&season=` | Team ranking, round-by-round pace, teammate gaps and the held-out checks for one season |
 | GET | `/model/report` | Dataset, cleaning funnel, backtest metrics and limitations |
 
 The POST endpoints take `era` and `circuit`, plus optional `sc_per_race` and `pit_loss_s` to override the
@@ -234,7 +284,7 @@ curl -X POST https://f1-strategy-engine-api.vercel.app/api/v2/strategy/optimize 
 ```
 backend/strategy_engine/
 ├── data/        # OpenF1 and Jolpica clients, ingest, lap cleaning, Pirelli allocations, circuit outlines
-├── model/       # Bayesian hierarchy, degradation, fuel, tyre management, lap noise, linear and LightGBM baselines
+├── model/       # Bayesian hierarchy, degradation, fuel, tyre management, lap noise, team pace, passing, baselines
 ├── sim/         # Monte Carlo simulator, optimizer, plain-language explanations
 ├── eval/        # Leave-one-race-out backtest
 ├── artifacts/   # Fitted models, backtest results, lap table and circuit outlines (committed)
@@ -243,38 +293,41 @@ backend/strategy_engine/
 ├── runtime.py   # Engine the API calls into
 └── api.py       # FastAPI routes (/api/v2)
 frontend/src/v2/
-├── pages/       # Strategy Lab, Tyre Model, Race Replay, Model Report
+├── pages/       # Strategy Lab, Tyre Model, Race Replay, Team Pace, Model Report
 ├── components/  # Charts, stint bars, the simulated race and track map
-└── *.js         # API client and pure helpers, with Jest tests
+└── *.js         # API client and pure helpers, with Vitest tests
 docs/
 ├── METHODOLOGY.md   # Full method and results
 └── screenshots/
 ```
 
-Other top-level folders (`backend/app`, `nginx`, `monitoring`, `notebooks`) and [docs/archive](docs/archive)
-are from earlier versions of the project. The live app does not use them.
+[docs/archive](docs/archive) holds design notes from earlier versions of the project.
 
 ## Testing
 
 ```bash
-cd backend && venv/bin/pytest strategy_engine/tests       # engine tests (needs requirements-fit.txt)
+cd backend && venv/bin/pytest strategy_engine/tests -m "not slow"   # fast engine tests, about a minute
+cd backend && venv/bin/pytest strategy_engine/tests                # everything, including fits and backtests
 ```
 
 ```bash
-cd frontend && CI=true npx react-scripts test --watchAll=false
+cd frontend && npm test && npm run lint
 ```
 
 ```bash
 cd frontend && BASE_URL=http://localhost:3000 node scripts/smoke.mjs   # every screen, both eras, in a real browser
 ```
 
-GitHub Actions runs the engine tests and the frontend build on every push that touches them.
+GitHub Actions runs on every push and pull request, all jobs in parallel: the fast engine tests (under a minute),
+the model fits and backtests split across five machines (about 7 minutes), the frontend lint, tests and build, and
+the browser smoke test against a local API.
 
 ## Deployment
 
 - **API:** runs on Vercel's Python runtime from `backend/`. `pyproject.toml` names `strategy_engine.serve:app`
   and installs only the five packages it needs.
-- **App:** the React app is a separate Vercel project, pointed at the API with `REACT_APP_API_URL`.
+- **App:** the Vite build of the React app is a separate Vercel project, pointed at the API with `REACT_APP_API_URL`.
+- **Elsewhere:** `backend/Procfile` and `requirements.txt` run the same API with uvicorn on hosts such as Railway.
 - **Releases:** both deploy from `main`.
 
 ## Data sources and acknowledgements

@@ -32,7 +32,7 @@ class SimContext:
     seed: int
     sc_per_race: float
     pit_loss_s: float
-    pit_loss_sc_s: float
+    pit_loss_sc_s: float            # a stop on the lap a safety car comes out
     vsc_per_race: float
     sc_mean_laps: float
     vsc_mean_laps: float
@@ -48,6 +48,28 @@ class SimContext:
     max_stint: Dict[str, int] = field(default_factory=dict)      # label -> longest stint seen
     params: Dict[str, dict] = field(default_factory=dict)        # label -> DegParams used when no bootstrap
     boot: Dict[str, np.ndarray] = field(default_factory=dict)    # label -> (n_boot, 3)
+    pit_loss_sc_later_s: Optional[float] = None    # later in a safety-car period (default: pit_loss_sc_s)
+    pit_loss_vsc_s: Optional[float] = None         # on the lap a VSC begins (default: pit_loss_sc_s)
+    pit_loss_vsc_later_s: Optional[float] = None   # later in a VSC (default: pit_loss_vsc_s)
+
+    def __post_init__(self):
+        if self.pit_loss_sc_later_s is None:
+            self.pit_loss_sc_later_s = self.pit_loss_sc_s
+        if self.pit_loss_vsc_s is None:
+            self.pit_loss_vsc_s = self.pit_loss_sc_s
+        if self.pit_loss_vsc_later_s is None:
+            self.pit_loss_vsc_later_s = self.pit_loss_vsc_s
+
+    def stop_losses(self, sc: np.ndarray, vsc: np.ndarray, pit_laps: np.ndarray) -> np.ndarray:
+        """What each stop costs: green, or under a safety car or VSC, cheaper once the field has slowed (the lap
+        before the in-lap was already neutralised). sc, vsc: (n, race_laps) bool; pit_laps: (n, stops), 1-based."""
+        i = pit_laps - 1
+        on = lambda a, j: np.take_along_axis(a, np.clip(j, 0, a.shape[1] - 1), axis=1) & (j >= 0)
+        s_now, v_now = on(sc, i), on(vsc, i)
+        later_s, later_v = s_now & on(sc, i - 1), v_now & on(vsc, i - 1)
+        return np.select([later_s, s_now, later_v, v_now],
+                         [self.pit_loss_sc_later_s, self.pit_loss_sc_s, self.pit_loss_vsc_later_s, self.pit_loss_vsc_s],
+                         self.pit_loss_s)
 
 
 @dataclass
@@ -114,11 +136,17 @@ def make_context(model: dict, facts: dict, era: str, circuit: str, n: int = 2000
                  sc_override: Optional[float] = None, pit_loss_override: Optional[float] = None) -> SimContext:
     fc = facts[era][circuit]
     pit_loss = fc["pit_loss_s"] if pit_loss_override is None else float(pit_loss_override)
-    sc_ratio = fc["pit_loss_sc_s"] / fc["pit_loss_s"] if fc["pit_loss_s"] else 0.5
+    # Neutralised stops keep their measured share of a green stop when the green loss is overridden.
+    ratio = lambda k, default: (fc.get(k, default) / fc["pit_loss_s"]) if fc["pit_loss_s"] else 0.5
+    sc_ratio = ratio("pit_loss_sc_s", None)
+    sc_later = ratio("pit_loss_sc_later_s", fc["pit_loss_sc_s"])
+    vsc = ratio("pit_loss_vsc_s", fc["pit_loss_sc_s"])
+    vsc_later = ratio("pit_loss_vsc_later_s", fc.get("pit_loss_vsc_s", fc["pit_loss_sc_s"]))
     ctx = SimContext(
         era=era, circuit=circuit, race_laps=int(fc["race_laps"]), n=n, seed=seed,
         sc_per_race=fc["sc_per_race"] if sc_override is None else float(sc_override),
-        pit_loss_s=pit_loss, pit_loss_sc_s=pit_loss * sc_ratio,
+        pit_loss_s=pit_loss, pit_loss_sc_s=pit_loss * sc_ratio, pit_loss_sc_later_s=pit_loss * sc_later,
+        pit_loss_vsc_s=pit_loss * vsc, pit_loss_vsc_later_s=pit_loss * vsc_later,
         vsc_per_race=fc["vsc_per_race"], sc_mean_laps=fc["sc_mean_laps"], vsc_mean_laps=fc["vsc_mean_laps"],
         base_lap=model["base_lap"][era][circuit], fuel=model["fuel_s_per_lap"][era],
         resid_sd=model["residual_sd"][era].get(circuit, 0.0),
@@ -258,6 +286,5 @@ def simulate(strategy: Strategy, ctx: SimContext, model: dict, sc: Scenarios, re
     times = np.where(sc.sc, times * ctx.sc_factor, np.where(sc.vsc, times * ctx.vsc_factor, times))
     total = times.sum(axis=1)
     if strategy.stops:
-        under = np.take_along_axis(sc.sc | sc.vsc, P - 1, axis=1)
-        total += np.where(under, ctx.pit_loss_sc_s, ctx.pit_loss_s).sum(axis=1)
+        total += ctx.stop_losses(sc.sc, sc.vsc, P).sum(axis=1)
     return SimResult(total=total, lap_mean=times.mean(axis=0), pit_laps=P)

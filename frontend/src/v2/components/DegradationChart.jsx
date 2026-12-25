@@ -61,7 +61,7 @@ export default function DegradationChart({ compounds, shown }) {
           <Line key={`${l}_beyond`} dataKey={`${l}_beyond`} stroke={COMPOUND_COLORS[l]} strokeWidth={2} dot={false}
                 strokeDasharray="6 5" strokeOpacity={0.8} isAnimationActive={false} />
         ))}
-        {labels.map((l, i) => (
+        {labels.filter((l) => Math.abs(compounds[l].params.b2) > 1e-6).map((l, i) => (
           <ReferenceLine key={`${l}_bp`} x={compounds[l].params.breakpoint} stroke={COMPOUND_COLORS[l]} strokeDasharray="4 4"
                          strokeOpacity={0.55}
                          label={{ value: `${COMPOUND_NAMES[l]} cliff`, fill: COMPOUND_COLORS[l], fontSize: 11,

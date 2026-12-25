@@ -1,4 +1,4 @@
-import { seekTime, cumulative, describeTrack, samplePlans, standingsAt } from './sampleRace';
+import { seekTime, cumulative, describeTrack, samplePlans, standingsAt, pitSentence, positionAt, pointAlong, leaderLap } from './sampleRace';
 
 const plan = (label, laps) => ({ label, compounds: label.split('-'), lap_times: laps });
 
@@ -28,7 +28,6 @@ test('samplePlans takes the best plan and the next two different plans', () => {
 });
 
 describe('pitSentence', () => {
-  const { pitSentence } = require('./sampleRace');
   test('a stop on its planned lap', () => {
     expect(pitSentence({ lap: 34, planned: 34, under: null, reason: null, loss: 21.6 }, 21.6)).toBe('lap 34 (21.6 s)');
   });
@@ -57,7 +56,6 @@ describe('pitSentence', () => {
 });
 
 describe('where a plan is on track', () => {
-  const { positionAt, pointAlong, leaderLap } = require('./sampleRace');
   // three laps of 100 s; lap 2 includes a 20 s pit stop
   const plan = { lap_times: [100, 120, 100], pits: [{ lap: 2, loss: 20 }] };
 

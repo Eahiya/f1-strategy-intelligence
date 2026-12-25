@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { getRaces, getReplay, useAsync } from '../api';
 import { useEra } from '../components/AppShell';
 import RailLayout from '../components/Rail';
+import RealRace from '../components/RealRace';
 import StintBar, { PERIOD_NAMES, TrackRow, stintsFromPlan } from '../components/StintBar';
 import { AsyncView, ErrorState, LoadingState } from '../components/States';
 import { PlanLabel } from '../components/Tyre';
@@ -62,6 +63,7 @@ function Replay({ season, round }) {
               <Verdict label="Tyre wear error" value={r.lap_mae == null ? '–' : `${r.lap_mae.toFixed(2)} s`}
                        sub="mean absolute, per lap within a stint" />
             </div>
+            <RealRace season={r.season} round={r.round} circuit={r.circuit} />
             <section className="panel p-5 md:p-6" aria-labelledby="strats-title">
               <h2 id="strats-title" className="section-title mb-1">Model plan against the top ten</h2>
               <p className="muted text-[13px] mb-4 reading">

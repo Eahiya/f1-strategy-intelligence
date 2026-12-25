@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 
-export const API_URL = (process.env.REACT_APP_API_URL || 'http://localhost:8000').replace(/\/$/, '');
+export const API_URL = (import.meta.env.REACT_APP_API_URL || 'http://localhost:8000').replace(/\/$/, '');
 
 async function request(path, options = {}) {
   let res;
@@ -9,7 +9,7 @@ async function request(path, options = {}) {
       headers: { 'Content-Type': 'application/json' },
       ...options,
     });
-  } catch (e) {
+  } catch {
     throw new Error(`Can't reach the strategy server at ${API_URL}. Check that the backend is running.`);
   }
   const body = await res.json().catch(() => ({}));
@@ -28,12 +28,16 @@ export const getEras = () => request('/eras');
 export const getCircuits = (era) => request(`/circuits${qs({ era })}`);
 export const getDegradation = (era, id) => request(`/circuits/${id}/degradation${qs({ era })}`);
 export const getTrack = (id) => request(`/circuits/${id}/track`);
+export const getRaceTrace = (season, round) => request(`/races/${season}/${round}/trace`);
 export const optimize = (body) => request('/strategy/optimize', { method: 'POST', body: JSON.stringify(body) });
 export const simulateStrategy = (body) => request('/strategy/simulate', { method: 'POST', body: JSON.stringify(body) });
+export const comparePlans = (body) => request('/strategy/compare', { method: 'POST', body: JSON.stringify(body) });
 export const sampleRace = (body) => request('/strategy/sample-race', { method: 'POST', body: JSON.stringify(body) });
 export const getRaces = (era) => request(`/races${qs({ era })}`);
 export const getReplay = (season, round) => request(`/races/${season}/${round}/replay`);
 export const getReport = () => request('/model/report');
+export const undercut = (body) => request('/strategy/undercut', { method: 'POST', body: JSON.stringify(body) });
+export const getPace = (era, season) => request(`/pace${qs(season ? { era, season } : { era })}`);
 
 /** Run an async function when deps change; exposes data/error/loading and a retry. */
 export function useAsync(fn, deps) {

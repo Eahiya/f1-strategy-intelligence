@@ -1,0 +1,325 @@
+{
+ "check": {
+  "close_laps": 14354,
+  "log_loss": {
+   "model": 0.2678,
+   "no_circuit": 0.2697,
+   "one_rate": 0.3945
+  },
+  "passes": 1926,
+  "races": 71,
+  "undercuts": {
+   "ahead_keeps": {
+    "accuracy": 0.535,
+    "brier": 0.465
+   },
+   "attacker_ahead": 0.465,
+   "base_rate": {
+    "accuracy": 0.535,
+    "brier": 0.249
+   },
+   "by_cover": [
+    {
+     "cover_laps": 1,
+     "n": 91,
+     "predicted": 0.428,
+     "real": 0.341
+    },
+    {
+     "cover_laps": 2,
+     "n": 42,
+     "predicted": 0.525,
+     "real": 0.571
+    },
+    {
+     "cover_laps": 3,
+     "n": 24,
+     "predicted": 0.604,
+     "real": 0.75
+    }
+   ],
+   "model": {
+    "accuracy": 0.624,
+    "brier": 0.229
+   },
+   "n": 157,
+   "pit_first": {
+    "accuracy": 0.465,
+    "brier": 0.535
+   }
+  },
+  "wet_races_left_out": 20
+ },
+ "fit": {
+  "circuits": {
+   "2023-2025": {
+    "austin": {
+     "close_laps": 400,
+     "intercept": 0.4905746115154832,
+     "passes": 90
+    },
+    "baku": {
+     "close_laps": 629,
+     "intercept": -0.5085919925700311,
+     "passes": 73
+    },
+    "catalunya": {
+     "close_laps": 347,
+     "intercept": 0.022735431358973823,
+     "passes": 74
+    },
+    "hungaroring": {
+     "close_laps": 620,
+     "intercept": -0.565943966403871,
+     "passes": 75
+    },
+    "imola": {
+     "close_laps": 456,
+     "intercept": -0.4541260082100362,
+     "passes": 67
+    },
+    "interlagos": {
+     "close_laps": 241,
+     "intercept": -1.1229163288213315,
+     "passes": 36
+    },
+    "jeddah": {
+     "close_laps": 603,
+     "intercept": -0.312704778401794,
+     "passes": 74
+    },
+    "las-vegas": {
+     "close_laps": 596,
+     "intercept": 0.25860299793340635,
+     "passes": 111
+    },
+    "lusail": {
+     "close_laps": 520,
+     "intercept": -0.47923406112379563,
+     "passes": 55
+    },
+    "melbourne": {
+     "close_laps": 338,
+     "intercept": -0.1608871069997807,
+     "passes": 35
+    },
+    "mexico-city": {
+     "close_laps": 749,
+     "intercept": 0.3697389655846487,
+     "passes": 137
+    },
+    "miami": {
+     "close_laps": 544,
+     "intercept": -0.11703382416368771,
+     "passes": 60
+    },
+    "monte-carlo": {
+     "close_laps": 377,
+     "intercept": -2.7930896050535643,
+     "passes": 1
+    },
+    "montreal": {
+     "close_laps": 316,
+     "intercept": -1.5163888114515869,
+     "passes": 16
+    },
+    "monza": {
+     "close_laps": 681,
+     "intercept": -0.5032670409888604,
+     "passes": 62
+    },
+    "sakhir": {
+     "close_laps": 538,
+     "intercept": 0.28590668241126826,
+     "passes": 70
+    },
+    "shanghai": {
+     "close_laps": 319,
+     "intercept": 0.48243792778272776,
+     "passes": 46
+    },
+    "silverstone": {
+     "close_laps": 237,
+     "intercept": 0.19759786369457322,
+     "passes": 19
+    },
+    "singapore": {
+     "close_laps": 486,
+     "intercept": -0.7382765657316324,
+     "passes": 49
+    },
+    "spa-francorchamps": {
+     "close_laps": 179,
+     "intercept": 0.06316521113527745,
+     "passes": 17
+    },
+    "spielberg": {
+     "close_laps": 196,
+     "intercept": -0.05600762037465229,
+     "passes": 26
+    },
+    "suzuka": {
+     "close_laps": 374,
+     "intercept": -0.10506945257010286,
+     "passes": 57
+    },
+    "yas-marina-circuit": {
+     "close_laps": 540,
+     "intercept": 0.6777786687596208,
+     "passes": 110
+    },
+    "zandvoort": {
+     "close_laps": 621,
+     "intercept": -1.0612614589981182,
+     "passes": 54
+    }
+   },
+   "2026": {
+    "austin": {
+     "close_laps": 120,
+     "intercept": 0.15178190219273724,
+     "passes": 31
+    },
+    "baku": {
+     "close_laps": 248,
+     "intercept": -0.4135989045897739,
+     "passes": 29
+    },
+    "catalunya": {
+     "close_laps": 122,
+     "intercept": -0.17343154717678505,
+     "passes": 18
+    },
+    "hungaroring": {
+     "close_laps": 191,
+     "intercept": -0.8553676831509974,
+     "passes": 30
+    },
+    "las-vegas": {
+     "close_laps": 429,
+     "intercept": 0.25152096054586204,
+     "passes": 95
+    },
+    "lusail": {
+     "close_laps": 117,
+     "intercept": -0.4831353354009912,
+     "passes": 15
+    },
+    "madring": {
+     "close_laps": 145,
+     "intercept": -1.6022374064566103,
+     "passes": 10
+    },
+    "melbourne": {
+     "close_laps": 142,
+     "intercept": -0.5844580087768607,
+     "passes": 21
+    },
+    "mexico-city": {
+     "close_laps": 307,
+     "intercept": -0.5120617795804145,
+     "passes": 23
+    },
+    "monte-carlo": {
+     "close_laps": 221,
+     "intercept": -2.8012670462641287,
+     "passes": 5
+    },
+    "montreal": {
+     "close_laps": 122,
+     "intercept": -0.06100287923351386,
+     "passes": 18
+    },
+    "monza": {
+     "close_laps": 217,
+     "intercept": 0.7046099097219578,
+     "passes": 57
+    },
+    "shanghai": {
+     "close_laps": 191,
+     "intercept": 0.711053651793943,
+     "passes": 39
+    },
+    "silverstone": {
+     "close_laps": 118,
+     "intercept": 0.4585923308175296,
+     "passes": 15
+    },
+    "singapore": {
+     "close_laps": 147,
+     "intercept": -0.5883193571691656,
+     "passes": 19
+    },
+    "spa-francorchamps": {
+     "close_laps": 166,
+     "intercept": 0.5879788293940612,
+     "passes": 31
+    },
+    "spielberg": {
+     "close_laps": 148,
+     "intercept": -0.22110204652165036,
+     "passes": 21
+    },
+    "suzuka": {
+     "close_laps": 296,
+     "intercept": 0.1068738224146169,
+     "passes": 35
+    }
+   }
+  },
+  "gap": -4.533482651588011,
+  "intercept": {
+   "2023-2025": -0.3185928501000762,
+   "2026": -0.29575227845624075
+  },
+  "slope": 2.1020166950138295
+ },
+ "needs": {
+  "2023-2025": {
+   "austin": -0.06,
+   "baku": 0.41,
+   "catalunya": 0.16,
+   "hungaroring": 0.44,
+   "imola": 0.39,
+   "interlagos": 0.71,
+   "jeddah": 0.32,
+   "las-vegas": 0.05,
+   "lusail": 0.4,
+   "melbourne": 0.25,
+   "mexico-city": -0.0,
+   "miami": 0.23,
+   "monte-carlo": 1.5,
+   "montreal": 0.89,
+   "monza": 0.41,
+   "sakhir": 0.04,
+   "shanghai": -0.06,
+   "silverstone": 0.08,
+   "singapore": 0.52,
+   "spa-francorchamps": 0.14,
+   "spielberg": 0.2,
+   "suzuka": 0.22,
+   "yas-marina-circuit": -0.15,
+   "zandvoort": 0.68
+  },
+  "2026": {
+   "austin": 0.1,
+   "baku": 0.37,
+   "catalunya": 0.25,
+   "hungaroring": 0.58,
+   "las-vegas": 0.05,
+   "lusail": 0.4,
+   "madring": 0.93,
+   "melbourne": 0.45,
+   "mexico-city": 0.42,
+   "monte-carlo": 1.5,
+   "montreal": 0.2,
+   "monza": -0.16,
+   "shanghai": -0.17,
+   "silverstone": -0.05,
+   "singapore": 0.45,
+   "spa-francorchamps": -0.11,
+   "spielberg": 0.28,
+   "suzuka": 0.12
+  }
+ }
+}

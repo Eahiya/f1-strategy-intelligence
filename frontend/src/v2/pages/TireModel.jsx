@@ -11,6 +11,7 @@ import { COMPOUND_NAMES } from '../theme';
 function CompoundFacts({ label, c, era }) {
   const pooled = Math.round((1 - c.weight_local) * 100);
   const { b1, b2, breakpoint, offset } = c.params;
+  const cliff = Math.abs(b2) > 1e-6;
   const signed = (v, d) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(d)}`;
   return (
     <div className="panel p-5">
@@ -21,10 +22,20 @@ function CompoundFacts({ label, c, era }) {
       </div>
       <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-2 mt-4 text-[14px]">
         <dt className="muted">Pace when new, vs medium</dt><dd className="num text-right">{signed(offset, 2)} s</dd>
-        <dt className="muted">Wear before the cliff</dt><dd className="num text-right">{signed(b1, 3)} s/lap</dd>
-        <dt className="muted">Cliff after</dt><dd className="num text-right">{breakpoint} laps</dd>
-        <dt className="muted">Extra wear after it</dt><dd className="num text-right">{signed(b2, 3)} s/lap</dd>
+        {cliff ? (
+          <>
+            <dt className="muted">Wear before the cliff</dt><dd className="num text-right">{signed(b1, 3)} s/lap</dd>
+            <dt className="muted">Cliff after</dt><dd className="num text-right">{breakpoint} laps</dd>
+            <dt className="muted">Extra wear after it</dt><dd className="num text-right">{signed(b2, 3)} s/lap</dd>
+          </>
+        ) : (
+          <><dt className="muted">Wear</dt><dd className="num text-right">{signed(b1, 3)} s/lap</dd></>
+        )}
       </dl>
+      {!cliff && (
+        <p className="muted text-[13px] mt-3">Steady wear, no cliff: on races the model had not seen, a cliff predicted
+          this tyre's wear no better.</p>
+      )}
       {b1 < 0 && (
         <p className="muted text-[13px] mt-3">Laps get slightly quicker at first: the tyre is still coming in, which
           the fit reads as negative wear.</p>
