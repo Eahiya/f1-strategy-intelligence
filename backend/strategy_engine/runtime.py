@@ -33,9 +33,10 @@ def _read(path: Path, default=None):
 
 
 class Engine:
-    def __init__(self, laps, facts, model, backtest, funnel, races, tracks=None):
+    def __init__(self, laps, facts, model, backtest, funnel, races, tracks=None, pace=None):
         self.laps, self.facts, self.model = laps, facts, model
         self.tracks = tracks or {}
+        self.pace_fits = pace or {"seasons": {}, "checks": {}}
         self.backtest, self.funnel, self.races_meta = backtest or {}, funnel or {}, races or []
         self._deltas = stint_deltas(laps, model["fuel_s_per_lap"]) if len(laps) else laps
         self._opt = lru_cache(maxsize=256)(self._optimize_uncached)
@@ -45,7 +46,8 @@ class Engine:
         d = Path(artifact_dir)
         laps = pd.read_parquet(d / "laps.parquet")
         return cls(laps, _read(d / "circuits.json"), _read(d / "model.json"), _read(d / "backtest.json"),
-                   _read(d / "funnel.json"), _read(d / "races.json"), _read(d / "tracks.json"))
+                   _read(d / "funnel.json"), _read(d / "races.json"), _read(d / "tracks.json"),
+                   _read(d / "pace.json"))
 
     # ---- lookups -------------------------------------------------------------------------------------
     def eras(self) -> dict:
@@ -272,6 +274,23 @@ class Engine:
             raise NotFound(f"can't replay this race: {e}") from e
         return {"season": season, "round": rnd, "circuit": circuit, "name": str(race.circuit_name.iloc[0]),
                 **trace}
+
+    def pace(self, season: Optional[int] = None, era: Optional[str] = None) -> dict:
+        """Team and driver race pace for one season (default: the latest of the era, or of all), with the era's
+        held-out checks. seasons lists the seasons of that season's era."""
+        fits = self.pace_fits["seasons"]
+        seasons = sorted((s for s in fits if era is None or fits[s]["era"] == era), key=int)
+        if season is None and not seasons:
+            raise NotFound(f"no pace estimates for {era or 'this build'}")
+        key = str(season) if season is not None else seasons[-1]
+        if era is not None and key in fits and fits[key]["era"] != era and seasons:
+            key = seasons[-1]          # a season from the other era (left in a link): the era wins, as in Replay
+        if key not in fits:
+            raise NotFound(f"no pace estimates for {season}; seasons: {', '.join(sorted(fits, key=int))}")
+        fit = fits[key]
+        same = sorted((s for s in fits if fits[s]["era"] == fit["era"]), key=int)
+        return {"season": int(key), "seasons": [int(s) for s in same], **fit,
+                "checks": self.pace_fits["checks"].get(fit["era"], {})}
 
     def report(self) -> dict:
         laps = self.laps

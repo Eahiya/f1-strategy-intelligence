@@ -1,0 +1,9472 @@
+{
+ "checks": {
+  "2023-2025": {
+   "forecast": {
+    "last_race": 0.4737,
+    "model": 0.3422,
+    "n": 999,
+    "races": 53,
+    "season_mean": 0.3686
+   },
+   "races": 62,
+   "races_left_out": 8,
+   "team_wear": {
+    "factors": {
+     "Alpine": 0.899,
+     "Aston Martin": 0.759,
+     "Ferrari": 0.858,
+     "Haas F1 Team": 1.091,
+     "McLaren": 0.916,
+     "Mercedes": 0.897,
+     "Racing Bulls": 0.897,
+     "Red Bull Racing": 0.929,
+     "Sauber": 1.034,
+     "Williams": 0.92
+    },
+    "gain": 0.003,
+    "gain_se": 0.0023,
+    "kept": false,
+    "races": 63
+   }
+  },
+  "2026": {
+   "forecast": {
+    "last_race": 0.6537,
+    "model": 0.496,
+    "n": 369,
+    "races": 18,
+    "season_mean": 0.4997
+   },
+   "races": 21,
+   "races_left_out": 1,
+   "team_wear": {
+    "factors": {
+     "Alpine": 1.011,
+     "Aston Martin": 0.711,
+     "Audi": 0.98,
+     "Cadillac": 1.075,
+     "Ferrari": 1.034,
+     "Haas F1 Team": 1.1,
+     "McLaren": 0.87,
+     "Mercedes": 0.882,
+     "Racing Bulls": 0.756,
+     "Red Bull Racing": 0.879,
+     "Williams": 0.923
+    },
+    "gain": -0.0009,
+    "gain_se": 0.0036,
+    "kept": false,
+    "races": 21
+   }
+  }
+ },
+ "seasons": {
+  "2023": {
+   "drivers": [
+    {
+     "driver": "ALB",
+     "gap": -0.126,
+     "hi": 0.063,
+     "lo": -0.315,
+     "races": 18,
+     "team": "Williams"
+    },
+    {
+     "driver": "ALO",
+     "gap": -0.125,
+     "hi": 0.068,
+     "lo": -0.311,
+     "races": 20,
+     "team": "Aston Martin"
+    },
+    {
+     "driver": "BOT",
+     "gap": 0.055,
+     "hi": 0.243,
+     "lo": -0.135,
+     "races": 19,
+     "team": "Alfa Romeo"
+    },
+    {
+     "driver": "DEV",
+     "gap": 0.156,
+     "hi": 0.327,
+     "lo": -0.016,
+     "races": 8,
+     "team": "AlphaTauri"
+    },
+    {
+     "driver": "GAS",
+     "gap": -0.079,
+     "hi": 0.102,
+     "lo": -0.26,
+     "races": 19,
+     "team": "Alpine"
+    },
+    {
+     "driver": "HAM",
+     "gap": -0.041,
+     "hi": 0.15,
+     "lo": -0.233,
+     "races": 19,
+     "team": "Mercedes"
+    },
+    {
+     "driver": "HUL",
+     "gap": -0.056,
+     "hi": 0.129,
+     "lo": -0.245,
+     "races": 19,
+     "team": "Haas F1 Team"
+    },
+    {
+     "driver": "LAW",
+     "gap": 0.091,
+     "hi": 0.293,
+     "lo": -0.103,
+     "races": 4,
+     "team": "AlphaTauri"
+    },
+    {
+     "driver": "LEC",
+     "gap": -0.087,
+     "hi": 0.093,
+     "lo": -0.282,
+     "races": 18,
+     "team": "Ferrari"
+    },
+    {
+     "driver": "MAG",
+     "gap": 0.08,
+     "hi": 0.267,
+     "lo": -0.109,
+     "races": 19,
+     "team": "Haas F1 Team"
+    },
+    {
+     "driver": "NOR",
+     "gap": -0.157,
+     "hi": 0.034,
+     "lo": -0.342,
+     "races": 19,
+     "team": "McLaren"
+    },
+    {
+     "driver": "OCO",
+     "gap": 0.09,
+     "hi": 0.269,
+     "lo": -0.096,
+     "races": 17,
+     "team": "Alpine"
+    },
+    {
+     "driver": "PER",
+     "gap": 0.146,
+     "hi": 0.329,
+     "lo": -0.046,
+     "races": 18,
+     "team": "Red Bull Racing"
+    },
+    {
+     "driver": "PIA",
+     "gap": 0.169,
+     "hi": 0.358,
+     "lo": -0.022,
+     "races": 18,
+     "team": "McLaren"
+    },
+    {
+     "driver": "RIC",
+     "gap": -0.154,
+     "hi": 0.031,
+     "lo": -0.326,
+     "races": 7,
+     "team": "AlphaTauri"
+    },
+    {
+     "driver": "RUS",
+     "gap": 0.019,
+     "hi": 0.209,
+     "lo": -0.17,
+     "races": 19,
+     "team": "Mercedes"
+    },
+    {
+     "driver": "SAI",
+     "gap": 0.075,
+     "hi": 0.261,
+     "lo": -0.128,
+     "races": 19,
+     "team": "Ferrari"
+    },
+    {
+     "driver": "SAR",
+     "gap": 0.157,
+     "hi": 0.338,
+     "lo": -0.033,
+     "races": 19,
+     "team": "Williams"
+    },
+    {
+     "driver": "STR",
+     "gap": 0.121,
+     "hi": 0.314,
+     "lo": -0.069,
+     "races": 19,
+     "team": "Aston Martin"
+    },
+    {
+     "driver": "TSU",
+     "gap": -0.078,
+     "hi": 0.078,
+     "lo": -0.235,
+     "races": 18,
+     "team": "AlphaTauri"
+    },
+    {
+     "driver": "VER",
+     "gap": -0.19,
+     "hi": -0.009,
+     "lo": -0.388,
+     "races": 20,
+     "team": "Red Bull Racing"
+    },
+    {
+     "driver": "ZHO",
+     "gap": -0.017,
+     "hi": 0.17,
+     "lo": -0.217,
+     "races": 20,
+     "team": "Alfa Romeo"
+    }
+   ],
+   "era": "2023-2025",
+   "rounds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22
+   ],
+   "spreads": {
+    "driver": 0.2,
+    "race_noise": 0.2,
+    "team_drift": 0.08,
+    "team_race": 0.2
+   },
+   "teammates": [
+    {
+     "driver": "ZHO",
+     "faster_in": 10,
+     "gap": -0.075,
+     "hi": 0.033,
+     "lo": -0.182,
+     "races": 19,
+     "team": "Alfa Romeo",
+     "teammate": "BOT"
+    },
+    {
+     "driver": "TSU",
+     "faster_in": 7,
+     "gap": -0.234,
+     "hi": -0.095,
+     "lo": -0.373,
+     "races": 8,
+     "team": "AlphaTauri",
+     "teammate": "DEV"
+    },
+    {
+     "driver": "RIC",
+     "faster_in": 5,
+     "gap": -0.069,
+     "hi": 0.092,
+     "lo": -0.229,
+     "races": 7,
+     "team": "AlphaTauri",
+     "teammate": "TSU"
+    },
+    {
+     "driver": "GAS",
+     "faster_in": 10,
+     "gap": -0.168,
+     "hi": -0.056,
+     "lo": -0.277,
+     "races": 17,
+     "team": "Alpine",
+     "teammate": "OCO"
+    },
+    {
+     "driver": "ALO",
+     "faster_in": 13,
+     "gap": -0.245,
+     "hi": -0.14,
+     "lo": -0.345,
+     "races": 19,
+     "team": "Aston Martin",
+     "teammate": "STR"
+    },
+    {
+     "driver": "LEC",
+     "faster_in": 11,
+     "gap": -0.161,
+     "hi": -0.056,
+     "lo": -0.267,
+     "races": 17,
+     "team": "Ferrari",
+     "teammate": "SAI"
+    },
+    {
+     "driver": "HUL",
+     "faster_in": 10,
+     "gap": -0.131,
+     "hi": -0.024,
+     "lo": -0.239,
+     "races": 18,
+     "team": "Haas F1 Team",
+     "teammate": "MAG"
+    },
+    {
+     "driver": "NOR",
+     "faster_in": 15,
+     "gap": -0.326,
+     "hi": -0.22,
+     "lo": -0.437,
+     "races": 17,
+     "team": "McLaren",
+     "teammate": "PIA"
+    },
+    {
+     "driver": "HAM",
+     "faster_in": 12,
+     "gap": -0.06,
+     "hi": 0.048,
+     "lo": -0.164,
+     "races": 18,
+     "team": "Mercedes",
+     "teammate": "RUS"
+    },
+    {
+     "driver": "VER",
+     "faster_in": 16,
+     "gap": -0.338,
+     "hi": -0.233,
+     "lo": -0.444,
+     "races": 18,
+     "team": "Red Bull Racing",
+     "teammate": "PER"
+    },
+    {
+     "driver": "ALB",
+     "faster_in": 15,
+     "gap": -0.283,
+     "hi": -0.174,
+     "lo": -0.393,
+     "races": 17,
+     "team": "Williams",
+     "teammate": "SAR"
+    }
+   ],
+   "teams": [
+    {
+     "gap": 0.027,
+     "hi": 0.1,
+     "lo": 0.0,
+     "races": 20,
+     "rounds": [
+      {
+       "circuit": "sakhir",
+       "gap": -0.106,
+       "hi": 0.102,
+       "lo": -0.307,
+       "measured": true,
+       "round": 1,
+       "trend": 0.0
+      },
+      {
+       "circuit": "jeddah",
+       "gap": -0.177,
+       "hi": 0.032,
+       "lo": -0.379,
+       "measured": true,
+       "round": 2,
+       "trend": 0.0
+      },
+      {
+       "circuit": "melbourne",
+       "gap": 0.15,
+       "hi": 0.355,
+       "lo": -0.048,
+       "measured": true,
+       "round": 3,
+       "trend": 0.0
+      },
+      {
+       "circuit": "baku",
+       "gap": -0.275,
+       "hi": -0.076,
+       "lo": -0.461,
+       "measured": true,
+       "round": 4,
+       "trend": 0.0
+      },
+      {
+       "circuit": "miami",
+       "gap": 0.014,
+       "hi": 0.2,
+       "lo": -0.185,
+       "measured": true,
+       "round": 5,
+       "trend": 0.0
+      },
+      {
+       "circuit": "catalunya",
+       "gap": 0.129,
+       "hi": 0.321,
+       "lo": -0.067,
+       "measured": true,
+       "round": 7,
+       "trend": 0.0
+      },
+      {
+       "circuit": "montreal",
+       "gap": 0.152,
+       "hi": 0.347,
+       "lo": -0.034,
+       "measured": true,
+       "round": 8,
+       "trend": 0.0
+      },
+      {
+       "circuit": "spielberg",
+       "gap": 0.016,
+       "hi": 0.214,
+       "lo": -0.173,
+       "measured": true,
+       "round": 9,
+       "trend": 0.0
+      },
+      {
+       "circuit": "silverstone",
+       "gap": 0.107,
+       "hi": 0.312,
+       "lo": -0.096,
+       "measured": true,
+       "round": 10,
+       "trend": 0.0
+      },
+      {
+       "circuit": "hungaroring",
+       "gap": -0.033,
+       "hi": 0.159,
+       "lo": -0.229,
+       "measured": true,
+       "round": 11,
+       "trend": 0.0
+      },
+      {
+       "circuit": "spa-francorchamps",
+       "gap": -0.068,
+       "hi": 0.155,
+       "lo": -0.297,
+       "measured": true,
+       "round": 12,
+       "trend": 0.0
+      },
+      {
+       "circuit": "monza",
+       "gap": 0.083,
+       "hi": 0.281,
+       "lo": -0.111,
+       "measured": true,
+       "round": 14,
+       "trend": 0.0
+      },
+      {
+       "circuit": "singapore",
+       "gap": 0.126,
+       "hi": 0.346,
+       "lo": -0.084,
+       "measured": true,
+       "round": 15,
+       "trend": 0.0
+      },
+      {
+       "circuit": "suzuka",
+       "gap": -0.152,
+       "hi": 0.082,
+       "lo": -0.376,
+       "measured": true,
+       "round": 16,
+       "trend": 0.0
+      },
+      {
+       "circuit": "lusail",
+       "gap": 0.072,
+       "hi": 0.284,
+       "lo": -0.145,
+       "measured": true,
+       "round": 17,
+       "trend": 0.0
+      },
+      {
+       "circuit": "austin",
+       "gap": 0.082,
+       "hi": 0.295,
+       "lo": -0.121,
+       "measured": true,
+       "round": 18,
+       "trend": 0.0
+      },
+      {
+       "circuit": "mexico-city",
+       "gap": -0.056,
+       "hi": 0.166,
+       "lo": -0.271,
+       "measured": true,
+       "round": 19,
+       "trend": 0.0
+      },
+      {
+       "circuit": "interlagos",
+       "gap": 0.111,
+       "hi": 0.322,
+       "lo": -0.086,
+       "measured": true,
+       "round": 20,
+       "trend": 0.0
+      },
+      {
+       "circuit": "las-vegas",
+       "gap": -0.054,
+       "hi": 0.167,
+       "lo": -0.277,
+       "measured": true,
+       "round": 21,
+       "trend": 0.0
+      },
+      {
+       "circuit": "yas-marina-circuit",
+       "gap": 0.056,
+       "hi": 0.265,
+       "lo": -0.142,
+       "measured": true,
+       "round": 22,
+       "trend": 0.0
+      }
+     ],
+     "team": "Red Bull Racing"
+    },
+    {
+     "gap": 0.461,
+     "hi": 0.719,
+     "lo": 0.248,
+     "races": 20,
+     "rounds": [
+      {
+       "circuit": "sakhir",
+       "gap": 0.621,
+       "hi": 0.997,
+       "lo": 0.264,
+       "measured": true,
+       "round": 1,
+       "trend": 0.593
+      },
+      {
+       "circuit": "jeddah",
+       "gap": 0.6,
+       "hi": 0.959,
+       "lo": 0.249,
+       "measured": true,
+       "round": 2,
+       "trend": 0.577
+      },
+      {
+       "circuit": "melbourne",
+       "gap": 0.427,
+       "hi": 0.801,
+       "lo": 0.053,
+       "measured": true,
+       "round": 3,
+       "trend": 0.532
+      },
+      {
+       "circuit": "baku",
+       "gap": 0.368,
+       "hi": 0.7,
+       "lo": 0.03,
+       "measured": true,
+       "round": 4,
+       "trend": 0.526
+      },
+      {
+       "circuit": "miami",
+       "gap": 0.685,
+       "hi": 1.023,
+       "lo": 0.352,
+       "measured": true,
+       "round": 5,
+       "trend": 0.491
+      },
+      {
+       "circuit": "catalunya",
+       "gap": 0.481,
+       "hi": 0.836,
+       "lo": 0.164,
+       "measured": true,
+       "round": 7,
+       "trend": 0.437
+      },
+      {
+       "circuit": "montreal",
+       "gap": 0.362,
+       "hi": 0.717,
+       "lo": 0.043,
+       "measured": true,
+       "round": 8,
+       "trend": 0.409
+      },
+      {
+       "circuit": "spielberg",
+       "gap": 0.306,
+       "hi": 0.658,
+       "lo": -0.024,
+       "measured": true,
+       "round": 9,
+       "trend": 0.417
+      },
+      {
+       "circuit": "silverstone",
+       "gap": 0.546,
+       "hi": 0.887,
+       "lo": 0.213,
+       "measured": true,
+       "round": 10,
+       "trend": 0.437
+      },
+      {
+       "circuit": "hungaroring",
+       "gap": 0.529,
+       "hi": 0.866,
+       "lo": 0.207,
+       "measured": true,
+       "round": 11,
+       "trend": 0.457
+      },
+      {
+       "circuit": "spa-francorchamps",
+       "gap": 0.708,
+       "hi": 1.099,
+       "lo": 0.356,
+       "measured": true,
+       "round": 12,
+       "trend": 0.451
+      },
+      {
+       "circuit": "monza",
+       "gap": 0.312,
+       "hi": 0.664,
+       "lo": 0.003,
+       "measured": true,
+       "round": 14,
+       "trend": 0.399
+      },
+      {
+       "circuit": "singapore",
+       "gap": 0.264,
+       "hi": 0.615,
+       "lo": -0.067,
+       "measured": true,
+       "round": 15,
+       "trend": 0.362
+      },
+      {
+       "circuit": "suzuka",
+       "gap": 0.334,
+       "hi": 0.697,
+       "lo": 0.021,
+       "measured": true,
+       "round": 16,
+       "trend": 0.382
+      },
+      {
+       "circuit": "lusail",
+       "gap": 0.362,
+       "hi": 0.74,
+       "lo": 0.017,
+       "measured": true,
+       "round": 17,
+       "trend": 0.361
+      },
+      {
+       "circuit": "austin",
+       "gap": 0.35,
+       "hi": 0.702,
+       "lo": 0.03,
+       "measured": true,
+       "round": 18,
+       "trend": 0.358
+      },
+      {
+       "circuit": "mexico-city",
+       "gap": 0.177,
+       "hi": 0.511,
+       "lo": -0.121,
+       "measured": true,
+       "round": 19,
+       "trend": 0.348
+      },
+      {
+       "circuit": "interlagos",
+       "gap": 0.427,
+       "hi": 0.803,
+       "lo": 0.094,
+       "measured": true,
+       "round": 20,
+       "trend": 0.366
+      },
+      {
+       "circuit": "las-vegas",
+       "gap": 0.345,
+       "hi": 0.693,
+       "lo": -0.021,
+       "measured": true,
+       "round": 21,
+       "trend": 0.386
+      },
+      {
+       "circuit": "yas-marina-circuit",
+       "gap": 0.536,
+       "hi": 0.896,
+       "lo": 0.232,
+       "measured": true,
+       "round": 22,
+       "trend": 0.406
+      }
+     ],
+     "team": "Ferrari"
+    },
+    {
+     "gap": 0.482,
+     "hi": 0.734,
+     "lo": 0.271,
+     "races": 20,
+     "rounds": [
+      {
+       "circuit": "sakhir",
+       "gap": 0.711,
+       "hi": 1.082,
+       "lo": 0.352,
+       "measured": true,
+       "round": 1,
+       "trend": 0.635
+      },
+      {
+       "circuit": "jeddah",
+       "gap": 0.513,
+       "hi": 0.859,
+       "lo": 0.155,
+       "measured": true,
+       "round": 2,
+       "trend": 0.61
+      },
+      {
+       "circuit": "melbourne",
+       "gap": 0.483,
+       "hi": 0.857,
+       "lo": 0.118,
+       "measured": true,
+       "round": 3,
+       "trend": 0.571
+      },
+      {
+       "circuit": "baku",
+       "gap": 0.572,
+       "hi": 0.91,
+       "lo": 0.228,
+       "measured": true,
+       "round": 4,
+       "trend": 0.568
+      },
+      {
+       "circuit": "miami",
+       "gap": 0.621,
+       "hi": 0.967,
+       "lo": 0.3,
+       "measured": true,
+       "round": 5,
+       "trend": 0.516
+      },
+      {
+       "circuit": "catalunya",
+       "gap": 0.334,
+       "hi": 0.686,
+       "lo": -0.008,
+       "measured": true,
+       "round": 7,
+       "trend": 0.457
+      },
+      {
+       "circuit": "montreal",
+       "gap": 0.453,
+       "hi": 0.799,
+       "lo": 0.131,
+       "measured": true,
+       "round": 8,
+       "trend": 0.433
+      },
+      {
+       "circuit": "spielberg",
+       "gap": 0.557,
+       "hi": 0.891,
+       "lo": 0.241,
+       "measured": true,
+       "round": 9,
+       "trend": 0.436
+      },
+      {
+       "circuit": "silverstone",
+       "gap": 0.377,
+       "hi": 0.712,
+       "lo": 0.061,
+       "measured": true,
+       "round": 10,
+       "trend": 0.408
+      },
+      {
+       "circuit": "hungaroring",
+       "gap": 0.425,
+       "hi": 0.773,
+       "lo": 0.099,
+       "measured": true,
+       "round": 11,
+       "trend": 0.402
+      },
+      {
+       "circuit": "spa-francorchamps",
+       "gap": 0.374,
+       "hi": 0.765,
+       "lo": 0.027,
+       "measured": true,
+       "round": 12,
+       "trend": 0.393
+      },
+      {
+       "circuit": "monza",
+       "gap": 0.394,
+       "hi": 0.739,
+       "lo": 0.089,
+       "measured": true,
+       "round": 14,
+       "trend": 0.38
+      },
+      {
+       "circuit": "singapore",
+       "gap": 0.308,
+       "hi": 0.677,
+       "lo": -0.024,
+       "measured": true,
+       "round": 15,
+       "trend": 0.379
+      },
+      {
+       "circuit": "suzuka",
+       "gap": 0.434,
+       "hi": 0.803,
+       "lo": 0.1,
+       "measured": true,
+       "round": 16,
+       "trend": 0.406
+      },
+      {
+       "circuit": "lusail",
+       "gap": 0.348,
+       "hi": 0.713,
+       "lo": 0.017,
+       "measured": true,
+       "round": 17,
+       "trend": 0.397
+      },
+      {
+       "circuit": "austin",
+       "gap": 0.283,
+       "hi": 0.635,
+       "lo": -0.047,
+       "measured": true,
+       "round": 18,
+       "trend": 0.409
+      },
+      {
+       "circuit": "mexico-city",
+       "gap": 0.411,
+       "hi": 0.746,
+       "lo": 0.076,
+       "measured": true,
+       "round": 19,
+       "trend": 0.435
+      },
+      {
+       "circuit": "interlagos",
+       "gap": 0.701,
+       "hi": 1.04,
+       "lo": 0.373,
+       "measured": true,
+       "round": 20,
+       "trend": 0.463
+      },
+      {
+       "circuit": "las-vegas",
+       "gap": 0.413,
+       "hi": 0.777,
+       "lo": 0.076,
+       "measured": true,
+       "round": 21,
+       "trend": 0.469
+      },
+      {
+       "circuit": "yas-marina-circuit",
+       "gap": 0.491,
+       "hi": 0.828,
+       "lo": 0.156,
+       "measured": true,
+       "round": 22,
+       "trend": 0.46
+      }
+     ],
+     "team": "Mercedes"
+    },
+    {
+     "gap": 0.726,
+     "hi": 0.963,
+     "lo": 0.503,
+     "races": 20,
+     "rounds": [
+      {
+       "circuit": "sakhir",
+       "gap": 1.499,
+       "hi": 1.879,
+       "lo": 1.126,
+       "measured": true,
+       "round": 1,
+       "trend": 1.351
+      },
+      {
+       "circuit": "jeddah",
+       "gap": 1.509,
+       "hi": 1.86,
+       "lo": 1.161,
+       "measured": true,
+       "round": 2,
+       "trend": 1.327
+      },
+      {
+       "circuit": "melbourne",
+       "gap": 1.049,
+       "hi": 1.404,
+       "lo": 0.69,
+       "measured": true,
+       "round": 3,
+       "trend": 1.233
+      },
+      {
+       "circuit": "baku",
+       "gap": 1.286,
+       "hi": 1.634,
+       "lo": 0.942,
+       "measured": true,
+       "round": 4,
+       "trend": 1.191
+      },
+      {
+       "circuit": "miami",
+       "gap": 1.286,
+       "hi": 1.614,
+       "lo": 0.946,
+       "measured": true,
+       "round": 5,
+       "trend": 1.098
+      },
+      {
+       "circuit": "catalunya",
+       "gap": 1.014,
+       "hi": 1.366,
+       "lo": 0.676,
+       "measured": true,
+       "round": 7,
+       "trend": 0.978
+      },
+      {
+       "circuit": "montreal",
+       "gap": 1.002,
+       "hi": 1.338,
+       "lo": 0.666,
+       "measured": true,
+       "round": 8,
+       "trend": 0.87
+      },
+      {
+       "circuit": "spielberg",
+       "gap": 0.843,
+       "hi": 1.171,
+       "lo": 0.523,
+       "measured": true,
+       "round": 9,
+       "trend": 0.774
+      },
+      {
+       "circuit": "silverstone",
+       "gap": 0.369,
+       "hi": 0.716,
+       "lo": 0.065,
+       "measured": true,
+       "round": 10,
+       "trend": 0.661
+      },
+      {
+       "circuit": "hungaroring",
+       "gap": 0.526,
+       "hi": 0.871,
+       "lo": 0.203,
+       "measured": true,
+       "round": 11,
+       "trend": 0.599
+      },
+      {
+       "circuit": "spa-francorchamps",
+       "gap": 0.571,
+       "hi": 0.964,
+       "lo": 0.2,
+       "measured": true,
+       "round": 12,
+       "trend": 0.556
+      },
+      {
+       "circuit": "monza",
+       "gap": 0.652,
+       "hi": 0.974,
+       "lo": 0.332,
+       "measured": true,
+       "round": 14,
+       "trend": 0.502
+      },
+      {
+       "circuit": "singapore",
+       "gap": 0.417,
+       "hi": 0.772,
+       "lo": 0.066,
+       "measured": true,
+       "round": 15,
+       "trend": 0.427
+      },
+      {
+       "circuit": "suzuka",
+       "gap": 0.195,
+       "hi": 0.547,
+       "lo": -0.125,
+       "measured": true,
+       "round": 16,
+       "trend": 0.372
+      },
+      {
+       "circuit": "lusail",
+       "gap": 0.015,
+       "hi": 0.369,
+       "lo": -0.316,
+       "measured": true,
+       "round": 17,
+       "trend": 0.319
+      },
+      {
+       "circuit": "austin",
+       "gap": 0.329,
+       "hi": 0.684,
+       "lo": 0.001,
+       "measured": true,
+       "round": 18,
+       "trend": 0.326
+      },
+      {
+       "circuit": "mexico-city",
+       "gap": 0.462,
+       "hi": 0.797,
+       "lo": 0.144,
+       "measured": true,
+       "round": 19,
+       "trend": 0.338
+      },
+      {
+       "circuit": "interlagos",
+       "gap": 0.354,
+       "hi": 0.698,
+       "lo": 0.044,
+       "measured": true,
+       "round": 20,
+       "trend": 0.317
+      },
+      {
+       "circuit": "las-vegas",
+       "gap": 0.234,
+       "hi": 0.615,
+       "lo": -0.127,
+       "measured": true,
+       "round": 21,
+       "trend": 0.328
+      },
+      {
+       "circuit": "yas-marina-circuit",
+       "gap": 0.399,
+       "hi": 0.74,
+       "lo": 0.085,
+       "measured": true,
+       "round": 22,
+       "trend": 0.33
+      }
+     ],
+     "team": "McLaren"
+    },
+    {
+     "gap": 0.762,
+     "hi": 1.015,
+     "lo": 0.523,
+     "races": 20,
+     "rounds": [
+      {
+       "circuit": "sakhir",
+       "gap": 0.658,
+       "hi": 1.022,
+       "lo": 0.275,
+       "measured": true,
+       "round": 1,
+       "trend": 0.625
+      },
+      {
+       "circuit": "jeddah",
+       "gap": 0.458,
+       "hi": 0.817,
+       "lo": 0.077,
+       "measured": true,
+       "round": 2,
+       "trend": 0.619
+      },
+      {
+       "circuit": "melbourne",
+       "gap": 0.478,
+       "hi": 0.843,
+       "lo": 0.121,
+       "measured": true,
+       "round": 3,
+       "trend": 0.605
+      },
+      {
+       "circuit": "baku",
+       "gap": 0.462,
+       "hi": 0.804,
+       "lo": 0.103,
+       "measured": true,
+       "round": 4,
+       "trend": 0.624
+      },
+      {
+       "circuit": "miami",
+       "gap": 0.68,
+       "hi": 1.025,
+       "lo": 0.327,
+       "measured": true,
+       "round": 5,
+       "trend": 0.628
+      },
+      {
+       "circuit": "catalunya",
+       "gap": 0.708,
+       "hi": 1.051,
+       "lo": 0.364,
+       "measured": true,
+       "round": 7,
+       "trend": 0.629
+      },
+      {
+       "circuit": "montreal",
+       "gap": 0.581,
+       "hi": 0.918,
+       "lo": 0.255,
+       "measured": true,
+       "round": 8,
+       "trend": 0.63
+      },
+      {
+       "circuit": "spielberg",
+       "gap": 0.654,
+       "hi": 0.991,
+       "lo": 0.324,
+       "measured": true,
+       "round": 9,
+       "trend": 0.669
+      },
+      {
+       "circuit": "silverstone",
+       "gap": 0.827,
+       "hi": 1.166,
+       "lo": 0.485,
+       "measured": true,
+       "round": 10,
+       "trend": 0.707
+      },
+      {
+       "circuit": "hungaroring",
+       "gap": 0.699,
+       "hi": 1.037,
+       "lo": 0.356,
+       "measured": true,
+       "round": 11,
+       "trend": 0.744
+      },
+      {
+       "circuit": "spa-francorchamps",
+       "gap": 0.708,
+       "hi": 1.089,
+       "lo": 0.335,
+       "measured": true,
+       "round": 12,
+       "trend": 0.773
+      },
+      {
+       "circuit": "monza",
+       "gap": 0.926,
+       "hi": 1.263,
+       "lo": 0.587,
+       "measured": true,
+       "round": 14,
+       "trend": 0.807
+      },
+      {
+       "circuit": "singapore",
+       "gap": 0.953,
+       "hi": 1.328,
+       "lo": 0.581,
+       "measured": true,
+       "round": 15,
+       "trend": 0.844
+      },
+      {
+       "circuit": "suzuka",
+       "gap": 0.992,
+       "hi": 1.344,
+       "lo": 0.643,
+       "measured": true,
+       "round": 16,
+       "trend": 0.876
+      },
+      {
+       "circuit": "lusail",
+       "gap": 0.833,
+       "hi": 1.166,
+       "lo": 0.503,
+       "measured": true,
+       "round": 17,
+       "trend": 0.856
+      },
+      {
+       "circuit": "austin",
+       "gap": 0.811,
+       "hi": 1.167,
+       "lo": 0.49,
+       "measured": true,
+       "round": 18,
+       "trend": 0.847
+      },
+      {
+       "circuit": "mexico-city",
+       "gap": 1.088,
+       "hi": 1.436,
+       "lo": 0.756,
+       "measured": true,
+       "round": 19,
+       "trend": 0.852
+      },
+      {
+       "circuit": "interlagos",
+       "gap": 0.627,
+       "hi": 0.96,
+       "lo": 0.307,
+       "measured": true,
+       "round": 20,
+       "trend": 0.803
+      },
+      {
+       "circuit": "las-vegas",
+       "gap": 0.804,
+       "hi": 1.175,
+       "lo": 0.445,
+       "measured": true,
+       "round": 21,
+       "trend": 0.803
+      },
+      {
+       "circuit": "yas-marina-circuit",
+       "gap": 0.725,
+       "hi": 1.092,
+       "lo": 0.386,
+       "measured": true,
+       "round": 22,
+       "trend": 0.79
+      }
+     ],
+     "team": "Aston Martin"
+    },
+    {
+     "gap": 1.031,
+     "hi": 1.273,
+     "lo": 0.787,
+     "races": 19,
+     "rounds": [
+      {
+       "circuit": "sakhir",
+       "gap": 1.208,
+       "hi": 1.563,
+       "lo": 0.846,
+       "measured": true,
+       "round": 1,
+       "trend": 1.171
+      },
+      {
+       "circuit": "jeddah",
+       "gap": 1.1,
+       "hi": 1.451,
+       "lo": 0.75,
+       "measured": true,
+       "round": 2,
+       "trend": 1.158
+      },
+      {
+       "circuit": "melbourne",
+       "gap": 1.102,
+       "hi": 1.462,
+       "lo": 0.766,
+       "measured": true,
+       "round": 3,
+       "trend": 1.124
+      },
+      {
+       "circuit": "baku",
+       "gap": 1.19,
+       "hi": 1.52,
+       "lo": 0.858,
+       "measured": true,
+       "round": 4,
+       "trend": 1.104
+      },
+      {
+       "circuit": "miami",
+       "gap": 0.994,
+       "hi": 1.334,
+       "lo": 0.664,
+       "measured": true,
+       "round": 5,
+       "trend": 1.043
+      },
+      {
+       "circuit": "catalunya",
+       "gap": 0.937,
+       "hi": 1.276,
+       "lo": 0.599,
+       "measured": true,
+       "round": 7,
+       "trend": 0.98
+      },
+      {
+       "circuit": "montreal",
+       "gap": 0.995,
+       "hi": 1.33,
+       "lo": 0.67,
+       "measured": true,
+       "round": 8,
+       "trend": 0.962
+      },
+      {
+       "circuit": "spielberg",
+       "gap": 0.903,
+       "hi": 1.253,
+       "lo": 0.585,
+       "measured": true,
+       "round": 9,
+       "trend": 0.958
+      },
+      {
+       "circuit": "silverstone",
+       "gap": 0.981,
+       "hi": 1.331,
+       "lo": 0.625,
+       "measured": true,
+       "round": 10,
+       "trend": 0.959
+      },
+      {
+       "circuit": "hungaroring",
+       "gap": 0.963,
+       "hi": 1.389,
+       "lo": 0.565,
+       "measured": false,
+       "round": 11,
+       "trend": 0.969
+      },
+      {
+       "circuit": "spa-francorchamps",
+       "gap": 0.936,
+       "hi": 1.294,
+       "lo": 0.574,
+       "measured": true,
+       "round": 12,
+       "trend": 0.97
+      },
+      {
+       "circuit": "monza",
+       "gap": 1.176,
+       "hi": 1.519,
+       "lo": 0.839,
+       "measured": true,
+       "round": 14,
+       "trend": 0.981
+      },
+      {
+       "circuit": "singapore",
+       "gap": 0.926,
+       "hi": 1.275,
+       "lo": 0.581,
+       "measured": true,
+       "round": 15,
+       "trend": 0.968
+      },
+      {
+       "circuit": "suzuka",
+       "gap": 1.007,
+       "hi": 1.351,
+       "lo": 0.656,
+       "measured": true,
+       "round": 16,
+       "trend": 0.975
+      },
+      {
+       "circuit": "lusail",
+       "gap": 0.836,
+       "hi": 1.17,
+       "lo": 0.498,
+       "measured": true,
+       "round": 17,
+       "trend": 0.953
+      },
+      {
+       "circuit": "austin",
+       "gap": 0.915,
+       "hi": 1.268,
+       "lo": 0.572,
+       "measured": true,
+       "round": 18,
+       "trend": 0.947
+      },
+      {
+       "circuit": "mexico-city",
+       "gap": 1.112,
+       "hi": 1.426,
+       "lo": 0.776,
+       "measured": true,
+       "round": 19,
+       "trend": 0.962
+      },
+      {
+       "circuit": "interlagos",
+       "gap": 0.927,
+       "hi": 1.251,
+       "lo": 0.596,
+       "measured": true,
+       "round": 20,
+       "trend": 0.931
+      },
+      {
+       "circuit": "las-vegas",
+       "gap": 0.766,
+       "hi": 1.123,
+       "lo": 0.413,
+       "measured": true,
+       "round": 21,
+       "trend": 0.929
+      },
+      {
+       "circuit": "yas-marina-circuit",
+       "gap": 0.972,
+       "hi": 1.321,
+       "lo": 0.616,
+       "measured": true,
+       "round": 22,
+       "trend": 0.919
+      }
+     ],
+     "team": "Alpine"
+    },
+    {
+     "gap": 1.28,
+     "hi": 1.508,
+     "lo": 1.076,
+     "races": 20,
+     "rounds": [
+      {
+       "circuit": "sakhir",
+       "gap": 1.48,
+       "hi": 1.823,
+       "lo": 1.137,
+       "measured": true,
+       "round": 1,
+       "trend": 1.467
+      },
+      {
+       "circuit": "jeddah",
+       "gap": 1.529,
+       "hi": 1.885,
+       "lo": 1.187,
+       "measured": true,
+       "round": 2,
+       "trend": 1.46
+      },
+      {
+       "circuit": "melbourne",
+       "gap": 1.477,
+       "hi": 1.833,
+       "lo": 1.14,
+       "measured": true,
+       "round": 3,
+       "trend": 1.405
+      },
+      {
+       "circuit": "baku",
+       "gap": 1.4,
+       "hi": 1.741,
+       "lo": 1.059,
+       "measured": true,
+       "round": 4,
+       "trend": 1.372
+      },
+      {
+       "circuit": "miami",
+       "gap": 1.198,
+       "hi": 1.538,
+       "lo": 0.886,
+       "measured": true,
+       "round": 5,
+       "trend": 1.281
+      },
+      {
+       "circuit": "catalunya",
+       "gap": 1.073,
+       "hi": 1.392,
+       "lo": 0.76,
+       "measured": true,
+       "round": 7,
+       "trend": 1.216
+      },
+      {
+       "circuit": "montreal",
+       "gap": 1.053,
+       "hi": 1.375,
+       "lo": 0.744,
+       "measured": true,
+       "round": 8,
+       "trend": 1.191
+      },
+      {
+       "circuit": "spielberg",
+       "gap": 1.318,
+       "hi": 1.637,
+       "lo": 0.992,
+       "measured": true,
+       "round": 9,
+       "trend": 1.201
+      },
+      {
+       "circuit": "silverstone",
+       "gap": 1.258,
+       "hi": 1.579,
+       "lo": 0.954,
+       "measured": true,
+       "round": 10,
+       "trend": 1.208
+      },
+      {
+       "circuit": "hungaroring",
+       "gap": 1.258,
+       "hi": 1.579,
+       "lo": 0.941,
+       "measured": true,
+       "round": 11,
+       "trend": 1.214
+      },
+      {
+       "circuit": "spa-francorchamps",
+       "gap": 1.13,
+       "hi": 1.471,
+       "lo": 0.803,
+       "measured": true,
+       "round": 12,
+       "trend": 1.202
+      },
+      {
+       "circuit": "monza",
+       "gap": 1.095,
+       "hi": 1.437,
+       "lo": 0.772,
+       "measured": true,
+       "round": 14,
+       "trend": 1.197
+      },
+      {
+       "circuit": "singapore",
+       "gap": 1.208,
+       "hi": 1.561,
+       "lo": 0.859,
+       "measured": true,
+       "round": 15,
+       "trend": 1.215
+      },
+      {
+       "circuit": "suzuka",
+       "gap": 1.305,
+       "hi": 1.637,
+       "lo": 0.99,
+       "measured": true,
+       "round": 16,
+       "trend": 1.256
+      },
+      {
+       "circuit": "lusail",
+       "gap": 1.594,
+       "hi": 1.919,
+       "lo": 1.288,
+       "measured": true,
+       "round": 17,
+       "trend": 1.263
+      },
+      {
+       "circuit": "austin",
+       "gap": 1.348,
+       "hi": 1.662,
+       "lo": 1.031,
+       "measured": true,
+       "round": 18,
+       "trend": 1.227
+      },
+      {
+       "circuit": "mexico-city",
+       "gap": 0.939,
+       "hi": 1.238,
+       "lo": 0.612,
+       "measured": true,
+       "round": 19,
+       "trend": 1.18
+      },
+      {
+       "circuit": "interlagos",
+       "gap": 1.014,
+       "hi": 1.338,
+       "lo": 0.706,
+       "measured": true,
+       "round": 20,
+       "trend": 1.159
+      },
+      {
+       "circuit": "las-vegas",
+       "gap": 1.404,
+       "hi": 1.754,
+       "lo": 1.065,
+       "measured": true,
+       "round": 21,
+       "trend": 1.18
+      },
+      {
+       "circuit": "yas-marina-circuit",
+       "gap": 0.963,
+       "hi": 1.292,
+       "lo": 0.648,
+       "measured": true,
+       "round": 22,
+       "trend": 1.143
+      }
+     ],
+     "team": "AlphaTauri"
+    },
+    {
+     "gap": 1.309,
+     "hi": 1.543,
+     "lo": 1.075,
+     "races": 20,
+     "rounds": [
+      {
+       "circuit": "sakhir",
+       "gap": 1.481,
+       "hi": 1.866,
+       "lo": 1.145,
+       "measured": true,
+       "round": 1,
+       "trend": 1.564
+      },
+      {
+       "circuit": "jeddah",
+       "gap": 1.748,
+       "hi": 2.109,
+       "lo": 1.397,
+       "measured": true,
+       "round": 2,
+       "trend": 1.57
+      },
+      {
+       "circuit": "melbourne",
+       "gap": 1.595,
+       "hi": 1.952,
+       "lo": 1.232,
+       "measured": true,
+       "round": 3,
+       "trend": 1.518
+      },
+      {
+       "circuit": "baku",
+       "gap": 1.567,
+       "hi": 1.917,
+       "lo": 1.235,
+       "measured": true,
+       "round": 4,
+       "trend": 1.487
+      },
+      {
+       "circuit": "miami",
+       "gap": 1.316,
+       "hi": 1.638,
+       "lo": 0.978,
+       "measured": true,
+       "round": 5,
+       "trend": 1.389
+      },
+      {
+       "circuit": "catalunya",
+       "gap": 1.465,
+       "hi": 1.817,
+       "lo": 1.144,
+       "measured": true,
+       "round": 7,
+       "trend": 1.307
+      },
+      {
+       "circuit": "montreal",
+       "gap": 1.091,
+       "hi": 1.445,
+       "lo": 0.75,
+       "measured": true,
+       "round": 8,
+       "trend": 1.226
+      },
+      {
+       "circuit": "spielberg",
+       "gap": 1.083,
+       "hi": 1.426,
+       "lo": 0.775,
+       "measured": true,
+       "round": 9,
+       "trend": 1.192
+      },
+      {
+       "circuit": "silverstone",
+       "gap": 1.023,
+       "hi": 1.361,
+       "lo": 0.697,
+       "measured": true,
+       "round": 10,
+       "trend": 1.153
+      },
+      {
+       "circuit": "hungaroring",
+       "gap": 1.205,
+       "hi": 1.54,
+       "lo": 0.862,
+       "measured": true,
+       "round": 11,
+       "trend": 1.163
+      },
+      {
+       "circuit": "spa-francorchamps",
+       "gap": 1.186,
+       "hi": 1.571,
+       "lo": 0.837,
+       "measured": true,
+       "round": 12,
+       "trend": 1.163
+      },
+      {
+       "circuit": "monza",
+       "gap": 0.868,
+       "hi": 1.215,
+       "lo": 0.551,
+       "measured": true,
+       "round": 14,
+       "trend": 1.138
+      },
+      {
+       "circuit": "singapore",
+       "gap": 1.186,
+       "hi": 1.55,
+       "lo": 0.841,
+       "measured": true,
+       "round": 15,
+       "trend": 1.173
+      },
+      {
+       "circuit": "suzuka",
+       "gap": 1.399,
+       "hi": 1.754,
+       "lo": 1.038,
+       "measured": true,
+       "round": 16,
+       "trend": 1.222
+      },
+      {
+       "circuit": "lusail",
+       "gap": 1.261,
+       "hi": 1.608,
+       "lo": 0.912,
+       "measured": true,
+       "round": 17,
+       "trend": 1.214
+      },
+      {
+       "circuit": "austin",
+       "gap": 1.163,
+       "hi": 1.482,
+       "lo": 0.823,
+       "measured": true,
+       "round": 18,
+       "trend": 1.207
+      },
+      {
+       "circuit": "mexico-city",
+       "gap": 1.276,
+       "hi": 1.605,
+       "lo": 0.961,
+       "measured": true,
+       "round": 19,
+       "trend": 1.213
+      },
+      {
+       "circuit": "interlagos",
+       "gap": 1.256,
+       "hi": 1.621,
+       "lo": 0.901,
+       "measured": true,
+       "round": 20,
+       "trend": 1.206
+      },
+      {
+       "circuit": "las-vegas",
+       "gap": 1.176,
+       "hi": 1.541,
+       "lo": 0.826,
+       "measured": true,
+       "round": 21,
+       "trend": 1.209
+      },
+      {
+       "circuit": "yas-marina-circuit",
+       "gap": 1.162,
+       "hi": 1.504,
+       "lo": 0.826,
+       "measured": true,
+       "round": 22,
+       "trend": 1.197
+      }
+     ],
+     "team": "Williams"
+    },
+    {
+     "gap": 1.422,
+     "hi": 1.671,
+     "lo": 1.181,
+     "races": 20,
+     "rounds": [
+      {
+       "circuit": "sakhir",
+       "gap": 1.464,
+       "hi": 1.841,
+       "lo": 1.107,
+       "measured": true,
+       "round": 1,
+       "trend": 1.672
+      },
+      {
+       "circuit": "jeddah",
+       "gap": 1.77,
+       "hi": 2.129,
+       "lo": 1.415,
+       "measured": true,
+       "round": 2,
+       "trend": 1.694
+      },
+      {
+       "circuit": "melbourne",
+       "gap": 2.077,
+       "hi": 2.416,
+       "lo": 1.724,
+       "measured": true,
+       "round": 3,
+       "trend": 1.684
+      },
+      {
+       "circuit": "baku",
+       "gap": 1.82,
+       "hi": 2.167,
+       "lo": 1.474,
+       "measured": true,
+       "round": 4,
+       "trend": 1.622
+      },
+      {
+       "circuit": "miami",
+       "gap": 1.327,
+       "hi": 1.68,
+       "lo": 0.987,
+       "measured": true,
+       "round": 5,
+       "trend": 1.497
+      },
+      {
+       "circuit": "catalunya",
+       "gap": 1.318,
+       "hi": 1.665,
+       "lo": 0.988,
+       "measured": true,
+       "round": 7,
+       "trend": 1.402
+      },
+      {
+       "circuit": "montreal",
+       "gap": 1.298,
+       "hi": 1.641,
+       "lo": 0.972,
+       "measured": true,
+       "round": 8,
+       "trend": 1.336
+      },
+      {
+       "circuit": "spielberg",
+       "gap": 1.233,
+       "hi": 1.564,
+       "lo": 0.903,
+       "measured": true,
+       "round": 9,
+       "trend": 1.298
+      },
+      {
+       "circuit": "silverstone",
+       "gap": 1.316,
+       "hi": 1.648,
+       "lo": 0.992,
+       "measured": true,
+       "round": 10,
+       "trend": 1.266
+      },
+      {
+       "circuit": "hungaroring",
+       "gap": 1.123,
+       "hi": 1.476,
+       "lo": 0.786,
+       "measured": true,
+       "round": 11,
+       "trend": 1.249
+      },
+      {
+       "circuit": "spa-francorchamps",
+       "gap": 1.172,
+       "hi": 1.559,
+       "lo": 0.807,
+       "measured": true,
+       "round": 12,
+       "trend": 1.229
+      },
+      {
+       "circuit": "monza",
+       "gap": 1.153,
+       "hi": 1.494,
+       "lo": 0.823,
+       "measured": true,
+       "round": 14,
+       "trend": 1.231
+      },
+      {
+       "circuit": "singapore",
+       "gap": 1.212,
+       "hi": 1.566,
+       "lo": 0.873,
+       "measured": true,
+       "round": 15,
+       "trend": 1.247
+      },
+      {
+       "circuit": "suzuka",
+       "gap": 1.337,
+       "hi": 1.715,
+       "lo": 0.971,
+       "measured": true,
+       "round": 16,
+       "trend": 1.298
+      },
+      {
+       "circuit": "lusail",
+       "gap": 1.321,
+       "hi": 1.671,
+       "lo": 0.972,
+       "measured": true,
+       "round": 17,
+       "trend": 1.309
+      },
+      {
+       "circuit": "austin",
+       "gap": 1.386,
+       "hi": 1.725,
+       "lo": 1.046,
+       "measured": true,
+       "round": 18,
+       "trend": 1.321
+      },
+      {
+       "circuit": "mexico-city",
+       "gap": 1.264,
+       "hi": 1.597,
+       "lo": 0.918,
+       "measured": true,
+       "round": 19,
+       "trend": 1.338
+      },
+      {
+       "circuit": "interlagos",
+       "gap": 1.168,
+       "hi": 1.527,
+       "lo": 0.837,
+       "measured": true,
+       "round": 20,
+       "trend": 1.346
+      },
+      {
+       "circuit": "las-vegas",
+       "gap": 1.723,
+       "hi": 2.089,
+       "lo": 1.385,
+       "measured": true,
+       "round": 21,
+       "trend": 1.399
+      },
+      {
+       "circuit": "yas-marina-circuit",
+       "gap": 1.379,
+       "hi": 1.719,
+       "lo": 1.054,
+       "measured": true,
+       "round": 22,
+       "trend": 1.393
+      }
+     ],
+     "team": "Alfa Romeo"
+    },
+    {
+     "gap": 1.434,
+     "hi": 1.673,
+     "lo": 1.198,
+     "races": 20,
+     "rounds": [
+      {
+       "circuit": "sakhir",
+       "gap": 1.529,
+       "hi": 1.892,
+       "lo": 1.186,
+       "measured": true,
+       "round": 1,
+       "trend": 1.461
+      },
+      {
+       "circuit": "jeddah",
+       "gap": 1.419,
+       "hi": 1.763,
+       "lo": 1.063,
+       "measured": true,
+       "round": 2,
+       "trend": 1.449
+      },
+      {
+       "circuit": "melbourne",
+       "gap": 1.221,
+       "hi": 1.575,
+       "lo": 0.874,
+       "measured": true,
+       "round": 3,
+       "trend": 1.408
+      },
+      {
+       "circuit": "baku",
+       "gap": 1.518,
+       "hi": 1.852,
+       "lo": 1.167,
+       "measured": true,
+       "round": 4,
+       "trend": 1.412
+      },
+      {
+       "circuit": "miami",
+       "gap": 1.222,
+       "hi": 1.561,
+       "lo": 0.889,
+       "measured": true,
+       "round": 5,
+       "trend": 1.363
+      },
+      {
+       "circuit": "catalunya",
+       "gap": 1.272,
+       "hi": 1.616,
+       "lo": 0.932,
+       "measured": true,
+       "round": 7,
+       "trend": 1.336
+      },
+      {
+       "circuit": "montreal",
+       "gap": 1.412,
+       "hi": 1.758,
+       "lo": 1.102,
+       "measured": true,
+       "round": 8,
+       "trend": 1.342
+      },
+      {
+       "circuit": "spielberg",
+       "gap": 1.349,
+       "hi": 1.73,
+       "lo": 1.009,
+       "measured": true,
+       "round": 9,
+       "trend": 1.359
+      },
+      {
+       "circuit": "silverstone",
+       "gap": 1.381,
+       "hi": 1.727,
+       "lo": 1.046,
+       "measured": true,
+       "round": 10,
+       "trend": 1.381
+      },
+      {
+       "circuit": "hungaroring",
+       "gap": 1.534,
+       "hi": 1.858,
+       "lo": 1.191,
+       "measured": true,
+       "round": 11,
+       "trend": 1.411
+      },
+      {
+       "circuit": "spa-francorchamps",
+       "gap": 1.416,
+       "hi": 1.779,
+       "lo": 1.052,
+       "measured": true,
+       "round": 12,
+       "trend": 1.407
+      },
+      {
+       "circuit": "monza",
+       "gap": 1.415,
+       "hi": 1.756,
+       "lo": 1.092,
+       "measured": true,
+       "round": 14,
+       "trend": 1.407
+      },
+      {
+       "circuit": "singapore",
+       "gap": 1.455,
+       "hi": 1.793,
+       "lo": 1.129,
+       "measured": true,
+       "round": 15,
+       "trend": 1.41
+      },
+      {
+       "circuit": "suzuka",
+       "gap": 1.371,
+       "hi": 1.729,
+       "lo": 1.023,
+       "measured": true,
+       "round": 16,
+       "trend": 1.434
+      },
+      {
+       "circuit": "lusail",
+       "gap": 1.512,
+       "hi": 1.864,
+       "lo": 1.183,
+       "measured": true,
+       "round": 17,
+       "trend": 1.431
+      },
+      {
+       "circuit": "austin",
+       "gap": 1.42,
+       "hi": 1.77,
+       "lo": 1.095,
+       "measured": true,
+       "round": 18,
+       "trend": 1.419
+      },
+      {
+       "circuit": "mexico-city",
+       "gap": 1.456,
+       "hi": 1.803,
+       "lo": 1.11,
+       "measured": true,
+       "round": 19,
+       "trend": 1.423
+      },
+      {
+       "circuit": "interlagos",
+       "gap": 1.425,
+       "hi": 1.772,
+       "lo": 1.075,
+       "measured": true,
+       "round": 20,
+       "trend": 1.41
+      },
+      {
+       "circuit": "las-vegas",
+       "gap": 1.362,
+       "hi": 1.738,
+       "lo": 1.015,
+       "measured": true,
+       "round": 21,
+       "trend": 1.412
+      },
+      {
+       "circuit": "yas-marina-circuit",
+       "gap": 1.392,
+       "hi": 1.74,
+       "lo": 1.048,
+       "measured": true,
+       "round": 22,
+       "trend": 1.393
+      }
+     ],
+     "team": "Haas F1 Team"
+    }
+   ]
+  },
+  "2024": {
+   "drivers": [
+    {
+     "driver": "ALB",
+     "gap": -0.059,
+     "hi": 0.106,
+     "lo": -0.233,
+     "races": 18,
+     "team": "Williams"
+    },
+    {
+     "driver": "ALO",
+     "gap": -0.126,
+     "hi": 0.061,
+     "lo": -0.31,
+     "races": 19,
+     "team": "Aston Martin"
+    },
+    {
+     "driver": "BEA",
+     "gap": 0.139,
+     "hi": 0.372,
+     "lo": -0.079,
+     "races": 1,
+     "team": "Ferrari"
+    },
+    {
+     "driver": "BEA",
+     "gap": -0.045,
+     "hi": 0.207,
+     "lo": -0.261,
+     "races": 1,
+     "team": "Haas F1 Team"
+    },
+    {
+     "driver": "BOT",
+     "gap": 0.033,
+     "hi": 0.227,
+     "lo": -0.149,
+     "races": 20,
+     "team": "Kick Sauber"
+    },
+    {
+     "driver": "COL",
+     "gap": -0.164,
+     "hi": 0.006,
+     "lo": -0.346,
+     "races": 7,
+     "team": "Williams"
+    },
+    {
+     "driver": "DOO",
+     "gap": 0.152,
+     "hi": 0.372,
+     "lo": -0.058,
+     "races": 1,
+     "team": "Alpine"
+    },
+    {
+     "driver": "GAS",
+     "gap": -0.155,
+     "hi": 0.019,
+     "lo": -0.33,
+     "races": 19,
+     "team": "Alpine"
+    },
+    {
+     "driver": "HAM",
+     "gap": 0.007,
+     "hi": 0.191,
+     "lo": -0.182,
+     "races": 19,
+     "team": "Mercedes"
+    },
+    {
+     "driver": "HUL",
+     "gap": -0.079,
+     "hi": 0.1,
+     "lo": -0.255,
+     "races": 20,
+     "team": "Haas F1 Team"
+    },
+    {
+     "driver": "LAW",
+     "gap": -0.036,
+     "hi": 0.149,
+     "lo": -0.224,
+     "races": 5,
+     "team": "RB"
+    },
+    {
+     "driver": "LEC",
+     "gap": -0.108,
+     "hi": 0.062,
+     "lo": -0.286,
+     "races": 20,
+     "team": "Ferrari"
+    },
+    {
+     "driver": "MAG",
+     "gap": 0.136,
+     "hi": 0.317,
+     "lo": -0.054,
+     "races": 19,
+     "team": "Haas F1 Team"
+    },
+    {
+     "driver": "NOR",
+     "gap": -0.141,
+     "hi": 0.049,
+     "lo": -0.32,
+     "races": 20,
+     "team": "McLaren"
+    },
+    {
+     "driver": "OCO",
+     "gap": 0.025,
+     "hi": 0.209,
+     "lo": -0.151,
+     "races": 18,
+     "team": "Alpine"
+    },
+    {
+     "driver": "PER",
+     "gap": 0.244,
+     "hi": 0.427,
+     "lo": 0.06,
+     "races": 19,
+     "team": "Red Bull Racing"
+    },
+    {
+     "driver": "PIA",
+     "gap": 0.121,
+     "hi": 0.309,
+     "lo": -0.063,
+     "races": 20,
+     "team": "McLaren"
+    },
+    {
+     "driver": "RIC",
+     "gap": -0.03,
+     "hi": 0.134,
+     "lo": -0.206,
+     "races": 14,
+     "team": "RB"
+    },
+    {
+     "driver": "RUS",
+     "gap": -0.02,
+     "hi": 0.163,
+     "lo": -0.21,
+     "races": 20,
+     "team": "Mercedes"
+    },
+    {
+     "driver": "SAI",
+     "gap": -0.061,
+     "hi": 0.109,
+     "lo": -0.238,
+     "races": 19,
+     "team": "Ferrari"
+    },
+    {
+     "driver": "SAR",
+     "gap": 0.256,
+     "hi": 0.437,
+     "lo": 0.077,
+     "races": 11,
+     "team": "Williams"
+    },
+    {
+     "driver": "STR",
+     "gap": 0.12,
+     "hi": 0.3,
+     "lo": -0.062,
+     "races": 18,
+     "team": "Aston Martin"
+    },
+    {
+     "driver": "TSU",
+     "gap": 0.078,
+     "hi": 0.241,
+     "lo": -0.095,
+     "races": 18,
+     "team": "RB"
+    },
+    {
+     "driver": "VER",
+     "gap": -0.286,
+     "hi": -0.108,
+     "lo": -0.473,
+     "races": 19,
+     "team": "Red Bull Racing"
+    },
+    {
+     "driver": "ZHO",
+     "gap": 0.0,
+     "hi": 0.195,
+     "lo": -0.184,
+     "races": 18,
+     "team": "Kick Sauber"
+    }
+   ],
+   "era": "2023-2025",
+   "rounds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    10,
+    11,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    22,
+    23,
+    24
+   ],
+   "spreads": {
+    "driver": 0.2,
+    "race_noise": 0.2,
+    "team_drift": 0.08,
+    "team_race": 0.1
+   },
+   "teammates": [
+    {
+     "driver": "GAS",
+     "faster_in": 13,
+     "gap": -0.18,
+     "hi": -0.064,
+     "lo": -0.29,
+     "races": 17,
+     "team": "Alpine",
+     "teammate": "OCO"
+    },
+    {
+     "driver": "ALO",
+     "faster_in": 15,
+     "gap": -0.244,
+     "hi": -0.137,
+     "lo": -0.353,
+     "races": 17,
+     "team": "Aston Martin",
+     "teammate": "STR"
+    },
+    {
+     "driver": "LEC",
+     "faster_in": 12,
+     "gap": -0.049,
+     "hi": 0.056,
+     "lo": -0.151,
+     "races": 19,
+     "team": "Ferrari",
+     "teammate": "SAI"
+    },
+    {
+     "driver": "HUL",
+     "faster_in": 15,
+     "gap": -0.211,
+     "hi": -0.104,
+     "lo": -0.317,
+     "races": 19,
+     "team": "Haas F1 Team",
+     "teammate": "MAG"
+    },
+    {
+     "driver": "ZHO",
+     "faster_in": 9,
+     "gap": -0.035,
+     "hi": 0.078,
+     "lo": -0.144,
+     "races": 18,
+     "team": "Kick Sauber",
+     "teammate": "BOT"
+    },
+    {
+     "driver": "NOR",
+     "faster_in": 15,
+     "gap": -0.262,
+     "hi": -0.161,
+     "lo": -0.363,
+     "races": 20,
+     "team": "McLaren",
+     "teammate": "PIA"
+    },
+    {
+     "driver": "RUS",
+     "faster_in": 11,
+     "gap": -0.029,
+     "hi": 0.079,
+     "lo": -0.134,
+     "races": 19,
+     "team": "Mercedes",
+     "teammate": "HAM"
+    },
+    {
+     "driver": "LAW",
+     "faster_in": 3,
+     "gap": -0.114,
+     "hi": 0.064,
+     "lo": -0.288,
+     "races": 4,
+     "team": "RB",
+     "teammate": "TSU"
+    },
+    {
+     "driver": "RIC",
+     "faster_in": 7,
+     "gap": -0.109,
+     "hi": 0.018,
+     "lo": -0.235,
+     "races": 13,
+     "team": "RB",
+     "teammate": "TSU"
+    },
+    {
+     "driver": "VER",
+     "faster_in": 17,
+     "gap": -0.533,
+     "hi": -0.416,
+     "lo": -0.638,
+     "races": 18,
+     "team": "Red Bull Racing",
+     "teammate": "PER"
+    },
+    {
+     "driver": "COL",
+     "faster_in": 3,
+     "gap": -0.109,
+     "hi": 0.053,
+     "lo": -0.267,
+     "races": 6,
+     "team": "Williams",
+     "teammate": "ALB"
+    },
+    {
+     "driver": "ALB",
+     "faster_in": 10,
+     "gap": -0.315,
+     "hi": -0.179,
+     "lo": -0.454,
+     "races": 10,
+     "team": "Williams",
+     "teammate": "SAR"
+    }
+   ],
+   "teams": [
+    {
+     "gap": 0.142,
+     "hi": 0.302,
+     "lo": 0.046,
+     "races": 20,
+     "rounds": [
+      {
+       "circuit": "sakhir",
+       "gap": 0.514,
+       "hi": 0.843,
+       "lo": 0.186,
+       "measured": true,
+       "round": 1,
+       "trend": 0.48
+      },
+      {
+       "circuit": "jeddah",
+       "gap": 0.424,
+       "hi": 0.737,
+       "lo": 0.105,
+       "measured": true,
+       "round": 2,
+       "trend": 0.434
+      },
+      {
+       "circuit": "melbourne",
+       "gap": 0.342,
+       "hi": 0.663,
+       "lo": 0.057,
+       "measured": true,
+       "round": 3,
+       "trend": 0.357
+      },
+      {
+       "circuit": "suzuka",
+       "gap": 0.305,
+       "hi": 0.628,
+       "lo": 0.021,
+       "measured": true,
+       "round": 4,
+       "trend": 0.308
+      },
+      {
+       "circuit": "shanghai",
+       "gap": 0.261,
+       "hi": 0.576,
+       "lo": 0.011,
+       "measured": true,
+       "round": 5,
+       "trend": 0.245
+      },
+      {
+       "circuit": "miami",
+       "gap": 0.161,
+       "hi": 0.449,
+       "lo": -0.026,
+       "measured": true,
+       "round": 6,
+       "trend": 0.133
+      },
+      {
+       "circuit": "imola",
+       "gap": 0.028,
+       "hi": 0.264,
+       "lo": -0.127,
+       "measured": true,
+       "round": 7,
+       "trend": 0.021
+      },
+      {
+       "circuit": "catalunya",
+       "gap": 0.035,
+       "hi": 0.242,
+       "lo": -0.099,
+       "measured": true,
+       "round": 10,
+       "trend": 0.0
+      },
+      {
+       "circuit": "spielberg",
+       "gap": 0.058,
+       "hi": 0.244,
+       "lo": -0.079,
+       "measured": true,
+       "round": 11,
+       "trend": 0.0
+      },
+      {
+       "circuit": "hungaroring",
+       "gap": 0.026,
+       "hi": 0.19,
+       "lo": -0.103,
+       "measured": true,
+       "round": 13,
+       "trend": 0.0
+      },
+      {
+       "circuit": "spa-francorchamps",
+       "gap": 0.03,
+       "hi": 0.182,
+       "lo": -0.1,
+       "measured": true,
+       "round": 14,
+       "trend": 0.0
+      },
+      {
+       "circuit": "zandvoort",
+       "gap": 0.027,
+       "hi": 0.173,
+       "lo": -0.098,
+       "measured": true,
+       "round": 15,
+       "trend": 0.0
+      },
+      {
+       "circuit": "monza",
+       "gap": -0.02,
+       "hi": 0.123,
+       "lo": -0.145,
+       "measured": true,
+       "round": 16,
+       "trend": 0.0
+      },
+      {
+       "circuit": "baku",
+       "gap": 0.027,
+       "hi": 0.182,
+       "lo": -0.102,
+       "measured": true,
+       "round": 17,
+       "trend": 0.0
+      },
+      {
+       "circuit": "singapore",
+       "gap": -0.045,
+       "hi": 0.115,
+       "lo": -0.169,
+       "measured": true,
+       "round": 18,
+       "trend": 0.0
+      },
+      {
+       "circuit": "austin",
+       "gap": 0.022,
+       "hi": 0.211,
+       "lo": -0.109,
+       "measured": true,
+       "round": 19,
+       "trend": 0.0
+      },
+      {
+       "circuit": "mexico-city",
+       "gap": 0.075,
+       "hi": 0.3,
+       "lo": -0.065,
+       "measured": true,
+       "round": 20,
+       "trend": 0.0
+      },
+      {
+       "circuit": "las-vegas",
+       "gap": 0.143,
+       "hi": 0.384,
+       "lo": -0.0,
+       "measured": true,
+       "round": 22,
+       "trend": 0.002
+      },
+      {
+       "circuit": "lusail",
+       "gap": -0.016,
+       "hi": 0.203,
+       "lo": -0.152,
+       "measured": true,
+       "round": 23,
+       "trend": 0.0
+      },
+      {
+       "circuit": "yas-marina-circuit",
+       "gap": 0.098,
+       "hi": 0.333,
+       "lo": -0.04,
+       "measured": true,
+       "round": 24,
+       "trend": 0.0
+      }
+     ],
+     "team": "McLaren"
+    },
+    {
+     "gap": 0.251,
+     "hi": 0.457,
+     "lo": 0.092,
+     "races": 20,
+     "rounds": [
+      {
+       "circuit": "sakhir",
+       "gap": 0.429,
+       "hi": 0.732,
+       "lo": 0.12,
+       "measured": true,
+       "round": 1,
+       "trend": 0.413
+      },
+      {
+       "circuit": "jeddah",
+       "gap": 0.39,
+       "hi": 0.709,
+       "lo": 0.098,
+       "measured": true,
+       "round": 2,
+       "trend": 0.383
+      },
+      {
+       "circuit": "melbourne",
+       "gap": 0.3,
+       "hi": 0.616,
+       "lo": 0.016,
+       "measured": true,
+       "round": 3,
+       "trend": 0.322
+      },
+      {
+       "circuit": "suzuka",
+       "gap": 0.281,
+       "hi": 0.574,
+       "lo": -0.002,
+       "measured": true,
+       "round": 4,
+       "trend": 0.304
+      },
+      {
+       "circuit": "shanghai",
+       "gap": 0.233,
+       "hi": 0.534,
+       "lo": -0.02,
+       "measured": true,
+       "round": 5,
+       "trend": 0.266
+      },
+      {
+       "circuit": "miami",
+       "gap": 0.212,
+       "hi": 0.5,
+       "lo": -0.009,
+       "measured": true,
+       "round": 6,
+       "trend": 0.214
+      },
+      {
+       "circuit": "imola",
+       "gap": 0.214,
+       "hi": 0.485,
+       "lo": -0.021,
+       "measured": true,
+       "round": 7,
+       "trend": 0.222
+      },
+      {
+       "circuit": "catalunya",
+       "gap": 0.264,
+       "hi": 0.547,
+       "lo": 0.015,
+       "measured": true,
+       "round": 10,
+       "trend": 0.248
+      },
+      {
+       "circuit": "spielberg",
+       "gap": 0.349,
+       "hi": 0.64,
+       "lo": 0.108,
+       "measured": true,
+       "round": 11,
+       "trend": 0.276
+      },
+      {
+       "circuit": "hungaroring",
+       "gap": 0.303,
+       "hi": 0.596,
+       "lo": 0.054,
+       "measured": true,
+       "round": 13,
+       "trend": 0.277
+      },
+      {
+       "circuit": "spa-francorchamps",
+       "gap": 0.299,
+       "hi": 0.596,
+       "lo": 0.051,
+       "measured": true,
+       "round": 14,
+       "trend": 0.275
+      },
+      {
+       "circuit": "zandvoort",
+       "gap": 0.251,
+       "hi": 0.536,
+       "lo": 0.005,
+       "measured": true,
+       "round": 15,
+       "trend": 0.255
+      },
+      {
+       "circuit": "monza",
+       "gap": 0.226,
+       "hi": 0.514,
+       "lo": -0.028,
+       "measured": true,
+       "round": 16,
+       "trend": 0.241
+      },
+      {
+       "circuit": "baku",
+       "gap": 0.195,
+       "hi": 0.493,
+       "lo": -0.037,
+       "measured": true,
+       "round": 17,
+       "trend": 0.203
+      },
+      {
+       "circuit": "singapore",
+       "gap": 0.239,
+       "hi": 0.558,
+       "lo": 0.032,
+       "measured": true,
+       "round": 18,
+       "trend": 0.19
+      },
+      {
+       "circuit": "austin",
+       "gap": 0.057,
+       "hi": 0.34,
+       "lo": -0.122,
+       "measured": true,
+       "round": 19,
+       "trend": 0.104
+      },
+      {
+       "circuit": "mexico-city",
+       "gap": 0.025,
+       "hi": 0.3,
+       "lo": -0.126,
+       "measured": true,
+       "round": 20,
+       "trend": 0.053
+      },
+      {
+       "circuit": "las-vegas",
+       "gap": 0.109,
+       "hi": 0.371,
+       "lo": -0.054,
+       "measured": true,
+       "round": 22,
+       "trend": 0.056
+      },
+      {
+       "circuit": "lusail",
+       "gap": 0.106,
+       "hi": 0.389,
+       "lo": -0.057,
+       "measured": true,
+       "round": 23,
+       "trend": 0.08
+      },
+      {
+       "circuit": "yas-marina-circuit",
+       "gap": 0.131,
+       "hi": 0.4,
+       "lo": -0.037,
+       "measured": true,
+       "round": 24,
+       "trend": 0.075
+      }
+     ],
+     "team": "Ferrari"
+    },
+    {
+     "gap": 0.261,
+     "hi": 0.449,
+     "lo": 0.114,
+     "races": 20,
+     "rounds": [
+      {
+       "circuit": "sakhir",
+       "gap": -0.028,
+       "hi": 0.097,
+       "lo": -0.148,
+       "measured": true,
+       "round": 1,
+       "trend": 0.0
+      },
+      {
+       "circuit": "jeddah",
+       "gap": -0.051,
+       "hi": 0.068,
+       "lo": -0.166,
+       "measured": true,
+       "round": 2,
+       "trend": 0.0
+      },
+      {
+       "circuit": "melbourne",
+       "gap": 0.062,
+       "hi": 0.212,
+       "lo": -0.056,
+       "measured": true,
+       "round": 3,
+       "trend": 0.0
+      },
+      {
+       "circuit": "suzuka",
+       "gap": -0.043,
+       "hi": 0.105,
+       "lo": -0.163,
+       "measured": true,
+       "round": 4,
+       "trend": 0.0
+      },
+      {
+       "circuit": "shanghai",
+       "gap": -0.037,
+       "hi": 0.123,
+       "lo": -0.173,
+       "measured": true,
+       "round": 5,
+       "trend": 0.0
+      },
+      {
+       "circuit": "miami",
+       "gap": 0.094,
+       "hi": 0.32,
+       "lo": -0.043,
+       "measured": true,
+       "round": 6,
+       "trend": 0.0
+      },
+      {
+       "circuit": "imola",
+       "gap": 0.126,
+       "hi": 0.394,
+       "lo": -0.037,
+       "measured": true,
+       "round": 7,
+       "trend": 0.055
+      },
+      {
+       "circuit": "catalunya",
+       "gap": 0.142,
+       "hi": 0.427,
+       "lo": -0.048,
+       "measured": true,
+       "round": 10,
+       "trend": 0.115
+      },
+      {
+       "circuit": "spielberg",
+       "gap": 0.194,
+       "hi": 0.493,
+       "lo": -0.001,
+       "measured": true,
+       "round": 11,
+       "trend": 0.167
+      },
+      {
+       "circuit": "hungaroring",
+       "gap": 0.259,
+       "hi": 0.558,
+       "lo": 0.033,
+       "measured": true,
+       "round": 13,
+       "trend": 0.222
+      },
+      {
+       "circuit": "spa-francorchamps",
+       "gap": 0.204,
+       "hi": 0.522,
+       "lo": -0.039,
+       "measured": true,
+       "round": 14,
+       "trend": 0.252
+      },
+      {
+       "circuit": "zandvoort",
+       "gap": 0.287,
+       "hi": 0.591,
+       "lo": 0.021,
+       "measured": true,
+       "round": 15,
+       "trend": 0.302
+      },
+      {
+       "circuit": "monza",
+       "gap": 0.417,
+       "hi": 0.714,
+       "lo": 0.126,
+       "measured": true,
+       "round": 16,
+       "trend": 0.382
+      },
+      {
+       "circuit": "baku",
+       "gap": 0.359,
+       "hi": 0.676,
+       "lo": 0.054,
+       "measured": true,
+       "round": 17,
+       "trend": 0.405
+      },
+      {
+       "circuit": "singapore",
+       "gap": 0.437,
+       "hi": 0.746,
+       "lo": 0.138,
+       "measured": true,
+       "round": 18,
+       "trend": 0.448
+      },
+      {
+       "circuit": "austin",
+       "gap": 0.468,
+       "hi": 0.77,
+       "lo": 0.17,
+       "measured": true,
+       "round": 19,
+       "trend": 0.493
+      },
+      {
+       "circuit": "mexico-city",
+       "gap": 0.639,
+       "hi": 0.925,
+       "lo": 0.345,
+       "measured": true,
+       "round": 20,
+       "trend": 0.524
+      },
+      {
+       "circuit": "las-vegas",
+       "gap": 0.487,
+       "hi": 0.801,
+       "lo": 0.209,
+       "measured": true,
+       "round": 22,
+       "trend": 0.473
+      },
+      {
+       "circuit": "lusail",
+       "gap": 0.356,
+       "hi": 0.662,
+       "lo": 0.072,
+       "measured": true,
+       "round": 23,
+       "trend": 0.453
+      },
+      {
+       "circuit": "yas-marina-circuit",
+       "gap": 0.504,
+       "hi": 0.814,
+       "lo": 0.187,
+       "measured": true,
+       "round": 24,
+       "trend": 0.462
+      }
+     ],
+     "team": "Red Bull Racing"
+    },
+    {
+     "gap": 0.464,
+     "hi": 0.688,
+     "lo": 0.258,
+     "races": 20,
+     "rounds": [
+      {
+       "circuit": "sakhir",
+       "gap": 0.671,
+       "hi": 1.002,
+       "lo": 0.339,
+       "measured": true,
+       "round": 1,
+       "trend": 0.692
+      },
+      {
+       "circuit": "jeddah",
+       "gap": 0.657,
+       "hi": 0.99,
+       "lo": 0.346,
+       "measured": true,
+       "round": 2,
+       "trend": 0.685
+      },
+      {
+       "circuit": "melbourne",
+       "gap": 0.691,
+       "hi": 1.009,
+       "lo": 0.386,
+       "measured": true,
+       "round": 3,
+       "trend": 0.658
+      },
+      {
+       "circuit": "suzuka",
+       "gap": 0.607,
+       "hi": 0.924,
+       "lo": 0.322,
+       "measured": true,
+       "round": 4,
+       "trend": 0.642
+      },
+      {
+       "circuit": "shanghai",
+       "gap": 0.663,
+       "hi": 0.97,
+       "lo": 0.36,
+       "measured": true,
+       "round": 5,
+       "trend": 0.606
+      },
+      {
+       "circuit": "miami",
+       "gap": 0.583,
+       "hi": 0.874,
+       "lo": 0.312,
+       "measured": true,
+       "round": 6,
+       "trend": 0.531
+      },
+      {
+       "circuit": "imola",
+       "gap": 0.44,
+       "hi": 0.717,
+       "lo": 0.162,
+       "measured": true,
+       "round": 7,
+       "trend": 0.45
+      },
+      {
+       "circuit": "catalunya",
+       "gap": 0.303,
+       "hi": 0.594,
+       "lo": 0.025,
+       "measured": true,
+       "round": 10,
+       "trend": 0.372
+      },
+      {
+       "circuit": "spielberg",
+       "gap": 0.378,
+       "hi": 0.673,
+       "lo": 0.105,
+       "measured": true,
+       "round": 11,
+       "trend": 0.357
+      },
+      {
+       "circuit": "hungaroring",
+       "gap": 0.336,
+       "hi": 0.633,
+       "lo": 0.069,
+       "measured": true,
+       "round": 13,
+       "trend": 0.342
+      },
+      {
+       "circuit": "spa-francorchamps",
+       "gap": 0.3,
+       "hi": 0.596,
+       "lo": 0.02,
+       "measured": true,
+       "round": 14,
+       "trend": 0.333
+      },
+      {
+       "circuit": "zandvoort",
+       "gap": 0.364,
+       "hi": 0.666,
+       "lo": 0.091,
+       "measured": true,
+       "round": 15,
+       "trend": 0.35
+      },
+      {
+       "circuit": "monza",
+       "gap": 0.344,
+       "hi": 0.631,
+       "lo": 0.059,
+       "measured": true,
+       "round": 16,
+       "trend": 0.372
+      },
+      {
+       "circuit": "baku",
+       "gap": 0.408,
+       "hi": 0.705,
+       "lo": 0.106,
+       "measured": true,
+       "round": 17,
+       "trend": 0.391
+      },
+      {
+       "circuit": "singapore",
+       "gap": 0.416,
+       "hi": 0.713,
+       "lo": 0.126,
+       "measured": true,
+       "round": 18,
+       "trend": 0.408
+      },
+      {
+       "circuit": "austin",
+       "gap": 0.404,
+       "hi": 0.707,
+       "lo": 0.107,
+       "measured": true,
+       "round": 19,
+       "trend": 0.389
+      },
+      {
+       "circuit": "mexico-city",
+       "gap": 0.355,
+       "hi": 0.643,
+       "lo": 0.084,
+       "measured": true,
+       "round": 20,
+       "trend": 0.349
+      },
+      {
+       "circuit": "las-vegas",
+       "gap": 0.236,
+       "hi": 0.548,
+       "lo": -0.033,
+       "measured": true,
+       "round": 22,
+       "trend": 0.307
+      },
+      {
+       "circuit": "lusail",
+       "gap": 0.369,
+       "hi": 0.655,
+       "lo": 0.089,
+       "measured": true,
+       "round": 23,
+       "trend": 0.34
+      },
+      {
+       "circuit": "yas-marina-circuit",
+       "gap": 0.354,
+       "hi": 0.649,
+       "lo": 0.075,
+       "measured": true,
+       "round": 24,
+       "trend": 0.333
+      }
+     ],
+     "team": "Mercedes"
+    },
+    {
+     "gap": 1.173,
+     "hi": 1.406,
+     "lo": 0.946,
+     "races": 20,
+     "rounds": [
+      {
+       "circuit": "sakhir",
+       "gap": 1.089,
+       "hi": 1.412,
+       "lo": 0.782,
+       "measured": true,
+       "round": 1,
+       "trend": 1.071
+      },
+      {
+       "circuit": "jeddah",
+       "gap": 1.006,
+       "hi": 1.33,
+       "lo": 0.685,
+       "measured": true,
+       "round": 2,
+       "trend": 1.058
+      },
+      {
+       "circuit": "melbourne",
+       "gap": 1.05,
+       "hi": 1.37,
+       "lo": 0.748,
+       "measured": true,
+       "round": 3,
+       "trend": 1.042
+      },
+      {
+       "circuit": "suzuka",
+       "gap": 1.05,
+       "hi": 1.362,
+       "lo": 0.752,
+       "measured": true,
+       "round": 4,
+       "trend": 1.06
+      },
+      {
+       "circuit": "shanghai",
+       "gap": 0.988,
+       "hi": 1.304,
+       "lo": 0.704,
+       "measured": true,
+       "round": 5,
+       "trend": 1.055
+      },
+      {
+       "circuit": "miami",
+       "gap": 1.128,
+       "hi": 1.409,
+       "lo": 0.833,
+       "measured": true,
+       "round": 6,
+       "trend": 1.083
+      },
+      {
+       "circuit": "imola",
+       "gap": 1.11,
+       "hi": 1.407,
+       "lo": 0.832,
+       "measured": true,
+       "round": 7,
+       "trend": 1.096
+      },
+      {
+       "circuit": "catalunya",
+       "gap": 1.153,
+       "hi": 1.451,
+       "lo": 0.879,
+       "measured": true,
+       "round": 10,
+       "trend": 1.125
+      },
+      {
+       "circuit": "spielberg",
+       "gap": 1.154,
+       "hi": 1.46,
+       "lo": 0.867,
+       "measured": true,
+       "round": 11,
+       "trend": 1.135
+      },
+      {
+       "circuit": "hungaroring",
+       "gap": 1.121,
+       "hi": 1.409,
+       "lo": 0.834,
+       "measured": true,
+       "round": 13,
+       "trend": 1.154
+      },
+      {
+       "circuit": "spa-francorchamps",
+       "gap": 1.277,
+       "hi": 1.566,
+       "lo": 0.984,
+       "measured": true,
+       "round": 14,
+       "trend": 1.205
+      },
+      {
+       "circuit": "zandvoort",
+       "gap": 1.174,
+       "hi": 1.484,
+       "lo": 0.873,
+       "measured": true,
+       "round": 15,
+       "trend": 1.206
+      },
+      {
+       "circuit": "monza",
+       "gap": 1.228,
+       "hi": 1.531,
+       "lo": 0.931,
+       "measured": true,
+       "round": 16,
+       "trend": 1.23
+      },
+      {
+       "circuit": "baku",
+       "gap": 1.199,
+       "hi": 1.514,
+       "lo": 0.899,
+       "measured": true,
+       "round": 17,
+       "trend": 1.234
+      },
+      {
+       "circuit": "singapore",
+       "gap": 1.245,
+       "hi": 1.552,
+       "lo": 0.945,
+       "measured": true,
+       "round": 18,
+       "trend": 1.26
+      },
+      {
+       "circuit": "austin",
+       "gap": 1.363,
+       "hi": 1.664,
+       "lo": 1.072,
+       "measured": true,
+       "round": 19,
+       "trend": 1.272
+      },
+      {
+       "circuit": "mexico-city",
+       "gap": 1.211,
+       "hi": 1.513,
+       "lo": 0.899,
+       "measured": true,
+       "round": 20,
+       "trend": 1.235
+      },
+      {
+       "circuit": "las-vegas",
+       "gap": 1.183,
+       "hi": 1.478,
+       "lo": 0.88,
+       "measured": true,
+       "round": 22,
+       "trend": 1.188
+      },
+      {
+       "circuit": "lusail",
+       "gap": 1.171,
+       "hi": 1.474,
+       "lo": 0.862,
+       "measured": true,
+       "round": 23,
+       "trend": 1.186
+      },
+      {
+       "circuit": "yas-marina-circuit",
+       "gap": 1.176,
+       "hi": 1.492,
+       "lo": 0.878,
+       "measured": true,
+       "round": 24,
+       "trend": 1.177
+      }
+     ],
+     "team": "Aston Martin"
+    },
+    {
+     "gap": 1.232,
+     "hi": 1.444,
+     "lo": 1.035,
+     "races": 20,
+     "rounds": [
+      {
+       "circuit": "sakhir",
+       "gap": 1.408,
+       "hi": 1.73,
+       "lo": 1.097,
+       "measured": true,
+       "round": 1,
+       "trend": 1.424
+      },
+      {
+       "circuit": "jeddah",
+       "gap": 1.416,
+       "hi": 1.721,
+       "lo": 1.115,
+       "measured": true,
+       "round": 2,
+       "trend": 1.434
+      },
+      {
+       "circuit": "melbourne",
+       "gap": 1.443,
+       "hi": 1.748,
+       "lo": 1.143,
+       "measured": true,
+       "round": 3,
+       "trend": 1.422
+      },
+      {
+       "circuit": "suzuka",
+       "gap": 1.458,
+       "hi": 1.771,
+       "lo": 1.16,
+       "measured": true,
+       "round": 4,
+       "trend": 1.427
+      },
+      {
+       "circuit": "shanghai",
+       "gap": 1.432,
+       "hi": 1.743,
+       "lo": 1.153,
+       "measured": true,
+       "round": 5,
+       "trend": 1.379
+      },
+      {
+       "circuit": "miami",
+       "gap": 1.301,
+       "hi": 1.59,
+       "lo": 1.032,
+       "measured": true,
+       "round": 6,
+       "trend": 1.292
+      },
+      {
+       "circuit": "imola",
+       "gap": 1.252,
+       "hi": 1.53,
+       "lo": 0.981,
+       "measured": true,
+       "round": 7,
+       "trend": 1.24
+      },
+      {
+       "circuit": "catalunya",
+       "gap": 1.181,
+       "hi": 1.462,
+       "lo": 0.911,
+       "measured": true,
+       "round": 10,
+       "trend": 1.183
+      },
+      {
+       "circuit": "spielberg",
+       "gap": 1.063,
+       "hi": 1.351,
+       "lo": 0.792,
+       "measured": true,
+       "round": 11,
+       "trend": 1.14
+      },
+      {
+       "circuit": "hungaroring",
+       "gap": 1.177,
+       "hi": 1.466,
+       "lo": 0.902,
+       "measured": true,
+       "round": 13,
+       "trend": 1.165
+      },
+      {
+       "circuit": "spa-francorchamps",
+       "gap": 1.249,
+       "hi": 1.541,
+       "lo": 0.971,
+       "measured": true,
+       "round": 14,
+       "trend": 1.184
+      },
+      {
+       "circuit": "zandvoort",
+       "gap": 1.165,
+       "hi": 1.452,
+       "lo": 0.887,
+       "measured": true,
+       "round": 15,
+       "trend": 1.161
+      },
+      {
+       "circuit": "monza",
+       "gap": 1.126,
+       "hi": 1.419,
+       "lo": 0.859,
+       "measured": true,
+       "round": 16,
+       "trend": 1.144
+      },
+      {
+       "circuit": "baku",
+       "gap": 1.104,
+       "hi": 1.394,
+       "lo": 0.833,
+       "measured": true,
+       "round": 17,
+       "trend": 1.124
+      },
+      {
+       "circuit": "singapore",
+       "gap": 1.145,
+       "hi": 1.449,
+       "lo": 0.868,
+       "measured": true,
+       "round": 18,
+       "trend": 1.117
+      },
+      {
+       "circuit": "austin",
+       "gap": 1.022,
+       "hi": 1.328,
+       "lo": 0.755,
+       "measured": true,
+       "round": 19,
+       "trend": 1.072
+      },
+      {
+       "circuit": "mexico-city",
+       "gap": 0.985,
+       "hi": 1.268,
+       "lo": 0.692,
+       "measured": true,
+       "round": 20,
+       "trend": 1.052
+      },
+      {
+       "circuit": "las-vegas",
+       "gap": 1.06,
+       "hi": 1.351,
+       "lo": 0.782,
+       "measured": true,
+       "round": 22,
+       "trend": 1.066
+      },
+      {
+       "circuit": "lusail",
+       "gap": 1.2,
+       "hi": 1.491,
+       "lo": 0.92,
+       "measured": true,
+       "round": 23,
+       "trend": 1.122
+      },
+      {
+       "circuit": "yas-marina-circuit",
+       "gap": 1.121,
+       "hi": 1.395,
+       "lo": 0.819,
+       "measured": true,
+       "round": 24,
+       "trend": 1.11
+      }
+     ],
+     "team": "Haas F1 Team"
+    },
+    {
+     "gap": 1.404,
+     "hi": 1.615,
+     "lo": 1.205,
+     "races": 20,
+     "rounds": [
+      {
+       "circuit": "sakhir",
+       "gap": 1.564,
+       "hi": 1.885,
+       "lo": 1.253,
+       "measured": true,
+       "round": 1,
+       "trend": 1.574
+      },
+      {
+       "circuit": "jeddah",
+       "gap": 1.643,
+       "hi": 1.955,
+       "lo": 1.341,
+       "measured": true,
+       "round": 2,
+       "trend": 1.562
+      },
+      {
+       "circuit": "melbourne",
+       "gap": 1.447,
+       "hi": 1.752,
+       "lo": 1.153,
+       "measured": true,
+       "round": 3,
+       "trend": 1.478
+      },
+      {
+       "circuit": "suzuka",
+       "gap": 1.435,
+       "hi": 1.74,
+       "lo": 1.148,
+       "measured": true,
+       "round": 4,
+       "trend": 1.45
+      },
+      {
+       "circuit": "shanghai",
+       "gap": 1.412,
+       "hi": 1.709,
+       "lo": 1.135,
+       "measured": true,
+       "round": 5,
+       "trend": 1.394
+      },
+      {
+       "circuit": "miami",
+       "gap": 1.291,
+       "hi": 1.565,
+       "lo": 1.02,
+       "measured": true,
+       "round": 6,
+       "trend": 1.32
+      },
+      {
+       "circuit": "imola",
+       "gap": 1.23,
+       "hi": 1.518,
+       "lo": 0.971,
+       "measured": true,
+       "round": 7,
+       "trend": 1.286
+      },
+      {
+       "circuit": "catalunya",
+       "gap": 1.39,
+       "hi": 1.676,
+       "lo": 1.12,
+       "measured": true,
+       "round": 10,
+       "trend": 1.296
+      },
+      {
+       "circuit": "spielberg",
+       "gap": 1.205,
+       "hi": 1.493,
+       "lo": 0.929,
+       "measured": true,
+       "round": 11,
+       "trend": 1.249
+      },
+      {
+       "circuit": "hungaroring",
+       "gap": 1.177,
+       "hi": 1.455,
+       "lo": 0.903,
+       "measured": true,
+       "round": 13,
+       "trend": 1.246
+      },
+      {
+       "circuit": "spa-francorchamps",
+       "gap": 1.3,
+       "hi": 1.59,
+       "lo": 1.026,
+       "measured": true,
+       "round": 14,
+       "trend": 1.29
+      },
+      {
+       "circuit": "zandvoort",
+       "gap": 1.335,
+       "hi": 1.626,
+       "lo": 1.065,
+       "measured": true,
+       "round": 15,
+       "trend": 1.331
+      },
+      {
+       "circuit": "monza",
+       "gap": 1.341,
+       "hi": 1.643,
+       "lo": 1.061,
+       "measured": true,
+       "round": 16,
+       "trend": 1.379
+      },
+      {
+       "circuit": "baku",
+       "gap": 1.521,
+       "hi": 1.813,
+       "lo": 1.239,
+       "measured": true,
+       "round": 17,
+       "trend": 1.427
+      },
+      {
+       "circuit": "singapore",
+       "gap": 1.402,
+       "hi": 1.692,
+       "lo": 1.136,
+       "measured": true,
+       "round": 18,
+       "trend": 1.415
+      },
+      {
+       "circuit": "austin",
+       "gap": 1.328,
+       "hi": 1.598,
+       "lo": 1.059,
+       "measured": true,
+       "round": 19,
+       "trend": 1.387
+      },
+      {
+       "circuit": "mexico-city",
+       "gap": 1.404,
+       "hi": 1.694,
+       "lo": 1.116,
+       "measured": true,
+       "round": 20,
+       "trend": 1.396
+      },
+      {
+       "circuit": "las-vegas",
+       "gap": 1.367,
+       "hi": 1.639,
+       "lo": 1.096,
+       "measured": true,
+       "round": 22,
+       "trend": 1.391
+      },
+      {
+       "circuit": "lusail",
+       "gap": 1.501,
+       "hi": 1.781,
+       "lo": 1.221,
+       "measured": true,
+       "round": 23,
+       "trend": 1.424
+      },
+      {
+       "circuit": "yas-marina-circuit",
+       "gap": 1.388,
+       "hi": 1.684,
+       "lo": 1.109,
+       "measured": true,
+       "round": 24,
+       "trend": 1.402
+      }
+     ],
+     "team": "RB"
+    },
+    {
+     "gap": 1.461,
+     "hi": 1.656,
+     "lo": 1.258,
+     "races": 20,
+     "rounds": [
+      {
+       "circuit": "sakhir",
+       "gap": 1.698,
+       "hi": 2.013,
+       "lo": 1.401,
+       "measured": true,
+       "round": 1,
+       "trend": 1.683
+      },
+      {
+       "circuit": "jeddah",
+       "gap": 1.678,
+       "hi": 1.986,
+       "lo": 1.373,
+       "measured": true,
+       "round": 2,
+       "trend": 1.668
+      },
+      {
+       "circuit": "melbourne",
+       "gap": 1.604,
+       "hi": 1.896,
+       "lo": 1.309,
+       "measured": true,
+       "round": 3,
+       "trend": 1.606
+      },
+      {
+       "circuit": "suzuka",
+       "gap": 1.567,
+       "hi": 1.877,
+       "lo": 1.276,
+       "measured": true,
+       "round": 4,
+       "trend": 1.578
+      },
+      {
+       "circuit": "shanghai",
+       "gap": 1.571,
+       "hi": 1.867,
+       "lo": 1.305,
+       "measured": true,
+       "round": 5,
+       "trend": 1.54
+      },
+      {
+       "circuit": "miami",
+       "gap": 1.393,
+       "hi": 1.672,
+       "lo": 1.133,
+       "measured": true,
+       "round": 6,
+       "trend": 1.457
+      },
+      {
+       "circuit": "imola",
+       "gap": 1.432,
+       "hi": 1.713,
+       "lo": 1.167,
+       "measured": true,
+       "round": 7,
+       "trend": 1.447
+      },
+      {
+       "circuit": "catalunya",
+       "gap": 1.551,
+       "hi": 1.839,
+       "lo": 1.285,
+       "measured": true,
+       "round": 10,
+       "trend": 1.453
+      },
+      {
+       "circuit": "spielberg",
+       "gap": 1.379,
+       "hi": 1.652,
+       "lo": 1.114,
+       "measured": true,
+       "round": 11,
+       "trend": 1.395
+      },
+      {
+       "circuit": "hungaroring",
+       "gap": 1.365,
+       "hi": 1.631,
+       "lo": 1.085,
+       "measured": true,
+       "round": 13,
+       "trend": 1.368
+      },
+      {
+       "circuit": "spa-francorchamps",
+       "gap": 1.319,
+       "hi": 1.593,
+       "lo": 1.047,
+       "measured": true,
+       "round": 14,
+       "trend": 1.349
+      },
+      {
+       "circuit": "zandvoort",
+       "gap": 1.34,
+       "hi": 1.613,
+       "lo": 1.069,
+       "measured": true,
+       "round": 15,
+       "trend": 1.347
+      },
+      {
+       "circuit": "monza",
+       "gap": 1.363,
+       "hi": 1.636,
+       "lo": 1.082,
+       "measured": true,
+       "round": 16,
+       "trend": 1.354
+      },
+      {
+       "circuit": "baku",
+       "gap": 1.28,
+       "hi": 1.568,
+       "lo": 1.0,
+       "measured": true,
+       "round": 17,
+       "trend": 1.338
+      },
+      {
+       "circuit": "singapore",
+       "gap": 1.315,
+       "hi": 1.606,
+       "lo": 1.043,
+       "measured": true,
+       "round": 18,
+       "trend": 1.359
+      },
+      {
+       "circuit": "austin",
+       "gap": 1.418,
+       "hi": 1.684,
+       "lo": 1.14,
+       "measured": true,
+       "round": 19,
+       "trend": 1.382
+      },
+      {
+       "circuit": "mexico-city",
+       "gap": 1.384,
+       "hi": 1.678,
+       "lo": 1.107,
+       "measured": true,
+       "round": 20,
+       "trend": 1.378
+      },
+      {
+       "circuit": "las-vegas",
+       "gap": 1.373,
+       "hi": 1.665,
+       "lo": 1.093,
+       "measured": true,
+       "round": 22,
+       "trend": 1.365
+      },
+      {
+       "circuit": "lusail",
+       "gap": 1.401,
+       "hi": 1.699,
+       "lo": 1.118,
+       "measured": true,
+       "round": 23,
+       "trend": 1.369
+      },
+      {
+       "circuit": "yas-marina-circuit",
+       "gap": 1.325,
+       "hi": 1.625,
+       "lo": 1.028,
+       "measured": true,
+       "round": 24,
+       "trend": 1.348
+      }
+     ],
+     "team": "Williams"
+    },
+    {
+     "gap": 1.521,
+     "hi": 1.73,
+     "lo": 1.317,
+     "races": 20,
+     "rounds": [
+      {
+       "circuit": "sakhir",
+       "gap": 1.846,
+       "hi": 2.163,
+       "lo": 1.539,
+       "measured": true,
+       "round": 1,
+       "trend": 1.84
+      },
+      {
+       "circuit": "jeddah",
+       "gap": 1.834,
+       "hi": 2.155,
+       "lo": 1.523,
+       "measured": true,
+       "round": 2,
+       "trend": 1.827
+      },
+      {
+       "circuit": "melbourne",
+       "gap": 1.78,
+       "hi": 2.073,
+       "lo": 1.482,
+       "measured": true,
+       "round": 3,
+       "trend": 1.766
+      },
+      {
+       "circuit": "suzuka",
+       "gap": 1.866,
+       "hi": 2.166,
+       "lo": 1.585,
+       "measured": true,
+       "round": 4,
+       "trend": 1.736
+      },
+      {
+       "circuit": "shanghai",
+       "gap": 1.568,
+       "hi": 1.869,
+       "lo": 1.295,
+       "measured": true,
+       "round": 5,
+       "trend": 1.603
+      },
+      {
+       "circuit": "miami",
+       "gap": 1.404,
+       "hi": 1.686,
+       "lo": 1.129,
+       "measured": true,
+       "round": 6,
+       "trend": 1.478
+      },
+      {
+       "circuit": "imola",
+       "gap": 1.505,
+       "hi": 1.787,
+       "lo": 1.236,
+       "measured": true,
+       "round": 7,
+       "trend": 1.426
+      },
+      {
+       "circuit": "catalunya",
+       "gap": 1.218,
+       "hi": 1.495,
+       "lo": 0.957,
+       "measured": true,
+       "round": 10,
+       "trend": 1.333
+      },
+      {
+       "circuit": "spielberg",
+       "gap": 1.329,
+       "hi": 1.59,
+       "lo": 1.051,
+       "measured": true,
+       "round": 11,
+       "trend": 1.336
+      },
+      {
+       "circuit": "hungaroring",
+       "gap": 1.376,
+       "hi": 1.66,
+       "lo": 1.102,
+       "measured": true,
+       "round": 13,
+       "trend": 1.361
+      },
+      {
+       "circuit": "spa-francorchamps",
+       "gap": 1.363,
+       "hi": 1.647,
+       "lo": 1.096,
+       "measured": true,
+       "round": 14,
+       "trend": 1.393
+      },
+      {
+       "circuit": "zandvoort",
+       "gap": 1.399,
+       "hi": 1.687,
+       "lo": 1.13,
+       "measured": true,
+       "round": 15,
+       "trend": 1.437
+      },
+      {
+       "circuit": "monza",
+       "gap": 1.558,
+       "hi": 1.856,
+       "lo": 1.281,
+       "measured": true,
+       "round": 16,
+       "trend": 1.508
+      },
+      {
+       "circuit": "baku",
+       "gap": 1.568,
+       "hi": 1.876,
+       "lo": 1.284,
+       "measured": true,
+       "round": 17,
+       "trend": 1.528
+      },
+      {
+       "circuit": "singapore",
+       "gap": 1.584,
+       "hi": 1.88,
+       "lo": 1.3,
+       "measured": true,
+       "round": 18,
+       "trend": 1.526
+      },
+      {
+       "circuit": "austin",
+       "gap": 1.48,
+       "hi": 1.772,
+       "lo": 1.199,
+       "measured": true,
+       "round": 19,
+       "trend": 1.477
+      },
+      {
+       "circuit": "mexico-city",
+       "gap": 1.391,
+       "hi": 1.687,
+       "lo": 1.127,
+       "measured": true,
+       "round": 20,
+       "trend": 1.406
+      },
+      {
+       "circuit": "las-vegas",
+       "gap": 1.347,
+       "hi": 1.643,
+       "lo": 1.059,
+       "measured": true,
+       "round": 22,
+       "trend": 1.346
+      },
+      {
+       "circuit": "lusail",
+       "gap": 1.262,
+       "hi": 1.565,
+       "lo": 0.972,
+       "measured": true,
+       "round": 23,
+       "trend": 1.322
+      },
+      {
+       "circuit": "yas-marina-circuit",
+       "gap": 1.307,
+       "hi": 1.594,
+       "lo": 1.019,
+       "measured": true,
+       "round": 24,
+       "trend": 1.305
+      }
+     ],
+     "team": "Alpine"
+    },
+    {
+     "gap": 1.671,
+     "hi": 1.901,
+     "lo": 1.449,
+     "races": 20,
+     "rounds": [
+      {
+       "circuit": "sakhir",
+       "gap": 1.724,
+       "hi": 2.053,
+       "lo": 1.395,
+       "measured": true,
+       "round": 1,
+       "trend": 1.738
+      },
+      {
+       "circuit": "jeddah",
+       "gap": 1.787,
+       "hi": 2.117,
+       "lo": 1.475,
+       "measured": true,
+       "round": 2,
+       "trend": 1.73
+      },
+      {
+       "circuit": "melbourne",
+       "gap": 1.621,
+       "hi": 1.927,
+       "lo": 1.32,
+       "measured": true,
+       "round": 3,
+       "trend": 1.667
+      },
+      {
+       "circuit": "suzuka",
+       "gap": 1.665,
+       "hi": 1.974,
+       "lo": 1.361,
+       "measured": true,
+       "round": 4,
+       "trend": 1.668
+      },
+      {
+       "circuit": "shanghai",
+       "gap": 1.651,
+       "hi": 1.956,
+       "lo": 1.348,
+       "measured": true,
+       "round": 5,
+       "trend": 1.638
+      },
+      {
+       "circuit": "miami",
+       "gap": 1.585,
+       "hi": 1.87,
+       "lo": 1.305,
+       "measured": true,
+       "round": 6,
+       "trend": 1.584
+      },
+      {
+       "circuit": "imola",
+       "gap": 1.556,
+       "hi": 1.851,
+       "lo": 1.283,
+       "measured": true,
+       "round": 7,
+       "trend": 1.561
+      },
+      {
+       "circuit": "catalunya",
+       "gap": 1.506,
+       "hi": 1.794,
+       "lo": 1.225,
+       "measured": true,
+       "round": 10,
+       "trend": 1.555
+      },
+      {
+       "circuit": "spielberg",
+       "gap": 1.564,
+       "hi": 1.867,
+       "lo": 1.282,
+       "measured": true,
+       "round": 11,
+       "trend": 1.579
+      },
+      {
+       "circuit": "hungaroring",
+       "gap": 1.664,
+       "hi": 1.965,
+       "lo": 1.38,
+       "measured": true,
+       "round": 13,
+       "trend": 1.644
+      },
+      {
+       "circuit": "spa-francorchamps",
+       "gap": 1.651,
+       "hi": 1.97,
+       "lo": 1.353,
+       "measured": true,
+       "round": 14,
+       "trend": 1.693
+      },
+      {
+       "circuit": "zandvoort",
+       "gap": 1.838,
+       "hi": 2.146,
+       "lo": 1.547,
+       "measured": true,
+       "round": 15,
+       "trend": 1.761
+      },
+      {
+       "circuit": "monza",
+       "gap": 1.845,
+       "hi": 2.146,
+       "lo": 1.557,
+       "measured": true,
+       "round": 16,
+       "trend": 1.797
+      },
+      {
+       "circuit": "baku",
+       "gap": 1.806,
+       "hi": 2.113,
+       "lo": 1.506,
+       "measured": true,
+       "round": 17,
+       "trend": 1.78
+      },
+      {
+       "circuit": "singapore",
+       "gap": 1.761,
+       "hi": 2.081,
+       "lo": 1.469,
+       "measured": true,
+       "round": 18,
+       "trend": 1.761
+      },
+      {
+       "circuit": "austin",
+       "gap": 1.779,
+       "hi": 2.087,
+       "lo": 1.505,
+       "measured": true,
+       "round": 19,
+       "trend": 1.715
+      },
+      {
+       "circuit": "mexico-city",
+       "gap": 1.618,
+       "hi": 1.928,
+       "lo": 1.339,
+       "measured": true,
+       "round": 20,
+       "trend": 1.625
+      },
+      {
+       "circuit": "las-vegas",
+       "gap": 1.509,
+       "hi": 1.802,
+       "lo": 1.208,
+       "measured": true,
+       "round": 22,
+       "trend": 1.535
+      },
+      {
+       "circuit": "lusail",
+       "gap": 1.493,
+       "hi": 1.797,
+       "lo": 1.205,
+       "measured": true,
+       "round": 23,
+       "trend": 1.487
+      },
+      {
+       "circuit": "yas-marina-circuit",
+       "gap": 1.351,
+       "hi": 1.659,
+       "lo": 1.066,
+       "measured": true,
+       "round": 24,
+       "trend": 1.423
+      }
+     ],
+     "team": "Kick Sauber"
+    }
+   ]
+  },
+  "2025": {
+   "drivers": [
+    {
+     "driver": "ALB",
+     "gap": 0.009,
+     "hi": 0.195,
+     "lo": -0.171,
+     "races": 21,
+     "team": "Williams"
+    },
+    {
+     "driver": "ALO",
+     "gap": -0.091,
+     "hi": 0.084,
+     "lo": -0.275,
+     "races": 21,
+     "team": "Aston Martin"
+    },
+    {
+     "driver": "ANT",
+     "gap": 0.09,
+     "hi": 0.279,
+     "lo": -0.108,
+     "races": 21,
+     "team": "Mercedes"
+    },
+    {
+     "driver": "BEA",
+     "gap": -0.051,
+     "hi": 0.136,
+     "lo": -0.237,
+     "races": 21,
+     "team": "Haas F1 Team"
+    },
+    {
+     "driver": "BOR",
+     "gap": 0.043,
+     "hi": 0.22,
+     "lo": -0.145,
+     "races": 19,
+     "team": "Kick Sauber"
+    },
+    {
+     "driver": "COL",
+     "gap": 0.041,
+     "hi": 0.217,
+     "lo": -0.124,
+     "races": 17,
+     "team": "Alpine"
+    },
+    {
+     "driver": "DOO",
+     "gap": 0.103,
+     "hi": 0.299,
+     "lo": -0.085,
+     "races": 4,
+     "team": "Alpine"
+    },
+    {
+     "driver": "GAS",
+     "gap": -0.128,
+     "hi": 0.036,
+     "lo": -0.297,
+     "races": 20,
+     "team": "Alpine"
+    },
+    {
+     "driver": "HAD",
+     "gap": -0.042,
+     "hi": 0.134,
+     "lo": -0.212,
+     "races": 22,
+     "team": "Racing Bulls"
+    },
+    {
+     "driver": "HAM",
+     "gap": 0.11,
+     "hi": 0.297,
+     "lo": -0.079,
+     "races": 22,
+     "team": "Ferrari"
+    },
+    {
+     "driver": "HUL",
+     "gap": -0.026,
+     "hi": 0.164,
+     "lo": -0.198,
+     "races": 20,
+     "team": "Kick Sauber"
+    },
+    {
+     "driver": "LAW",
+     "gap": 0.09,
+     "hi": 0.268,
+     "lo": -0.083,
+     "races": 19,
+     "team": "Racing Bulls"
+    },
+    {
+     "driver": "LAW",
+     "gap": 0.092,
+     "hi": 0.318,
+     "lo": -0.123,
+     "races": 1,
+     "team": "Red Bull Racing"
+    },
+    {
+     "driver": "LEC",
+     "gap": -0.131,
+     "hi": 0.053,
+     "lo": -0.317,
+     "races": 21,
+     "team": "Ferrari"
+    },
+    {
+     "driver": "NOR",
+     "gap": -0.017,
+     "hi": 0.167,
+     "lo": -0.195,
+     "races": 22,
+     "team": "McLaren"
+    },
+    {
+     "driver": "OCO",
+     "gap": 0.078,
+     "hi": 0.27,
+     "lo": -0.113,
+     "races": 22,
+     "team": "Haas F1 Team"
+    },
+    {
+     "driver": "PIA",
+     "gap": -0.022,
+     "hi": 0.166,
+     "lo": -0.198,
+     "races": 21,
+     "team": "McLaren"
+    },
+    {
+     "driver": "RUS",
+     "gap": -0.102,
+     "hi": 0.086,
+     "lo": -0.293,
+     "races": 22,
+     "team": "Mercedes"
+    },
+    {
+     "driver": "SAI",
+     "gap": 0.001,
+     "hi": 0.186,
+     "lo": -0.183,
+     "races": 20,
+     "team": "Williams"
+    },
+    {
+     "driver": "STR",
+     "gap": 0.112,
+     "hi": 0.29,
+     "lo": -0.076,
+     "races": 20,
+     "team": "Aston Martin"
+    },
+    {
+     "driver": "TSU",
+     "gap": -0.047,
+     "hi": 0.176,
+     "lo": -0.266,
+     "races": 1,
+     "team": "Racing Bulls"
+    },
+    {
+     "driver": "TSU",
+     "gap": 0.458,
+     "hi": 0.632,
+     "lo": 0.286,
+     "races": 20,
+     "team": "Red Bull Racing"
+    },
+    {
+     "driver": "VER",
+     "gap": -0.562,
+     "hi": -0.392,
+     "lo": -0.733,
+     "races": 21,
+     "team": "Red Bull Racing"
+    }
+   ],
+   "era": "2023-2025",
+   "rounds": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24
+   ],
+   "spreads": {
+    "driver": 0.2,
+    "race_noise": 0.2,
+    "team_drift": 0.04,
+    "team_race": 0.2
+   },
+   "teammates": [
+    {
+     "driver": "GAS",
+     "faster_in": 11,
+     "gap": -0.173,
+     "hi": -0.062,
+     "lo": -0.286,
+     "races": 16,
+     "team": "Alpine",
+     "teammate": "COL"
+    },
+    {
+     "driver": "GAS",
+     "faster_in": 3,
+     "gap": -0.237,
+     "hi": -0.055,
+     "lo": -0.42,
+     "races": 3,
+     "team": "Alpine",
+     "teammate": "DOO"
+    },
+    {
+     "driver": "ALO",
+     "faster_in": 17,
+     "gap": -0.206,
+     "hi": -0.1,
+     "lo": -0.312,
+     "races": 19,
+     "team": "Aston Martin",
+     "teammate": "STR"
+    },
+    {
+     "driver": "LEC",
+     "faster_in": 18,
+     "gap": -0.244,
+     "hi": -0.139,
+     "lo": -0.344,
+     "races": 21,
+     "team": "Ferrari",
+     "teammate": "HAM"
+    },
+    {
+     "driver": "BEA",
+     "faster_in": 14,
+     "gap": -0.13,
+     "hi": -0.028,
+     "lo": -0.237,
+     "races": 21,
+     "team": "Haas F1 Team",
+     "teammate": "OCO"
+    },
+    {
+     "driver": "HUL",
+     "faster_in": 9,
+     "gap": -0.063,
+     "hi": 0.045,
+     "lo": -0.174,
+     "races": 17,
+     "team": "Kick Sauber",
+     "teammate": "BOR"
+    },
+    {
+     "driver": "PIA",
+     "faster_in": 9,
+     "gap": -0.003,
+     "hi": 0.098,
+     "lo": -0.106,
+     "races": 21,
+     "team": "McLaren",
+     "teammate": "NOR"
+    },
+    {
+     "driver": "RUS",
+     "faster_in": 16,
+     "gap": -0.186,
+     "hi": -0.084,
+     "lo": -0.289,
+     "races": 21,
+     "team": "Mercedes",
+     "teammate": "ANT"
+    },
+    {
+     "driver": "HAD",
+     "faster_in": 11,
+     "gap": -0.13,
+     "hi": -0.026,
+     "lo": -0.232,
+     "races": 19,
+     "team": "Racing Bulls",
+     "teammate": "LAW"
+    },
+    {
+     "driver": "VER",
+     "faster_in": 19,
+     "gap": -1.02,
+     "hi": -0.916,
+     "lo": -1.127,
+     "races": 19,
+     "team": "Red Bull Racing",
+     "teammate": "TSU"
+    },
+    {
+     "driver": "SAI",
+     "faster_in": 9,
+     "gap": -0.01,
+     "hi": 0.099,
+     "lo": -0.121,
+     "races": 20,
+     "team": "Williams",
+     "teammate": "ALB"
+    }
+   ],
+   "teams": [
+    {
+     "gap": 0.011,
+     "hi": 0.059,
+     "lo": 0.0,
+     "races": 22,
+     "rounds": [
+      {
+       "circuit": "shanghai",
+       "gap": 0.063,
+       "hi": 0.263,
+       "lo": -0.134,
+       "measured": true,
+       "round": 2,
+       "trend": 0.0
+      },
+      {
+       "circuit": "suzuka",
+       "gap": 0.099,
+       "hi": 0.288,
+       "lo": -0.099,
+       "measured": true,
+       "round": 3,
+       "trend": 0.0
+      },
+      {
+       "circuit": "sakhir",
+       "gap": -0.04,
+       "hi": 0.154,
+       "lo": -0.227,
+       "measured": true,
+       "round": 4,
+       "trend": 0.0
+      },
+      {
+       "circuit": "jeddah",
+       "gap": -0.107,
+       "hi": 0.091,
+       "lo": -0.314,
+       "measured": true,
+       "round": 5,
+       "trend": 0.0
+      },
+      {
+       "circuit": "miami",
+       "gap": -0.026,
+       "hi": 0.204,
+       "lo": -0.25,
+       "measured": true,
+       "round": 6,
+       "trend": 0.0
+      },
+      {
+       "circuit": "imola",
+       "gap": 0.05,
+       "hi": 0.244,
+       "lo": -0.14,
+       "measured": true,
+       "round": 7,
+       "trend": 0.0
+      },
+      {
+       "circuit": "monte-carlo",
+       "gap": -0.139,
+       "hi": 0.072,
+       "lo": -0.366,
+       "measured": true,
+       "round": 8,
+       "trend": 0.0
+      },
+      {
+       "circuit": "catalunya",
+       "gap": -0.17,
+       "hi": 0.023,
+       "lo": -0.361,
+       "measured": true,
+       "round": 9,
+       "trend": 0.0
+      },
+      {
+       "circuit": "montreal",
+       "gap": 0.07,
+       "hi": 0.256,
+       "lo": -0.123,
+       "measured": true,
+       "round": 10,
+       "trend": 0.0
+      },
+      {
+       "circuit": "spielberg",
+       "gap": 0.017,
+       "hi": 0.211,
+       "lo": -0.172,
+       "measured": true,
+       "round": 11,
+       "trend": 0.0
+      },
+      {
+       "circuit": "spa-francorchamps",
+       "gap": 0.123,
+       "hi": 0.381,
+       "lo": -0.138,
+       "measured": true,
+       "round": 13,
+       "trend": 0.0
+      },
+      {
+       "circuit": "hungaroring",
+       "gap": -0.098,
+       "hi": 0.094,
+       "lo": -0.291,
+       "measured": true,
+       "round": 14,
+       "trend": 0.0
+      },
+      {
+       "circuit": "zandvoort",
+       "gap": -0.177,
+       "hi": 0.012,
+       "lo": -0.366,
+       "measured": true,
+       "round": 15,
+       "trend": 0.0
+      },
+      {
+       "circuit": "monza",
+       "gap": 0.092,
+       "hi": 0.285,
+       "lo": -0.092,
+       "measured": true,
+       "round": 16,
+       "trend": 0.0
+      },
+      {
+       "circuit": "baku",
+       "gap": 0.19,
+       "hi": 0.407,
+       "lo": -0.021,
+       "measured": true,
+       "round": 17,
+       "trend": 0.0
+      },
+      {
+       "circuit": "singapore",
+       "gap": -0.129,
+       "hi": 0.07,
+       "lo": -0.33,
+       "measured": true,
+       "round": 18,
+       "trend": 0.0
+      },
+      {
+       "circuit": "austin",
+       "gap": 0.059,
+       "hi": 0.261,
+       "lo": -0.13,
+       "measured": true,
+       "round": 19,
+       "trend": 0.0
+      },
+      {
+       "circuit": "mexico-city",
+       "gap": 0.108,
+       "hi": 0.302,
+       "lo": -0.085,
+       "measured": true,
+       "round": 20,
+       "trend": 0.0
+      },
+      {
+       "circuit": "interlagos",
+       "gap": 0.059,
+       "hi": 0.249,
+       "lo": -0.142,
+       "measured": true,
+       "round": 21,
+       "trend": 0.0
+      },
+      {
+       "circuit": "las-vegas",
+       "gap": 0.159,
+       "hi": 0.358,
+       "lo": -0.037,
+       "measured": true,
+       "round": 22,
+       "trend": 0.0
+      },
+      {
+       "circuit": "lusail",
+       "gap": -0.235,
+       "hi": -0.044,
+       "lo": -0.428,
+       "measured": true,
+       "round": 23,
+       "trend": 0.0
+      },
+      {
+       "circuit": "yas-marina-circuit",
+       "gap": 0.022,
+       "hi": 0.209,
+       "lo": -0.165,
+       "measured": true,
+       "round": 24,
+       "trend": 0.0
+      }
+     ],
+     "team": "McLaren"
+    },
+    {
+     "gap": 0.463,
+     "hi": 0.722,
+     "lo": 0.239,
+     "races": 22,
+     "rounds": [
+      {
+       "circuit": "shanghai",
+       "gap": 0.345,
+       "hi": 0.687,
+       "lo": 0.021,
+       "measured": true,
+       "round": 2,
+       "trend": 0.381
+      },
+      {
+       "circuit": "suzuka",
+       "gap": 0.456,
+       "hi": 0.789,
+       "lo": 0.141,
+       "measured": true,
+       "round": 3,
+       "trend": 0.387
+      },
+      {
+       "circuit": "sakhir",
+       "gap": 0.409,
+       "hi": 0.748,
+       "lo": 0.088,
+       "measured": true,
+       "round": 4,
+       "trend": 0.396
+      },
+      {
+       "circuit": "jeddah",
+       "gap": 0.244,
+       "hi": 0.585,
+       "lo": -0.06,
+       "measured": true,
+       "round": 5,
+       "trend": 0.403
+      },
+      {
+       "circuit": "miami",
+       "gap": 0.423,
+       "hi": 0.789,
+       "lo": 0.07,
+       "measured": true,
+       "round": 6,
+       "trend": 0.401
+      },
+      {
+       "circuit": "imola",
+       "gap": 0.474,
+       "hi": 0.809,
+       "lo": 0.156,
+       "measured": true,
+       "round": 7,
+       "trend": 0.407
+      },
+      {
+       "circuit": "monte-carlo",
+       "gap": 0.192,
+       "hi": 0.544,
+       "lo": -0.167,
+       "measured": true,
+       "round": 8,
+       "trend": 0.414
+      },
+      {
+       "circuit": "catalunya",
+       "gap": 0.302,
+       "hi": 0.632,
+       "lo": -0.032,
+       "measured": true,
+       "round": 9,
+       "trend": 0.423
+      },
+      {
+       "circuit": "montreal",
+       "gap": 0.488,
+       "hi": 0.829,
+       "lo": 0.155,
+       "measured": true,
+       "round": 10,
+       "trend": 0.426
+      },
+      {
+       "circuit": "spielberg",
+       "gap": 0.432,
+       "hi": 0.772,
+       "lo": 0.1,
+       "measured": true,
+       "round": 11,
+       "trend": 0.44
+      },
+      {
+       "circuit": "spa-francorchamps",
+       "gap": 0.4,
+       "hi": 0.79,
+       "lo": 0.026,
+       "measured": true,
+       "round": 13,
+       "trend": 0.448
+      },
+      {
+       "circuit": "hungaroring",
+       "gap": 0.6,
+       "hi": 0.938,
+       "lo": 0.285,
+       "measured": true,
+       "round": 14,
+       "trend": 0.456
+      },
+      {
+       "circuit": "zandvoort",
+       "gap": 0.433,
+       "hi": 0.772,
+       "lo": 0.114,
+       "measured": true,
+       "round": 15,
+       "trend": 0.466
+      },
+      {
+       "circuit": "monza",
+       "gap": 0.467,
+       "hi": 0.786,
+       "lo": 0.126,
+       "measured": true,
+       "round": 16,
+       "trend": 0.462
+      },
+      {
+       "circuit": "baku",
+       "gap": 0.509,
+       "hi": 0.841,
+       "lo": 0.187,
+       "measured": true,
+       "round": 17,
+       "trend": 0.459
+      },
+      {
+       "circuit": "singapore",
+       "gap": 0.335,
+       "hi": 0.683,
+       "lo": 0.003,
+       "measured": true,
+       "round": 18,
+       "trend": 0.465
+      },
+      {
+       "circuit": "austin",
+       "gap": 0.347,
+       "hi": 0.671,
+       "lo": 0.019,
+       "measured": true,
+       "round": 19,
+       "trend": 0.474
+      },
+      {
+       "circuit": "mexico-city",
+       "gap": 0.446,
+       "hi": 0.785,
+       "lo": 0.129,
+       "measured": true,
+       "round": 20,
+       "trend": 0.482
+      },
+      {
+       "circuit": "interlagos",
+       "gap": 0.742,
+       "hi": 1.119,
+       "lo": 0.399,
+       "measured": true,
+       "round": 21,
+       "trend": 0.504
+      },
+      {
+       "circuit": "las-vegas",
+       "gap": 0.566,
+       "hi": 0.899,
+       "lo": 0.221,
+       "measured": true,
+       "round": 22,
+       "trend": 0.518
+      },
+      {
+       "circuit": "lusail",
+       "gap": 0.872,
+       "hi": 1.207,
+       "lo": 0.536,
+       "measured": true,
+       "round": 23,
+       "trend": 0.543
+      },
+      {
+       "circuit": "yas-marina-circuit",
+       "gap": 0.466,
+       "hi": 0.807,
+       "lo": 0.131,
+       "measured": true,
+       "round": 24,
+       "trend": 0.542
+      }
+     ],
+     "team": "Ferrari"
+    },
+    {
+     "gap": 0.535,
+     "hi": 0.806,
+     "lo": 0.309,
+     "races": 22,
+     "rounds": [
+      {
+       "circuit": "shanghai",
+       "gap": 0.573,
+       "hi": 0.876,
+       "lo": 0.221,
+       "measured": true,
+       "round": 2,
+       "trend": 0.532
+      },
+      {
+       "circuit": "suzuka",
+       "gap": 0.426,
+       "hi": 0.759,
+       "lo": 0.095,
+       "measured": true,
+       "round": 3,
+       "trend": 0.529
+      },
+      {
+       "circuit": "sakhir",
+       "gap": 0.449,
+       "hi": 0.787,
+       "lo": 0.117,
+       "measured": true,
+       "round": 4,
+       "trend": 0.532
+      },
+      {
+       "circuit": "jeddah",
+       "gap": 0.427,
+       "hi": 0.784,
+       "lo": 0.113,
+       "measured": true,
+       "round": 5,
+       "trend": 0.537
+      },
+      {
+       "circuit": "miami",
+       "gap": 0.545,
+       "hi": 0.902,
+       "lo": 0.171,
+       "measured": true,
+       "round": 6,
+       "trend": 0.547
+      },
+      {
+       "circuit": "imola",
+       "gap": 0.699,
+       "hi": 1.019,
+       "lo": 0.37,
+       "measured": true,
+       "round": 7,
+       "trend": 0.561
+      },
+      {
+       "circuit": "monte-carlo",
+       "gap": 0.94,
+       "hi": 1.292,
+       "lo": 0.603,
+       "measured": true,
+       "round": 8,
+       "trend": 0.566
+      },
+      {
+       "circuit": "catalunya",
+       "gap": 0.488,
+       "hi": 0.835,
+       "lo": 0.153,
+       "measured": true,
+       "round": 9,
+       "trend": 0.549
+      },
+      {
+       "circuit": "montreal",
+       "gap": 0.229,
+       "hi": 0.575,
+       "lo": -0.079,
+       "measured": true,
+       "round": 10,
+       "trend": 0.535
+      },
+      {
+       "circuit": "spielberg",
+       "gap": 0.712,
+       "hi": 1.081,
+       "lo": 0.374,
+       "measured": true,
+       "round": 11,
+       "trend": 0.531
+      },
+      {
+       "circuit": "spa-francorchamps",
+       "gap": 0.503,
+       "hi": 0.906,
+       "lo": 0.104,
+       "measured": true,
+       "round": 13,
+       "trend": 0.532
+      },
+      {
+       "circuit": "hungaroring",
+       "gap": 0.525,
+       "hi": 0.874,
+       "lo": 0.205,
+       "measured": true,
+       "round": 14,
+       "trend": 0.526
+      },
+      {
+       "circuit": "zandvoort",
+       "gap": 0.61,
+       "hi": 0.945,
+       "lo": 0.287,
+       "measured": true,
+       "round": 15,
+       "trend": 0.519
+      },
+      {
+       "circuit": "monza",
+       "gap": 0.63,
+       "hi": 0.968,
+       "lo": 0.316,
+       "measured": true,
+       "round": 16,
+       "trend": 0.503
+      },
+      {
+       "circuit": "baku",
+       "gap": 0.325,
+       "hi": 0.662,
+       "lo": -0.013,
+       "measured": true,
+       "round": 17,
+       "trend": 0.482
+      },
+      {
+       "circuit": "singapore",
+       "gap": 0.188,
+       "hi": 0.539,
+       "lo": -0.138,
+       "measured": true,
+       "round": 18,
+       "trend": 0.48
+      },
+      {
+       "circuit": "austin",
+       "gap": 0.511,
+       "hi": 0.843,
+       "lo": 0.194,
+       "measured": true,
+       "round": 19,
+       "trend": 0.479
+      },
+      {
+       "circuit": "mexico-city",
+       "gap": 0.548,
+       "hi": 0.881,
+       "lo": 0.229,
+       "measured": true,
+       "round": 20,
+       "trend": 0.478
+      },
+      {
+       "circuit": "interlagos",
+       "gap": 0.442,
+       "hi": 0.784,
+       "lo": 0.112,
+       "measured": true,
+       "round": 21,
+       "trend": 0.482
+      },
+      {
+       "circuit": "las-vegas",
+       "gap": 0.394,
+       "hi": 0.73,
+       "lo": 0.064,
+       "measured": true,
+       "round": 22,
+       "trend": 0.493
+      },
+      {
+       "circuit": "lusail",
+       "gap": 0.581,
+       "hi": 0.896,
+       "lo": 0.255,
+       "measured": true,
+       "round": 23,
+       "trend": 0.516
+      },
+      {
+       "circuit": "yas-marina-circuit",
+       "gap": 0.735,
+       "hi": 1.074,
+       "lo": 0.389,
+       "measured": true,
+       "round": 24,
+       "trend": 0.53
+      }
+     ],
+     "team": "Mercedes"
+    },
+    {
+     "gap": 0.683,
+     "hi": 0.92,
+     "lo": 0.453,
+     "races": 22,
+     "rounds": [
+      {
+       "circuit": "shanghai",
+       "gap": 0.822,
+       "hi": 1.125,
+       "lo": 0.507,
+       "measured": true,
+       "round": 2,
+       "trend": 0.686
+      },
+      {
+       "circuit": "suzuka",
+       "gap": 0.672,
+       "hi": 1.002,
+       "lo": 0.356,
+       "measured": true,
+       "round": 3,
+       "trend": 0.689
+      },
+      {
+       "circuit": "sakhir",
+       "gap": 0.71,
+       "hi": 1.03,
+       "lo": 0.405,
+       "measured": true,
+       "round": 4,
+       "trend": 0.694
+      },
+      {
+       "circuit": "jeddah",
+       "gap": 0.53,
+       "hi": 0.866,
+       "lo": 0.184,
+       "measured": true,
+       "round": 5,
+       "trend": 0.695
+      },
+      {
+       "circuit": "miami",
+       "gap": 0.766,
+       "hi": 1.128,
+       "lo": 0.41,
+       "measured": true,
+       "round": 6,
+       "trend": 0.696
+      },
+      {
+       "circuit": "imola",
+       "gap": 0.658,
+       "hi": 0.96,
+       "lo": 0.336,
+       "measured": true,
+       "round": 7,
+       "trend": 0.698
+      },
+      {
+       "circuit": "monte-carlo",
+       "gap": 0.596,
+       "hi": 0.944,
+       "lo": 0.262,
+       "measured": true,
+       "round": 8,
+       "trend": 0.702
+      },
+      {
+       "circuit": "catalunya",
+       "gap": 0.669,
+       "hi": 1.002,
+       "lo": 0.34,
+       "measured": true,
+       "round": 9,
+       "trend": 0.703
+      },
+      {
+       "circuit": "montreal",
+       "gap": 0.714,
+       "hi": 1.022,
+       "lo": 0.398,
+       "measured": true,
+       "round": 10,
+       "trend": 0.702
+      },
+      {
+       "circuit": "spielberg",
+       "gap": 0.828,
+       "hi": 1.145,
+       "lo": 0.478,
+       "measured": true,
+       "round": 11,
+       "trend": 0.697
+      },
+      {
+       "circuit": "spa-francorchamps",
+       "gap": 0.645,
+       "hi": 1.033,
+       "lo": 0.264,
+       "measured": true,
+       "round": 13,
+       "trend": 0.687
+      },
+      {
+       "circuit": "hungaroring",
+       "gap": 0.98,
+       "hi": 1.319,
+       "lo": 0.655,
+       "measured": true,
+       "round": 14,
+       "trend": 0.689
+      },
+      {
+       "circuit": "zandvoort",
+       "gap": 0.756,
+       "hi": 1.079,
+       "lo": 0.439,
+       "measured": true,
+       "round": 15,
+       "trend": 0.672
+      },
+      {
+       "circuit": "monza",
+       "gap": 0.669,
+       "hi": 0.996,
+       "lo": 0.334,
+       "measured": true,
+       "round": 16,
+       "trend": 0.643
+      },
+      {
+       "circuit": "baku",
+       "gap": 0.395,
+       "hi": 0.729,
+       "lo": 0.078,
+       "measured": true,
+       "round": 17,
+       "trend": 0.62
+      },
+      {
+       "circuit": "singapore",
+       "gap": 0.448,
+       "hi": 0.776,
+       "lo": 0.113,
+       "measured": true,
+       "round": 18,
+       "trend": 0.614
+      },
+      {
+       "circuit": "austin",
+       "gap": 0.48,
+       "hi": 0.803,
+       "lo": 0.166,
+       "measured": true,
+       "round": 19,
+       "trend": 0.61
+      },
+      {
+       "circuit": "mexico-city",
+       "gap": 0.61,
+       "hi": 0.945,
+       "lo": 0.291,
+       "measured": true,
+       "round": 20,
+       "trend": 0.601
+      },
+      {
+       "circuit": "interlagos",
+       "gap": 0.825,
+       "hi": 1.152,
+       "lo": 0.512,
+       "measured": true,
+       "round": 21,
+       "trend": 0.606
+      },
+      {
+       "circuit": "las-vegas",
+       "gap": 0.594,
+       "hi": 0.929,
+       "lo": 0.263,
+       "measured": true,
+       "round": 22,
+       "trend": 0.609
+      },
+      {
+       "circuit": "lusail",
+       "gap": 0.58,
+       "hi": 0.91,
+       "lo": 0.259,
+       "measured": true,
+       "round": 23,
+       "trend": 0.608
+      },
+      {
+       "circuit": "yas-marina-circuit",
+       "gap": 0.581,
+       "hi": 0.899,
+       "lo": 0.253,
+       "measured": true,
+       "round": 24,
+       "trend": 0.61
+      }
+     ],
+     "team": "Red Bull Racing"
+    },
+    {
+     "gap": 1.044,
+     "hi": 1.3,
+     "lo": 0.802,
+     "races": 21,
+     "rounds": [
+      {
+       "circuit": "shanghai",
+       "gap": 1.063,
+       "hi": 1.398,
+       "lo": 0.727,
+       "measured": true,
+       "round": 2,
+       "trend": 1.063
+      },
+      {
+       "circuit": "suzuka",
+       "gap": 1.004,
+       "hi": 1.331,
+       "lo": 0.659,
+       "measured": true,
+       "round": 3,
+       "trend": 1.061
+      },
+      {
+       "circuit": "sakhir",
+       "gap": 1.226,
+       "hi": 1.553,
+       "lo": 0.89,
+       "measured": true,
+       "round": 4,
+       "trend": 1.072
+      },
+      {
+       "circuit": "jeddah",
+       "gap": 1.02,
+       "hi": 1.341,
+       "lo": 0.682,
+       "measured": true,
+       "round": 5,
+       "trend": 1.069
+      },
+      {
+       "circuit": "miami",
+       "gap": 1.035,
+       "hi": 1.389,
+       "lo": 0.671,
+       "measured": true,
+       "round": 6,
+       "trend": 1.071
+      },
+      {
+       "circuit": "imola",
+       "gap": 0.934,
+       "hi": 1.256,
+       "lo": 0.595,
+       "measured": true,
+       "round": 7,
+       "trend": 1.075
+      },
+      {
+       "circuit": "monte-carlo",
+       "gap": 1.18,
+       "hi": 1.545,
+       "lo": 0.845,
+       "measured": true,
+       "round": 8,
+       "trend": 1.083
+      },
+      {
+       "circuit": "catalunya",
+       "gap": 1.247,
+       "hi": 1.563,
+       "lo": 0.903,
+       "measured": true,
+       "round": 9,
+       "trend": 1.08
+      },
+      {
+       "circuit": "montreal",
+       "gap": 1.04,
+       "hi": 1.363,
+       "lo": 0.714,
+       "measured": true,
+       "round": 10,
+       "trend": 1.071
+      },
+      {
+       "circuit": "spielberg",
+       "gap": 1.059,
+       "hi": 1.455,
+       "lo": 0.683,
+       "measured": false,
+       "round": 11,
+       "trend": 1.062
+      },
+      {
+       "circuit": "spa-francorchamps",
+       "gap": 1.144,
+       "hi": 1.523,
+       "lo": 0.764,
+       "measured": true,
+       "round": 13,
+       "trend": 1.058
+      },
+      {
+       "circuit": "hungaroring",
+       "gap": 1.245,
+       "hi": 1.575,
+       "lo": 0.918,
+       "measured": true,
+       "round": 14,
+       "trend": 1.049
+      },
+      {
+       "circuit": "zandvoort",
+       "gap": 0.974,
+       "hi": 1.305,
+       "lo": 0.653,
+       "measured": true,
+       "round": 15,
+       "trend": 1.025
+      },
+      {
+       "circuit": "monza",
+       "gap": 0.927,
+       "hi": 1.255,
+       "lo": 0.597,
+       "measured": true,
+       "round": 16,
+       "trend": 1.003
+      },
+      {
+       "circuit": "baku",
+       "gap": 0.785,
+       "hi": 1.117,
+       "lo": 0.461,
+       "measured": true,
+       "round": 17,
+       "trend": 0.99
+      },
+      {
+       "circuit": "singapore",
+       "gap": 1.148,
+       "hi": 1.493,
+       "lo": 0.808,
+       "measured": true,
+       "round": 18,
+       "trend": 0.986
+      },
+      {
+       "circuit": "austin",
+       "gap": 0.975,
+       "hi": 1.33,
+       "lo": 0.637,
+       "measured": true,
+       "round": 19,
+       "trend": 0.971
+      },
+      {
+       "circuit": "mexico-city",
+       "gap": 0.946,
+       "hi": 1.275,
+       "lo": 0.61,
+       "measured": true,
+       "round": 20,
+       "trend": 0.955
+      },
+      {
+       "circuit": "interlagos",
+       "gap": 1.046,
+       "hi": 1.375,
+       "lo": 0.707,
+       "measured": true,
+       "round": 21,
+       "trend": 0.952
+      },
+      {
+       "circuit": "las-vegas",
+       "gap": 0.776,
+       "hi": 1.112,
+       "lo": 0.444,
+       "measured": true,
+       "round": 22,
+       "trend": 0.941
+      },
+      {
+       "circuit": "lusail",
+       "gap": 0.805,
+       "hi": 1.126,
+       "lo": 0.471,
+       "measured": true,
+       "round": 23,
+       "trend": 0.95
+      },
+      {
+       "circuit": "yas-marina-circuit",
+       "gap": 1.044,
+       "hi": 1.369,
+       "lo": 0.715,
+       "measured": true,
+       "round": 24,
+       "trend": 0.953
+      }
+     ],
+     "team": "Williams"
+    },
+    {
+     "gap": 1.079,
+     "hi": 1.32,
+     "lo": 0.836,
+     "races": 22,
+     "rounds": [
+      {
+       "circuit": "shanghai",
+       "gap": 1.086,
+       "hi": 1.406,
+       "lo": 0.774,
+       "measured": true,
+       "round": 2,
+       "trend": 1.085
+      },
+      {
+       "circuit": "suzuka",
+       "gap": 1.032,
+       "hi": 1.338,
+       "lo": 0.709,
+       "measured": true,
+       "round": 3,
+       "trend": 1.087
+      },
+      {
+       "circuit": "sakhir",
+       "gap": 1.177,
+       "hi": 1.502,
+       "lo": 0.854,
+       "measured": true,
+       "round": 4,
+       "trend": 1.096
+      },
+      {
+       "circuit": "jeddah",
+       "gap": 1.062,
+       "hi": 1.376,
+       "lo": 0.732,
+       "measured": true,
+       "round": 5,
+       "trend": 1.105
+      },
+      {
+       "circuit": "miami",
+       "gap": 1.095,
+       "hi": 1.452,
+       "lo": 0.738,
+       "measured": true,
+       "round": 6,
+       "trend": 1.093
+      },
+      {
+       "circuit": "imola",
+       "gap": 1.118,
+       "hi": 1.441,
+       "lo": 0.799,
+       "measured": true,
+       "round": 7,
+       "trend": 1.101
+      },
+      {
+       "circuit": "monte-carlo",
+       "gap": 1.093,
+       "hi": 1.445,
+       "lo": 0.739,
+       "measured": true,
+       "round": 8,
+       "trend": 1.101
+      },
+      {
+       "circuit": "catalunya",
+       "gap": 1.067,
+       "hi": 1.384,
+       "lo": 0.751,
+       "measured": true,
+       "round": 9,
+       "trend": 1.097
+      },
+      {
+       "circuit": "montreal",
+       "gap": 1.362,
+       "hi": 1.673,
+       "lo": 1.006,
+       "measured": true,
+       "round": 10,
+       "trend": 1.085
+      },
+      {
+       "circuit": "spielberg",
+       "gap": 1.018,
+       "hi": 1.333,
+       "lo": 0.693,
+       "measured": true,
+       "round": 11,
+       "trend": 1.075
+      },
+      {
+       "circuit": "spa-francorchamps",
+       "gap": 1.151,
+       "hi": 1.53,
+       "lo": 0.765,
+       "measured": true,
+       "round": 13,
+       "trend": 1.058
+      },
+      {
+       "circuit": "hungaroring",
+       "gap": 0.951,
+       "hi": 1.281,
+       "lo": 0.626,
+       "measured": true,
+       "round": 14,
+       "trend": 1.044
+      },
+      {
+       "circuit": "zandvoort",
+       "gap": 0.798,
+       "hi": 1.13,
+       "lo": 0.482,
+       "measured": true,
+       "round": 15,
+       "trend": 1.029
+      },
+      {
+       "circuit": "monza",
+       "gap": 1.115,
+       "hi": 1.443,
+       "lo": 0.798,
+       "measured": true,
+       "round": 16,
+       "trend": 1.024
+      },
+      {
+       "circuit": "baku",
+       "gap": 0.75,
+       "hi": 1.068,
+       "lo": 0.41,
+       "measured": true,
+       "round": 17,
+       "trend": 1.007
+      },
+      {
+       "circuit": "singapore",
+       "gap": 1.169,
+       "hi": 1.506,
+       "lo": 0.836,
+       "measured": true,
+       "round": 18,
+       "trend": 1.017
+      },
+      {
+       "circuit": "austin",
+       "gap": 1.106,
+       "hi": 1.419,
+       "lo": 0.773,
+       "measured": true,
+       "round": 19,
+       "trend": 1.017
+      },
+      {
+       "circuit": "mexico-city",
+       "gap": 1.016,
+       "hi": 1.375,
+       "lo": 0.666,
+       "measured": true,
+       "round": 20,
+       "trend": 1.009
+      },
+      {
+       "circuit": "interlagos",
+       "gap": 0.951,
+       "hi": 1.278,
+       "lo": 0.627,
+       "measured": true,
+       "round": 21,
+       "trend": 1.011
+      },
+      {
+       "circuit": "las-vegas",
+       "gap": 0.974,
+       "hi": 1.299,
+       "lo": 0.638,
+       "measured": true,
+       "round": 22,
+       "trend": 1.017
+      },
+      {
+       "circuit": "lusail",
+       "gap": 0.989,
+       "hi": 1.316,
+       "lo": 0.659,
+       "measured": true,
+       "round": 23,
+       "trend": 1.033
+      },
+      {
+       "circuit": "yas-marina-circuit",
+       "gap": 1.179,
+       "hi": 1.516,
+       "lo": 0.851,
+       "measured": true,
+       "round": 24,
+       "trend": 1.035
+      }
+     ],
+     "team": "Racing Bulls"
+    },
+    {
+     "gap": 1.159,
+     "hi": 1.411,
+     "lo": 0.914,
+     "races": 22,
+     "rounds": [
+      {
+       "circuit": "shanghai",
+       "gap": 0.987,
+       "hi": 1.322,
+       "lo": 0.636,
+       "measured": true,
+       "round": 2,
+       "trend": 1.13
+      },
+      {
+       "circuit": "suzuka",
+       "gap": 1.221,
+       "hi": 1.549,
+       "lo": 0.881,
+       "measured": true,
+       "round": 3,
+       "trend": 1.143
+      },
+      {
+       "circuit": "sakhir",
+       "gap": 1.061,
+       "hi": 1.405,
+       "lo": 0.73,
+       "measured": true,
+       "round": 4,
+       "trend": 1.151
+      },
+      {
+       "circuit": "jeddah",
+       "gap": 1.341,
+       "hi": 1.673,
+       "lo": 1.009,
+       "measured": true,
+       "round": 5,
+       "trend": 1.167
+      },
+      {
+       "circuit": "miami",
+       "gap": 1.185,
+       "hi": 1.55,
+       "lo": 0.813,
+       "measured": true,
+       "round": 6,
+       "trend": 1.167
+      },
+      {
+       "circuit": "imola",
+       "gap": 1.056,
+       "hi": 1.386,
+       "lo": 0.715,
+       "measured": true,
+       "round": 7,
+       "trend": 1.172
+      },
+      {
+       "circuit": "monte-carlo",
+       "gap": 1.095,
+       "hi": 1.45,
+       "lo": 0.742,
+       "measured": true,
+       "round": 8,
+       "trend": 1.167
+      },
+      {
+       "circuit": "catalunya",
+       "gap": 1.353,
+       "hi": 1.686,
+       "lo": 1.032,
+       "measured": true,
+       "round": 9,
+       "trend": 1.18
+      },
+      {
+       "circuit": "montreal",
+       "gap": 1.183,
+       "hi": 1.518,
+       "lo": 0.851,
+       "measured": true,
+       "round": 10,
+       "trend": 1.17
+      },
+      {
+       "circuit": "spielberg",
+       "gap": 1.156,
+       "hi": 1.482,
+       "lo": 0.818,
+       "measured": true,
+       "round": 11,
+       "trend": 1.166
+      },
+      {
+       "circuit": "spa-francorchamps",
+       "gap": 1.125,
+       "hi": 1.53,
+       "lo": 0.735,
+       "measured": true,
+       "round": 13,
+       "trend": 1.163
+      },
+      {
+       "circuit": "hungaroring",
+       "gap": 1.268,
+       "hi": 1.604,
+       "lo": 0.943,
+       "measured": true,
+       "round": 14,
+       "trend": 1.158
+      },
+      {
+       "circuit": "zandvoort",
+       "gap": 1.143,
+       "hi": 1.484,
+       "lo": 0.809,
+       "measured": true,
+       "round": 15,
+       "trend": 1.151
+      },
+      {
+       "circuit": "monza",
+       "gap": 1.094,
+       "hi": 1.427,
+       "lo": 0.783,
+       "measured": true,
+       "round": 16,
+       "trend": 1.136
+      },
+      {
+       "circuit": "baku",
+       "gap": 1.28,
+       "hi": 1.628,
+       "lo": 0.958,
+       "measured": true,
+       "round": 17,
+       "trend": 1.128
+      },
+      {
+       "circuit": "singapore",
+       "gap": 1.251,
+       "hi": 1.587,
+       "lo": 0.898,
+       "measured": true,
+       "round": 18,
+       "trend": 1.126
+      },
+      {
+       "circuit": "austin",
+       "gap": 1.098,
+       "hi": 1.41,
+       "lo": 0.752,
+       "measured": true,
+       "round": 19,
+       "trend": 1.104
+      },
+      {
+       "circuit": "mexico-city",
+       "gap": 0.878,
+       "hi": 1.228,
+       "lo": 0.549,
+       "measured": true,
+       "round": 20,
+       "trend": 1.093
+      },
+      {
+       "circuit": "interlagos",
+       "gap": 0.934,
+       "hi": 1.247,
+       "lo": 0.604,
+       "measured": true,
+       "round": 21,
+       "trend": 1.088
+      },
+      {
+       "circuit": "las-vegas",
+       "gap": 1.062,
+       "hi": 1.385,
+       "lo": 0.71,
+       "measured": true,
+       "round": 22,
+       "trend": 1.094
+      },
+      {
+       "circuit": "lusail",
+       "gap": 1.249,
+       "hi": 1.592,
+       "lo": 0.902,
+       "measured": true,
+       "round": 23,
+       "trend": 1.1
+      },
+      {
+       "circuit": "yas-marina-circuit",
+       "gap": 1.056,
+       "hi": 1.394,
+       "lo": 0.714,
+       "measured": true,
+       "round": 24,
+       "trend": 1.102
+      }
+     ],
+     "team": "Haas F1 Team"
+    },
+    {
+     "gap": 1.219,
+     "hi": 1.472,
+     "lo": 0.986,
+     "races": 22,
+     "rounds": [
+      {
+       "circuit": "shanghai",
+       "gap": 1.193,
+       "hi": 1.551,
+       "lo": 0.838,
+       "measured": true,
+       "round": 2,
+       "trend": 1.262
+      },
+      {
+       "circuit": "suzuka",
+       "gap": 1.268,
+       "hi": 1.609,
+       "lo": 0.955,
+       "measured": true,
+       "round": 3,
+       "trend": 1.269
+      },
+      {
+       "circuit": "sakhir",
+       "gap": 1.505,
+       "hi": 1.844,
+       "lo": 1.179,
+       "measured": true,
+       "round": 4,
+       "trend": 1.28
+      },
+      {
+       "circuit": "jeddah",
+       "gap": 1.331,
+       "hi": 1.659,
+       "lo": 0.998,
+       "measured": true,
+       "round": 5,
+       "trend": 1.277
+      },
+      {
+       "circuit": "miami",
+       "gap": 1.393,
+       "hi": 1.767,
+       "lo": 1.039,
+       "measured": true,
+       "round": 6,
+       "trend": 1.273
+      },
+      {
+       "circuit": "imola",
+       "gap": 1.255,
+       "hi": 1.601,
+       "lo": 0.938,
+       "measured": true,
+       "round": 7,
+       "trend": 1.263
+      },
+      {
+       "circuit": "monte-carlo",
+       "gap": 1.315,
+       "hi": 1.673,
+       "lo": 0.976,
+       "measured": true,
+       "round": 8,
+       "trend": 1.261
+      },
+      {
+       "circuit": "catalunya",
+       "gap": 1.241,
+       "hi": 1.59,
+       "lo": 0.895,
+       "measured": true,
+       "round": 9,
+       "trend": 1.243
+      },
+      {
+       "circuit": "montreal",
+       "gap": 1.185,
+       "hi": 1.515,
+       "lo": 0.857,
+       "measured": true,
+       "round": 10,
+       "trend": 1.222
+      },
+      {
+       "circuit": "spielberg",
+       "gap": 1.114,
+       "hi": 1.45,
+       "lo": 0.786,
+       "measured": true,
+       "round": 11,
+       "trend": 1.201
+      },
+      {
+       "circuit": "spa-francorchamps",
+       "gap": 1.137,
+       "hi": 1.541,
+       "lo": 0.755,
+       "measured": true,
+       "round": 13,
+       "trend": 1.188
+      },
+      {
+       "circuit": "hungaroring",
+       "gap": 0.868,
+       "hi": 1.192,
+       "lo": 0.537,
+       "measured": true,
+       "round": 14,
+       "trend": 1.181
+      },
+      {
+       "circuit": "zandvoort",
+       "gap": 1.169,
+       "hi": 1.501,
+       "lo": 0.855,
+       "measured": true,
+       "round": 15,
+       "trend": 1.175
+      },
+      {
+       "circuit": "monza",
+       "gap": 1.133,
+       "hi": 1.463,
+       "lo": 0.826,
+       "measured": true,
+       "round": 16,
+       "trend": 1.166
+      },
+      {
+       "circuit": "baku",
+       "gap": 1.332,
+       "hi": 1.677,
+       "lo": 1.008,
+       "measured": true,
+       "round": 17,
+       "trend": 1.161
+      },
+      {
+       "circuit": "singapore",
+       "gap": 1.219,
+       "hi": 1.557,
+       "lo": 0.901,
+       "measured": true,
+       "round": 18,
+       "trend": 1.162
+      },
+      {
+       "circuit": "austin",
+       "gap": 1.114,
+       "hi": 1.447,
+       "lo": 0.809,
+       "measured": true,
+       "round": 19,
+       "trend": 1.154
+      },
+      {
+       "circuit": "mexico-city",
+       "gap": 1.078,
+       "hi": 1.416,
+       "lo": 0.743,
+       "measured": true,
+       "round": 20,
+       "trend": 1.146
+      },
+      {
+       "circuit": "interlagos",
+       "gap": 1.148,
+       "hi": 1.492,
+       "lo": 0.829,
+       "measured": true,
+       "round": 21,
+       "trend": 1.146
+      },
+      {
+       "circuit": "las-vegas",
+       "gap": 1.323,
+       "hi": 1.676,
+       "lo": 0.979,
+       "measured": true,
+       "round": 22,
+       "trend": 1.148
+      },
+      {
+       "circuit": "lusail",
+       "gap": 1.053,
+       "hi": 1.388,
+       "lo": 0.715,
+       "measured": true,
+       "round": 23,
+       "trend": 1.147
+      },
+      {
+       "circuit": "yas-marina-circuit",
+       "gap": 1.02,
+       "hi": 1.341,
+       "lo": 0.691,
+       "measured": true,
+       "round": 24,
+       "trend": 1.144
+      }
+     ],
+     "team": "Aston Martin"
+    },
+    {
+     "gap": 1.291,
+     "hi": 1.539,
+     "lo": 1.056,
+     "races": 22,
+     "rounds": [
+      {
+       "circuit": "shanghai",
+       "gap": 1.519,
+       "hi": 1.842,
+       "lo": 1.194,
+       "measured": true,
+       "round": 2,
+       "trend": 1.393
+      },
+      {
+       "circuit": "suzuka",
+       "gap": 1.455,
+       "hi": 1.782,
+       "lo": 1.134,
+       "measured": true,
+       "round": 3,
+       "trend": 1.387
+      },
+      {
+       "circuit": "sakhir",
+       "gap": 1.473,
+       "hi": 1.801,
+       "lo": 1.145,
+       "measured": true,
+       "round": 4,
+       "trend": 1.39
+      },
+      {
+       "circuit": "jeddah",
+       "gap": 1.66,
+       "hi": 2.0,
+       "lo": 1.34,
+       "measured": true,
+       "round": 5,
+       "trend": 1.385
+      },
+      {
+       "circuit": "miami",
+       "gap": 1.313,
+       "hi": 1.666,
+       "lo": 0.954,
+       "measured": true,
+       "round": 6,
+       "trend": 1.368
+      },
+      {
+       "circuit": "imola",
+       "gap": 1.4,
+       "hi": 1.73,
+       "lo": 1.088,
+       "measured": true,
+       "round": 7,
+       "trend": 1.353
+      },
+      {
+       "circuit": "monte-carlo",
+       "gap": 1.349,
+       "hi": 1.704,
+       "lo": 1.005,
+       "measured": true,
+       "round": 8,
+       "trend": 1.343
+      },
+      {
+       "circuit": "catalunya",
+       "gap": 1.282,
+       "hi": 1.597,
+       "lo": 0.967,
+       "measured": true,
+       "round": 9,
+       "trend": 1.316
+      },
+      {
+       "circuit": "montreal",
+       "gap": 1.289,
+       "hi": 1.614,
+       "lo": 0.957,
+       "measured": true,
+       "round": 10,
+       "trend": 1.295
+      },
+      {
+       "circuit": "spielberg",
+       "gap": 1.16,
+       "hi": 1.492,
+       "lo": 0.844,
+       "measured": true,
+       "round": 11,
+       "trend": 1.273
+      },
+      {
+       "circuit": "spa-francorchamps",
+       "gap": 1.215,
+       "hi": 1.588,
+       "lo": 0.85,
+       "measured": true,
+       "round": 13,
+       "trend": 1.259
+      },
+      {
+       "circuit": "hungaroring",
+       "gap": 1.047,
+       "hi": 1.378,
+       "lo": 0.711,
+       "measured": true,
+       "round": 14,
+       "trend": 1.249
+      },
+      {
+       "circuit": "zandvoort",
+       "gap": 1.494,
+       "hi": 1.849,
+       "lo": 1.193,
+       "measured": true,
+       "round": 15,
+       "trend": 1.241
+      },
+      {
+       "circuit": "monza",
+       "gap": 1.094,
+       "hi": 1.425,
+       "lo": 0.76,
+       "measured": true,
+       "round": 16,
+       "trend": 1.219
+      },
+      {
+       "circuit": "baku",
+       "gap": 1.25,
+       "hi": 1.583,
+       "lo": 0.929,
+       "measured": true,
+       "round": 17,
+       "trend": 1.211
+      },
+      {
+       "circuit": "singapore",
+       "gap": 1.277,
+       "hi": 1.605,
+       "lo": 0.952,
+       "measured": true,
+       "round": 18,
+       "trend": 1.2
+      },
+      {
+       "circuit": "austin",
+       "gap": 1.182,
+       "hi": 1.5,
+       "lo": 0.874,
+       "measured": true,
+       "round": 19,
+       "trend": 1.183
+      },
+      {
+       "circuit": "mexico-city",
+       "gap": 1.206,
+       "hi": 1.542,
+       "lo": 0.867,
+       "measured": true,
+       "round": 20,
+       "trend": 1.167
+      },
+      {
+       "circuit": "interlagos",
+       "gap": 1.005,
+       "hi": 1.355,
+       "lo": 0.66,
+       "measured": true,
+       "round": 21,
+       "trend": 1.149
+      },
+      {
+       "circuit": "las-vegas",
+       "gap": 1.028,
+       "hi": 1.37,
+       "lo": 0.681,
+       "measured": true,
+       "round": 22,
+       "trend": 1.15
+      },
+      {
+       "circuit": "lusail",
+       "gap": 1.208,
+       "hi": 1.566,
+       "lo": 0.877,
+       "measured": true,
+       "round": 23,
+       "trend": 1.156
+      },
+      {
+       "circuit": "yas-marina-circuit",
+       "gap": 1.097,
+       "hi": 1.427,
+       "lo": 0.768,
+       "measured": true,
+       "round": 24,
+       "trend": 1.153
+      }
+     ],
+     "team": "Kick Sauber"
+    },
+    {
+     "gap": 1.511,
+     "hi": 1.751,
+     "lo": 1.292,
+     "races": 22,
+     "rounds": [
+      {
+       "circuit": "shanghai",
+       "gap": 1.311,
+       "hi": 1.638,
+       "lo": 0.981,
+       "measured": true,
+       "round": 2,
+       "trend": 1.385
+      },
+      {
+       "circuit": "suzuka",
+       "gap": 1.345,
+       "hi": 1.665,
+       "lo": 1.028,
+       "measured": true,
+       "round": 3,
+       "trend": 1.388
+      },
+      {
+       "circuit": "sakhir",
+       "gap": 1.055,
+       "hi": 1.386,
+       "lo": 0.757,
+       "measured": true,
+       "round": 4,
+       "trend": 1.401
+      },
+      {
+       "circuit": "jeddah",
+       "gap": 1.58,
+       "hi": 1.915,
+       "lo": 1.257,
+       "measured": true,
+       "round": 5,
+       "trend": 1.424
+      },
+      {
+       "circuit": "miami",
+       "gap": 1.377,
+       "hi": 1.731,
+       "lo": 1.026,
+       "measured": true,
+       "round": 6,
+       "trend": 1.436
+      },
+      {
+       "circuit": "imola",
+       "gap": 1.449,
+       "hi": 1.764,
+       "lo": 1.126,
+       "measured": true,
+       "round": 7,
+       "trend": 1.454
+      },
+      {
+       "circuit": "monte-carlo",
+       "gap": 1.526,
+       "hi": 1.877,
+       "lo": 1.186,
+       "measured": true,
+       "round": 8,
+       "trend": 1.48
+      },
+      {
+       "circuit": "catalunya",
+       "gap": 1.645,
+       "hi": 1.982,
+       "lo": 1.318,
+       "measured": true,
+       "round": 9,
+       "trend": 1.497
+      },
+      {
+       "circuit": "montreal",
+       "gap": 1.484,
+       "hi": 1.795,
+       "lo": 1.158,
+       "measured": true,
+       "round": 10,
+       "trend": 1.501
+      },
+      {
+       "circuit": "spielberg",
+       "gap": 1.455,
+       "hi": 1.789,
+       "lo": 1.141,
+       "measured": true,
+       "round": 11,
+       "trend": 1.498
+      },
+      {
+       "circuit": "spa-francorchamps",
+       "gap": 1.474,
+       "hi": 1.826,
+       "lo": 1.084,
+       "measured": true,
+       "round": 13,
+       "trend": 1.507
+      },
+      {
+       "circuit": "hungaroring",
+       "gap": 1.493,
+       "hi": 1.817,
+       "lo": 1.188,
+       "measured": true,
+       "round": 14,
+       "trend": 1.514
+      },
+      {
+       "circuit": "zandvoort",
+       "gap": 1.58,
+       "hi": 1.888,
+       "lo": 1.268,
+       "measured": true,
+       "round": 15,
+       "trend": 1.527
+      },
+      {
+       "circuit": "monza",
+       "gap": 1.501,
+       "hi": 1.833,
+       "lo": 1.197,
+       "measured": true,
+       "round": 16,
+       "trend": 1.532
+      },
+      {
+       "circuit": "baku",
+       "gap": 1.781,
+       "hi": 2.124,
+       "lo": 1.462,
+       "measured": true,
+       "round": 17,
+       "trend": 1.536
+      },
+      {
+       "circuit": "singapore",
+       "gap": 1.67,
+       "hi": 2.015,
+       "lo": 1.336,
+       "measured": true,
+       "round": 18,
+       "trend": 1.537
+      },
+      {
+       "circuit": "austin",
+       "gap": 1.633,
+       "hi": 1.969,
+       "lo": 1.338,
+       "measured": true,
+       "round": 19,
+       "trend": 1.53
+      },
+      {
+       "circuit": "mexico-city",
+       "gap": 1.608,
+       "hi": 1.935,
+       "lo": 1.29,
+       "measured": true,
+       "round": 20,
+       "trend": 1.523
+      },
+      {
+       "circuit": "interlagos",
+       "gap": 1.324,
+       "hi": 1.654,
+       "lo": 1.001,
+       "measured": true,
+       "round": 21,
+       "trend": 1.51
+      },
+      {
+       "circuit": "las-vegas",
+       "gap": 1.621,
+       "hi": 1.961,
+       "lo": 1.294,
+       "measured": true,
+       "round": 22,
+       "trend": 1.514
+      },
+      {
+       "circuit": "lusail",
+       "gap": 1.488,
+       "hi": 1.816,
+       "lo": 1.172,
+       "measured": true,
+       "round": 23,
+       "trend": 1.519
+      },
+      {
+       "circuit": "yas-marina-circuit",
+       "gap": 1.392,
+       "hi": 1.726,
+       "lo": 1.071,
+       "measured": true,
+       "round": 24,
+       "trend": 1.517
+      }
+     ],
+     "team": "Alpine"
+    }
+   ]
+  },
+  "2026": {
+   "drivers": [
+    {
+     "driver": "ALB",
+     "gap": 0.102,
+     "hi": 0.289,
+     "lo": -0.096,
+     "races": 18,
+     "team": "Williams"
+    },
+    {
+     "driver": "ALO",
+     "gap": -0.065,
+     "hi": 0.133,
+     "lo": -0.27,
+     "races": 20,
+     "team": "Aston Martin"
+    },
+    {
+     "driver": "ANT",
+     "gap": -0.151,
+     "hi": 0.047,
+     "lo": -0.342,
+     "races": 21,
+     "team": "Mercedes"
+    },
+    {
+     "driver": "BEA",
+     "gap": -0.113,
+     "hi": 0.059,
+     "lo": -0.299,
+     "races": 20,
+     "team": "Haas F1 Team"
+    },
+    {
+     "driver": "BOR",
+     "gap": -0.004,
+     "hi": 0.189,
+     "lo": -0.205,
+     "races": 19,
+     "team": "Audi"
+    },
+    {
+     "driver": "BOT",
+     "gap": 0.334,
+     "hi": 0.534,
+     "lo": 0.136,
+     "races": 18,
+     "team": "Cadillac"
+    },
+    {
+     "driver": "CAM",
+     "gap": 0.144,
+     "hi": 0.367,
+     "lo": -0.087,
+     "races": 2,
+     "team": "Haas F1 Team"
+    },
+    {
+     "driver": "COL",
+     "gap": 0.133,
+     "hi": 0.329,
+     "lo": -0.064,
+     "races": 21,
+     "team": "Alpine"
+    },
+    {
+     "driver": "GAS",
+     "gap": -0.13,
+     "hi": 0.066,
+     "lo": -0.33,
+     "races": 20,
+     "team": "Alpine"
+    },
+    {
+     "driver": "HAD",
+     "gap": 0.139,
+     "hi": 0.336,
+     "lo": -0.039,
+     "races": 16,
+     "team": "Red Bull Racing"
+    },
+    {
+     "driver": "HAM",
+     "gap": 0.015,
+     "hi": 0.201,
+     "lo": -0.184,
+     "races": 20,
+     "team": "Ferrari"
+    },
+    {
+     "driver": "HIR",
+     "gap": 0.05,
+     "hi": 0.281,
+     "lo": -0.182,
+     "races": 1,
+     "team": "Haas F1 Team"
+    },
+    {
+     "driver": "HUL",
+     "gap": 0.009,
+     "hi": 0.204,
+     "lo": -0.187,
+     "races": 19,
+     "team": "Audi"
+    },
+    {
+     "driver": "LAW",
+     "gap": -0.07,
+     "hi": 0.116,
+     "lo": -0.255,
+     "races": 17,
+     "team": "Racing Bulls"
+    },
+    {
+     "driver": "LAW",
+     "gap": 0.152,
+     "hi": 0.37,
+     "lo": -0.077,
+     "races": 3,
+     "team": "Red Bull Racing"
+    },
+    {
+     "driver": "LEC",
+     "gap": -0.06,
+     "hi": 0.129,
+     "lo": -0.262,
+     "races": 20,
+     "team": "Ferrari"
+    },
+    {
+     "driver": "LIN",
+     "gap": -0.007,
+     "hi": 0.172,
+     "lo": -0.193,
+     "races": 19,
+     "team": "Racing Bulls"
+    },
+    {
+     "driver": "NOR",
+     "gap": -0.098,
+     "hi": 0.087,
+     "lo": -0.292,
+     "races": 20,
+     "team": "McLaren"
+    },
+    {
+     "driver": "OCO",
+     "gap": -0.061,
+     "hi": 0.107,
+     "lo": -0.249,
+     "races": 18,
+     "team": "Haas F1 Team"
+    },
+    {
+     "driver": "PER",
+     "gap": -0.247,
+     "hi": -0.061,
+     "lo": -0.444,
+     "races": 19,
+     "team": "Cadillac"
+    },
+    {
+     "driver": "PIA",
+     "gap": 0.051,
+     "hi": 0.252,
+     "lo": -0.133,
+     "races": 18,
+     "team": "McLaren"
+    },
+    {
+     "driver": "RUS",
+     "gap": 0.08,
+     "hi": 0.271,
+     "lo": -0.109,
+     "races": 20,
+     "team": "Mercedes"
+    },
+    {
+     "driver": "SAI",
+     "gap": -0.067,
+     "hi": 0.118,
+     "lo": -0.262,
+     "races": 21,
+     "team": "Williams"
+    },
+    {
+     "driver": "STR",
+     "gap": 0.138,
+     "hi": 0.334,
+     "lo": -0.054,
+     "races": 17,
+     "team": "Aston Martin"
+    },
+    {
+     "driver": "TSU",
+     "gap": 0.089,
+     "hi": 0.296,
+     "lo": -0.124,
+     "races": 3,
+     "team": "Racing Bulls"
+    },
+    {
+     "driver": "VER",
+     "gap": -0.322,
+     "hi": -0.141,
+     "lo": -0.509,
+     "races": 19,
+     "team": "Red Bull Racing"
+    }
+   ],
+   "era": "2026",
+   "rounds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    21,
+    22
+   ],
+   "spreads": {
+    "driver": 0.2,
+    "race_noise": 0.3,
+    "team_drift": 0.08,
+    "team_race": 0.3
+   },
+   "teammates": [
+    {
+     "driver": "GAS",
+     "faster_in": 14,
+     "gap": -0.26,
+     "hi": -0.118,
+     "lo": -0.41,
+     "races": 20,
+     "team": "Alpine",
+     "teammate": "COL"
+    },
+    {
+     "driver": "ALO",
+     "faster_in": 12,
+     "gap": -0.209,
+     "hi": -0.043,
+     "lo": -0.36,
+     "races": 17,
+     "team": "Aston Martin",
+     "teammate": "STR"
+    },
+    {
+     "driver": "BOR",
+     "faster_in": 8,
+     "gap": -0.012,
+     "hi": 0.139,
+     "lo": -0.164,
+     "races": 17,
+     "team": "Audi",
+     "teammate": "HUL"
+    },
+    {
+     "driver": "PER",
+     "faster_in": 15,
+     "gap": -0.581,
+     "hi": -0.435,
+     "lo": -0.742,
+     "races": 17,
+     "team": "Cadillac",
+     "teammate": "BOT"
+    },
+    {
+     "driver": "LEC",
+     "faster_in": 9,
+     "gap": -0.076,
+     "hi": 0.069,
+     "lo": -0.217,
+     "races": 19,
+     "team": "Ferrari",
+     "teammate": "HAM"
+    },
+    {
+     "driver": "BEA",
+     "faster_in": 9,
+     "gap": -0.052,
+     "hi": 0.105,
+     "lo": -0.211,
+     "races": 17,
+     "team": "Haas F1 Team",
+     "teammate": "OCO"
+    },
+    {
+     "driver": "NOR",
+     "faster_in": 10,
+     "gap": -0.154,
+     "hi": 0.007,
+     "lo": -0.303,
+     "races": 18,
+     "team": "McLaren",
+     "teammate": "PIA"
+    },
+    {
+     "driver": "ANT",
+     "faster_in": 14,
+     "gap": -0.227,
+     "hi": -0.08,
+     "lo": -0.371,
+     "races": 20,
+     "team": "Mercedes",
+     "teammate": "RUS"
+    },
+    {
+     "driver": "LAW",
+     "faster_in": 10,
+     "gap": -0.059,
+     "hi": 0.097,
+     "lo": -0.217,
+     "races": 15,
+     "team": "Racing Bulls",
+     "teammate": "LIN"
+    },
+    {
+     "driver": "LIN",
+     "faster_in": 2,
+     "gap": -0.097,
+     "hi": 0.149,
+     "lo": -0.334,
+     "races": 3,
+     "team": "Racing Bulls",
+     "teammate": "TSU"
+    },
+    {
+     "driver": "VER",
+     "faster_in": 14,
+     "gap": -0.472,
+     "hi": -0.312,
+     "lo": -0.627,
+     "races": 15,
+     "team": "Red Bull Racing",
+     "teammate": "HAD"
+    },
+    {
+     "driver": "SAI",
+     "faster_in": 15,
+     "gap": -0.167,
+     "hi": -0.018,
+     "lo": -0.314,
+     "races": 18,
+     "team": "Williams",
+     "teammate": "ALB"
+    }
+   ],
+   "teams": [
+    {
+     "gap": 0.118,
+     "hi": 0.268,
+     "lo": 0.037,
+     "races": 21,
+     "rounds": [
+      {
+       "circuit": "melbourne",
+       "gap": -0.26,
+       "hi": 0.061,
+       "lo": -0.57,
+       "measured": true,
+       "round": 1,
+       "trend": 0.0
+      },
+      {
+       "circuit": "shanghai",
+       "gap": -0.033,
+       "hi": 0.268,
+       "lo": -0.327,
+       "measured": true,
+       "round": 2,
+       "trend": 0.0
+      },
+      {
+       "circuit": "suzuka",
+       "gap": 0.046,
+       "hi": 0.341,
+       "lo": -0.236,
+       "measured": true,
+       "round": 3,
+       "trend": 0.0
+      },
+      {
+       "circuit": "miami",
+       "gap": 0.059,
+       "hi": 0.356,
+       "lo": -0.225,
+       "measured": true,
+       "round": 4,
+       "trend": 0.0
+      },
+      {
+       "circuit": "montreal",
+       "gap": 0.005,
+       "hi": 0.308,
+       "lo": -0.302,
+       "measured": true,
+       "round": 5,
+       "trend": 0.0
+      },
+      {
+       "circuit": "monte-carlo",
+       "gap": 0.221,
+       "hi": 0.525,
+       "lo": -0.08,
+       "measured": true,
+       "round": 6,
+       "trend": 0.0
+      },
+      {
+       "circuit": "catalunya",
+       "gap": -0.158,
+       "hi": 0.148,
+       "lo": -0.453,
+       "measured": true,
+       "round": 7,
+       "trend": 0.0
+      },
+      {
+       "circuit": "spielberg",
+       "gap": 0.055,
+       "hi": 0.367,
+       "lo": -0.23,
+       "measured": true,
+       "round": 8,
+       "trend": 0.0
+      },
+      {
+       "circuit": "silverstone",
+       "gap": -0.064,
+       "hi": 0.231,
+       "lo": -0.362,
+       "measured": true,
+       "round": 9,
+       "trend": 0.0
+      },
+      {
+       "circuit": "spa-francorchamps",
+       "gap": -0.027,
+       "hi": 0.296,
+       "lo": -0.371,
+       "measured": true,
+       "round": 10,
+       "trend": 0.0
+      },
+      {
+       "circuit": "hungaroring",
+       "gap": 0.158,
+       "hi": 0.513,
+       "lo": -0.157,
+       "measured": true,
+       "round": 11,
+       "trend": 0.0
+      },
+      {
+       "circuit": "zandvoort",
+       "gap": 0.058,
+       "hi": 0.373,
+       "lo": -0.238,
+       "measured": true,
+       "round": 12,
+       "trend": 0.0
+      },
+      {
+       "circuit": "monza",
+       "gap": 0.162,
+       "hi": 0.462,
+       "lo": -0.13,
+       "measured": true,
+       "round": 13,
+       "trend": 0.0
+      },
+      {
+       "circuit": "madring",
+       "gap": -0.195,
+       "hi": 0.139,
+       "lo": -0.502,
+       "measured": true,
+       "round": 14,
+       "trend": 0.0
+      },
+      {
+       "circuit": "baku",
+       "gap": 0.068,
+       "hi": 0.379,
+       "lo": -0.232,
+       "measured": true,
+       "round": 15,
+       "trend": 0.0
+      },
+      {
+       "circuit": "kuala-lumpur",
+       "gap": 0.046,
+       "hi": 0.462,
+       "lo": -0.34,
+       "measured": true,
+       "round": 16,
+       "trend": 0.0
+      },
+      {
+       "circuit": "singapore",
+       "gap": 0.336,
+       "hi": 0.674,
+       "lo": 0.038,
+       "measured": true,
+       "round": 17,
+       "trend": 0.001
+      },
+      {
+       "circuit": "austin",
+       "gap": 0.172,
+       "hi": 0.491,
+       "lo": -0.136,
+       "measured": true,
+       "round": 18,
+       "trend": 0.001
+      },
+      {
+       "circuit": "mexico-city",
+       "gap": 0.173,
+       "hi": 0.478,
+       "lo": -0.146,
+       "measured": true,
+       "round": 19,
+       "trend": 0.001
+      },
+      {
+       "circuit": "las-vegas",
+       "gap": 0.47,
+       "hi": 0.801,
+       "lo": 0.175,
+       "measured": true,
+       "round": 21,
+       "trend": 0.003
+      },
+      {
+       "circuit": "lusail",
+       "gap": -0.139,
+       "hi": 0.18,
+       "lo": -0.432,
+       "measured": true,
+       "round": 22,
+       "trend": 0.0
+      }
+     ],
+     "team": "Mercedes"
+    },
+    {
+     "gap": 0.279,
+     "hi": 0.494,
+     "lo": 0.127,
+     "races": 21,
+     "rounds": [
+      {
+       "circuit": "melbourne",
+       "gap": 0.116,
+       "hi": 0.56,
+       "lo": -0.249,
+       "measured": true,
+       "round": 1,
+       "trend": 0.298
+      },
+      {
+       "circuit": "shanghai",
+       "gap": 0.437,
+       "hi": 0.829,
+       "lo": 0.061,
+       "measured": true,
+       "round": 2,
+       "trend": 0.3
+      },
+      {
+       "circuit": "suzuka",
+       "gap": 0.344,
+       "hi": 0.73,
+       "lo": -0.012,
+       "measured": true,
+       "round": 3,
+       "trend": 0.286
+      },
+      {
+       "circuit": "miami",
+       "gap": 0.382,
+       "hi": 0.758,
+       "lo": 0.021,
+       "measured": true,
+       "round": 4,
+       "trend": 0.264
+      },
+      {
+       "circuit": "montreal",
+       "gap": 0.352,
+       "hi": 0.751,
+       "lo": 0.018,
+       "measured": true,
+       "round": 5,
+       "trend": 0.241
+      },
+      {
+       "circuit": "monte-carlo",
+       "gap": 0.134,
+       "hi": 0.534,
+       "lo": -0.213,
+       "measured": true,
+       "round": 6,
+       "trend": 0.202
+      },
+      {
+       "circuit": "catalunya",
+       "gap": -0.066,
+       "hi": 0.338,
+       "lo": -0.415,
+       "measured": true,
+       "round": 7,
+       "trend": 0.184
+      },
+      {
+       "circuit": "spielberg",
+       "gap": 0.321,
+       "hi": 0.693,
+       "lo": 0.013,
+       "measured": true,
+       "round": 8,
+       "trend": 0.177
+      },
+      {
+       "circuit": "silverstone",
+       "gap": 0.031,
+       "hi": 0.391,
+       "lo": -0.326,
+       "measured": true,
+       "round": 9,
+       "trend": 0.167
+      },
+      {
+       "circuit": "spa-francorchamps",
+       "gap": 0.055,
+       "hi": 0.427,
+       "lo": -0.277,
+       "measured": true,
+       "round": 10,
+       "trend": 0.152
+      },
+      {
+       "circuit": "hungaroring",
+       "gap": 0.087,
+       "hi": 0.465,
+       "lo": -0.281,
+       "measured": true,
+       "round": 11,
+       "trend": 0.161
+      },
+      {
+       "circuit": "zandvoort",
+       "gap": 0.108,
+       "hi": 0.488,
+       "lo": -0.213,
+       "measured": true,
+       "round": 12,
+       "trend": 0.162
+      },
+      {
+       "circuit": "monza",
+       "gap": 0.402,
+       "hi": 0.82,
+       "lo": 0.046,
+       "measured": true,
+       "round": 13,
+       "trend": 0.169
+      },
+      {
+       "circuit": "madring",
+       "gap": 0.059,
+       "hi": 0.479,
+       "lo": -0.313,
+       "measured": true,
+       "round": 14,
+       "trend": 0.159
+      },
+      {
+       "circuit": "baku",
+       "gap": 0.465,
+       "hi": 0.816,
+       "lo": 0.147,
+       "measured": true,
+       "round": 15,
+       "trend": 0.151
+      },
+      {
+       "circuit": "kuala-lumpur",
+       "gap": 0.13,
+       "hi": 0.61,
+       "lo": -0.277,
+       "measured": true,
+       "round": 16,
+       "trend": 0.13
+      },
+      {
+       "circuit": "singapore",
+       "gap": 0.159,
+       "hi": 0.518,
+       "lo": -0.172,
+       "measured": true,
+       "round": 17,
+       "trend": 0.112
+      },
+      {
+       "circuit": "austin",
+       "gap": -0.096,
+       "hi": 0.246,
+       "lo": -0.402,
+       "measured": true,
+       "round": 18,
+       "trend": 0.106
+      },
+      {
+       "circuit": "mexico-city",
+       "gap": 0.18,
+       "hi": 0.553,
+       "lo": -0.146,
+       "measured": true,
+       "round": 19,
+       "trend": 0.112
+      },
+      {
+       "circuit": "las-vegas",
+       "gap": 0.5,
+       "hi": 0.877,
+       "lo": 0.176,
+       "measured": true,
+       "round": 21,
+       "trend": 0.138
+      },
+      {
+       "circuit": "lusail",
+       "gap": 0.211,
+       "hi": 0.592,
+       "lo": -0.127,
+       "measured": true,
+       "round": 22,
+       "trend": 0.153
+      }
+     ],
+     "team": "Ferrari"
+    },
+    {
+     "gap": 0.444,
+     "hi": 0.668,
+     "lo": 0.238,
+     "races": 20,
+     "rounds": [
+      {
+       "circuit": "melbourne",
+       "gap": 0.486,
+       "hi": 0.94,
+       "lo": 0.039,
+       "measured": true,
+       "round": 1,
+       "trend": 0.488
+      },
+      {
+       "circuit": "shanghai",
+       "gap": 0.465,
+       "hi": 0.997,
+       "lo": -0.048,
+       "measured": false,
+       "round": 2,
+       "trend": 0.464
+      },
+      {
+       "circuit": "suzuka",
+       "gap": 0.298,
+       "hi": 0.736,
+       "lo": -0.062,
+       "measured": true,
+       "round": 3,
+       "trend": 0.442
+      },
+      {
+       "circuit": "miami",
+       "gap": 0.211,
+       "hi": 0.603,
+       "lo": -0.169,
+       "measured": true,
+       "round": 4,
+       "trend": 0.427
+      },
+      {
+       "circuit": "montreal",
+       "gap": 0.581,
+       "hi": 1.038,
+       "lo": 0.151,
+       "measured": true,
+       "round": 5,
+       "trend": 0.439
+      },
+      {
+       "circuit": "monte-carlo",
+       "gap": 0.864,
+       "hi": 1.262,
+       "lo": 0.47,
+       "measured": true,
+       "round": 6,
+       "trend": 0.436
+      },
+      {
+       "circuit": "catalunya",
+       "gap": 0.149,
+       "hi": 0.561,
+       "lo": -0.235,
+       "measured": true,
+       "round": 7,
+       "trend": 0.418
+      },
+      {
+       "circuit": "spielberg",
+       "gap": 0.41,
+       "hi": 0.782,
+       "lo": 0.02,
+       "measured": true,
+       "round": 8,
+       "trend": 0.405
+      },
+      {
+       "circuit": "silverstone",
+       "gap": 0.45,
+       "hi": 0.845,
+       "lo": 0.07,
+       "measured": true,
+       "round": 9,
+       "trend": 0.39
+      },
+      {
+       "circuit": "spa-francorchamps",
+       "gap": 0.256,
+       "hi": 0.661,
+       "lo": -0.115,
+       "measured": true,
+       "round": 10,
+       "trend": 0.371
+      },
+      {
+       "circuit": "hungaroring",
+       "gap": 0.177,
+       "hi": 0.595,
+       "lo": -0.223,
+       "measured": true,
+       "round": 11,
+       "trend": 0.344
+      },
+      {
+       "circuit": "zandvoort",
+       "gap": 0.166,
+       "hi": 0.568,
+       "lo": -0.178,
+       "measured": true,
+       "round": 12,
+       "trend": 0.328
+      },
+      {
+       "circuit": "monza",
+       "gap": 0.411,
+       "hi": 0.797,
+       "lo": 0.06,
+       "measured": true,
+       "round": 13,
+       "trend": 0.323
+      },
+      {
+       "circuit": "madring",
+       "gap": 0.209,
+       "hi": 0.604,
+       "lo": -0.168,
+       "measured": true,
+       "round": 14,
+       "trend": 0.324
+      },
+      {
+       "circuit": "baku",
+       "gap": 0.476,
+       "hi": 0.869,
+       "lo": 0.13,
+       "measured": true,
+       "round": 15,
+       "trend": 0.333
+      },
+      {
+       "circuit": "kuala-lumpur",
+       "gap": 0.35,
+       "hi": 0.857,
+       "lo": -0.108,
+       "measured": true,
+       "round": 16,
+       "trend": 0.323
+      },
+      {
+       "circuit": "singapore",
+       "gap": 0.287,
+       "hi": 0.686,
+       "lo": -0.085,
+       "measured": true,
+       "round": 17,
+       "trend": 0.314
+      },
+      {
+       "circuit": "austin",
+       "gap": 0.32,
+       "hi": 0.703,
+       "lo": -0.042,
+       "measured": true,
+       "round": 18,
+       "trend": 0.324
+      },
+      {
+       "circuit": "mexico-city",
+       "gap": 0.581,
+       "hi": 0.984,
+       "lo": 0.2,
+       "measured": true,
+       "round": 19,
+       "trend": 0.312
+      },
+      {
+       "circuit": "las-vegas",
+       "gap": 0.522,
+       "hi": 0.924,
+       "lo": 0.151,
+       "measured": true,
+       "round": 21,
+       "trend": 0.312
+      },
+      {
+       "circuit": "lusail",
+       "gap": 0.095,
+       "hi": 0.479,
+       "lo": -0.27,
+       "measured": true,
+       "round": 22,
+       "trend": 0.309
+      }
+     ],
+     "team": "McLaren"
+    },
+    {
+     "gap": 0.629,
+     "hi": 0.851,
+     "lo": 0.429,
+     "races": 21,
+     "rounds": [
+      {
+       "circuit": "melbourne",
+       "gap": 0.967,
+       "hi": 1.417,
+       "lo": 0.507,
+       "measured": true,
+       "round": 1,
+       "trend": 0.895
+      },
+      {
+       "circuit": "shanghai",
+       "gap": 1.268,
+       "hi": 1.673,
+       "lo": 0.88,
+       "measured": true,
+       "round": 2,
+       "trend": 0.875
+      },
+      {
+       "circuit": "suzuka",
+       "gap": 1.184,
+       "hi": 1.587,
+       "lo": 0.807,
+       "measured": true,
+       "round": 3,
+       "trend": 0.825
+      },
+      {
+       "circuit": "miami",
+       "gap": 0.512,
+       "hi": 0.934,
+       "lo": 0.097,
+       "measured": true,
+       "round": 4,
+       "trend": 0.763
+      },
+      {
+       "circuit": "montreal",
+       "gap": 0.586,
+       "hi": 0.991,
+       "lo": 0.203,
+       "measured": true,
+       "round": 5,
+       "trend": 0.703
+      },
+      {
+       "circuit": "monte-carlo",
+       "gap": 0.798,
+       "hi": 1.218,
+       "lo": 0.352,
+       "measured": true,
+       "round": 6,
+       "trend": 0.662
+      },
+      {
+       "circuit": "catalunya",
+       "gap": 0.444,
+       "hi": 0.839,
+       "lo": 0.064,
+       "measured": true,
+       "round": 7,
+       "trend": 0.622
+      },
+      {
+       "circuit": "spielberg",
+       "gap": 0.393,
+       "hi": 0.764,
+       "lo": 0.036,
+       "measured": true,
+       "round": 8,
+       "trend": 0.582
+      },
+      {
+       "circuit": "silverstone",
+       "gap": 0.452,
+       "hi": 0.851,
+       "lo": 0.074,
+       "measured": true,
+       "round": 9,
+       "trend": 0.551
+      },
+      {
+       "circuit": "spa-francorchamps",
+       "gap": 0.291,
+       "hi": 0.674,
+       "lo": -0.071,
+       "measured": true,
+       "round": 10,
+       "trend": 0.523
+      },
+      {
+       "circuit": "hungaroring",
+       "gap": 0.418,
+       "hi": 0.834,
+       "lo": 0.02,
+       "measured": true,
+       "round": 11,
+       "trend": 0.497
+      },
+      {
+       "circuit": "zandvoort",
+       "gap": 0.573,
+       "hi": 0.992,
+       "lo": 0.181,
+       "measured": true,
+       "round": 12,
+       "trend": 0.493
+      },
+      {
+       "circuit": "monza",
+       "gap": 0.702,
+       "hi": 1.08,
+       "lo": 0.35,
+       "measured": true,
+       "round": 13,
+       "trend": 0.473
+      },
+      {
+       "circuit": "madring",
+       "gap": 0.347,
+       "hi": 0.731,
+       "lo": -0.035,
+       "measured": true,
+       "round": 14,
+       "trend": 0.444
+      },
+      {
+       "circuit": "baku",
+       "gap": 0.219,
+       "hi": 0.587,
+       "lo": -0.133,
+       "measured": true,
+       "round": 15,
+       "trend": 0.414
+      },
+      {
+       "circuit": "kuala-lumpur",
+       "gap": 0.477,
+       "hi": 0.955,
+       "lo": 0.004,
+       "measured": true,
+       "round": 16,
+       "trend": 0.401
+      },
+      {
+       "circuit": "singapore",
+       "gap": 0.272,
+       "hi": 0.67,
+       "lo": -0.097,
+       "measured": true,
+       "round": 17,
+       "trend": 0.382
+      },
+      {
+       "circuit": "austin",
+       "gap": 0.245,
+       "hi": 0.641,
+       "lo": -0.118,
+       "measured": true,
+       "round": 18,
+       "trend": 0.38
+      },
+      {
+       "circuit": "mexico-city",
+       "gap": 0.599,
+       "hi": 0.984,
+       "lo": 0.243,
+       "measured": true,
+       "round": 19,
+       "trend": 0.384
+      },
+      {
+       "circuit": "las-vegas",
+       "gap": 0.587,
+       "hi": 0.963,
+       "lo": 0.21,
+       "measured": true,
+       "round": 21,
+       "trend": 0.393
+      },
+      {
+       "circuit": "lusail",
+       "gap": 0.303,
+       "hi": 0.681,
+       "lo": -0.069,
+       "measured": true,
+       "round": 22,
+       "trend": 0.397
+      }
+     ],
+     "team": "Red Bull Racing"
+    },
+    {
+     "gap": 1.547,
+     "hi": 1.792,
+     "lo": 1.305,
+     "races": 21,
+     "rounds": [
+      {
+       "circuit": "melbourne",
+       "gap": 1.618,
+       "hi": 2.044,
+       "lo": 1.191,
+       "measured": true,
+       "round": 1,
+       "trend": 1.534
+      },
+      {
+       "circuit": "shanghai",
+       "gap": 1.368,
+       "hi": 1.761,
+       "lo": 0.973,
+       "measured": true,
+       "round": 2,
+       "trend": 1.511
+      },
+      {
+       "circuit": "suzuka",
+       "gap": 1.393,
+       "hi": 1.811,
+       "lo": 0.997,
+       "measured": true,
+       "round": 3,
+       "trend": 1.505
+      },
+      {
+       "circuit": "miami",
+       "gap": 1.232,
+       "hi": 1.653,
+       "lo": 0.81,
+       "measured": true,
+       "round": 4,
+       "trend": 1.495
+      },
+      {
+       "circuit": "montreal",
+       "gap": 1.376,
+       "hi": 1.771,
+       "lo": 0.983,
+       "measured": true,
+       "round": 5,
+       "trend": 1.51
+      },
+      {
+       "circuit": "monte-carlo",
+       "gap": 1.826,
+       "hi": 2.239,
+       "lo": 1.425,
+       "measured": true,
+       "round": 6,
+       "trend": 1.554
+      },
+      {
+       "circuit": "catalunya",
+       "gap": 1.639,
+       "hi": 2.047,
+       "lo": 1.24,
+       "measured": true,
+       "round": 7,
+       "trend": 1.567
+      },
+      {
+       "circuit": "spielberg",
+       "gap": 1.72,
+       "hi": 2.113,
+       "lo": 1.336,
+       "measured": true,
+       "round": 8,
+       "trend": 1.569
+      },
+      {
+       "circuit": "silverstone",
+       "gap": 1.585,
+       "hi": 1.97,
+       "lo": 1.214,
+       "measured": true,
+       "round": 9,
+       "trend": 1.556
+      },
+      {
+       "circuit": "spa-francorchamps",
+       "gap": 1.481,
+       "hi": 1.877,
+       "lo": 1.088,
+       "measured": true,
+       "round": 10,
+       "trend": 1.547
+      },
+      {
+       "circuit": "hungaroring",
+       "gap": 1.702,
+       "hi": 2.108,
+       "lo": 1.296,
+       "measured": true,
+       "round": 11,
+       "trend": 1.522
+      },
+      {
+       "circuit": "zandvoort",
+       "gap": 1.807,
+       "hi": 2.198,
+       "lo": 1.42,
+       "measured": true,
+       "round": 12,
+       "trend": 1.49
+      },
+      {
+       "circuit": "monza",
+       "gap": 1.104,
+       "hi": 1.478,
+       "lo": 0.733,
+       "measured": true,
+       "round": 13,
+       "trend": 1.435
+      },
+      {
+       "circuit": "madring",
+       "gap": 1.311,
+       "hi": 1.695,
+       "lo": 0.915,
+       "measured": true,
+       "round": 14,
+       "trend": 1.414
+      },
+      {
+       "circuit": "baku",
+       "gap": 1.08,
+       "hi": 1.485,
+       "lo": 0.702,
+       "measured": true,
+       "round": 15,
+       "trend": 1.392
+      },
+      {
+       "circuit": "kuala-lumpur",
+       "gap": 1.466,
+       "hi": 1.965,
+       "lo": 0.987,
+       "measured": true,
+       "round": 16,
+       "trend": 1.389
+      },
+      {
+       "circuit": "singapore",
+       "gap": 1.431,
+       "hi": 1.835,
+       "lo": 1.042,
+       "measured": true,
+       "round": 17,
+       "trend": 1.389
+      },
+      {
+       "circuit": "austin",
+       "gap": 1.723,
+       "hi": 2.129,
+       "lo": 1.322,
+       "measured": true,
+       "round": 18,
+       "trend": 1.389
+      },
+      {
+       "circuit": "mexico-city",
+       "gap": 1.353,
+       "hi": 1.731,
+       "lo": 0.971,
+       "measured": true,
+       "round": 19,
+       "trend": 1.359
+      },
+      {
+       "circuit": "las-vegas",
+       "gap": 1.075,
+       "hi": 1.472,
+       "lo": 0.687,
+       "measured": true,
+       "round": 21,
+       "trend": 1.353
+      },
+      {
+       "circuit": "lusail",
+       "gap": 1.496,
+       "hi": 1.906,
+       "lo": 1.123,
+       "measured": true,
+       "round": 22,
+       "trend": 1.376
+      }
+     ],
+     "team": "Alpine"
+    },
+    {
+     "gap": 1.597,
+     "hi": 1.818,
+     "lo": 1.381,
+     "races": 21,
+     "rounds": [
+      {
+       "circuit": "melbourne",
+       "gap": 1.795,
+       "hi": 2.211,
+       "lo": 1.395,
+       "measured": true,
+       "round": 1,
+       "trend": 1.781
+      },
+      {
+       "circuit": "shanghai",
+       "gap": 1.76,
+       "hi": 2.165,
+       "lo": 1.382,
+       "measured": true,
+       "round": 2,
+       "trend": 1.762
+      },
+      {
+       "circuit": "suzuka",
+       "gap": 1.753,
+       "hi": 2.138,
+       "lo": 1.381,
+       "measured": true,
+       "round": 3,
+       "trend": 1.745
+      },
+      {
+       "circuit": "miami",
+       "gap": 2.032,
+       "hi": 2.465,
+       "lo": 1.637,
+       "measured": true,
+       "round": 4,
+       "trend": 1.736
+      },
+      {
+       "circuit": "montreal",
+       "gap": 1.712,
+       "hi": 2.161,
+       "lo": 1.322,
+       "measured": true,
+       "round": 5,
+       "trend": 1.704
+      },
+      {
+       "circuit": "monte-carlo",
+       "gap": 1.854,
+       "hi": 2.228,
+       "lo": 1.444,
+       "measured": true,
+       "round": 6,
+       "trend": 1.672
+      },
+      {
+       "circuit": "catalunya",
+       "gap": 1.695,
+       "hi": 2.103,
+       "lo": 1.316,
+       "measured": true,
+       "round": 7,
+       "trend": 1.642
+      },
+      {
+       "circuit": "spielberg",
+       "gap": 1.48,
+       "hi": 1.847,
+       "lo": 1.113,
+       "measured": true,
+       "round": 8,
+       "trend": 1.592
+      },
+      {
+       "circuit": "silverstone",
+       "gap": 1.279,
+       "hi": 1.662,
+       "lo": 0.905,
+       "measured": true,
+       "round": 9,
+       "trend": 1.55
+      },
+      {
+       "circuit": "spa-francorchamps",
+       "gap": 1.362,
+       "hi": 1.728,
+       "lo": 0.989,
+       "measured": true,
+       "round": 10,
+       "trend": 1.523
+      },
+      {
+       "circuit": "hungaroring",
+       "gap": 1.45,
+       "hi": 1.853,
+       "lo": 1.041,
+       "measured": true,
+       "round": 11,
+       "trend": 1.501
+      },
+      {
+       "circuit": "zandvoort",
+       "gap": 1.65,
+       "hi": 2.025,
+       "lo": 1.28,
+       "measured": true,
+       "round": 12,
+       "trend": 1.486
+      },
+      {
+       "circuit": "monza",
+       "gap": 1.279,
+       "hi": 1.642,
+       "lo": 0.924,
+       "measured": true,
+       "round": 13,
+       "trend": 1.453
+      },
+      {
+       "circuit": "madring",
+       "gap": 1.531,
+       "hi": 1.912,
+       "lo": 1.14,
+       "measured": true,
+       "round": 14,
+       "trend": 1.439
+      },
+      {
+       "circuit": "baku",
+       "gap": 1.529,
+       "hi": 1.891,
+       "lo": 1.18,
+       "measured": true,
+       "round": 15,
+       "trend": 1.411
+      },
+      {
+       "circuit": "kuala-lumpur",
+       "gap": 1.309,
+       "hi": 1.788,
+       "lo": 0.825,
+       "measured": true,
+       "round": 16,
+       "trend": 1.377
+      },
+      {
+       "circuit": "singapore",
+       "gap": 1.468,
+       "hi": 1.848,
+       "lo": 1.093,
+       "measured": true,
+       "round": 17,
+       "trend": 1.342
+      },
+      {
+       "circuit": "austin",
+       "gap": 1.298,
+       "hi": 1.679,
+       "lo": 0.945,
+       "measured": true,
+       "round": 18,
+       "trend": 1.314
+      },
+      {
+       "circuit": "mexico-city",
+       "gap": 1.167,
+       "hi": 1.532,
+       "lo": 0.759,
+       "measured": true,
+       "round": 19,
+       "trend": 1.276
+      },
+      {
+       "circuit": "las-vegas",
+       "gap": 1.137,
+       "hi": 1.538,
+       "lo": 0.753,
+       "measured": true,
+       "round": 21,
+       "trend": 1.266
+      },
+      {
+       "circuit": "lusail",
+       "gap": 1.306,
+       "hi": 1.738,
+       "lo": 0.902,
+       "measured": true,
+       "round": 22,
+       "trend": 1.283
+      }
+     ],
+     "team": "Racing Bulls"
+    },
+    {
+     "gap": 1.63,
+     "hi": 1.875,
+     "lo": 1.394,
+     "races": 21,
+     "rounds": [
+      {
+       "circuit": "melbourne",
+       "gap": 1.683,
+       "hi": 2.148,
+       "lo": 1.213,
+       "measured": true,
+       "round": 1,
+       "trend": 1.669
+      },
+      {
+       "circuit": "shanghai",
+       "gap": 1.59,
+       "hi": 2.034,
+       "lo": 1.14,
+       "measured": true,
+       "round": 2,
+       "trend": 1.647
+      },
+      {
+       "circuit": "suzuka",
+       "gap": 1.677,
+       "hi": 2.087,
+       "lo": 1.291,
+       "measured": true,
+       "round": 3,
+       "trend": 1.65
+      },
+      {
+       "circuit": "miami",
+       "gap": 1.759,
+       "hi": 2.187,
+       "lo": 1.335,
+       "measured": true,
+       "round": 4,
+       "trend": 1.644
+      },
+      {
+       "circuit": "montreal",
+       "gap": 1.629,
+       "hi": 2.031,
+       "lo": 1.213,
+       "measured": true,
+       "round": 5,
+       "trend": 1.629
+      },
+      {
+       "circuit": "monte-carlo",
+       "gap": 1.552,
+       "hi": 1.966,
+       "lo": 1.152,
+       "measured": true,
+       "round": 6,
+       "trend": 1.614
+      },
+      {
+       "circuit": "catalunya",
+       "gap": 1.79,
+       "hi": 2.234,
+       "lo": 1.392,
+       "measured": true,
+       "round": 7,
+       "trend": 1.63
+      },
+      {
+       "circuit": "spielberg",
+       "gap": 1.606,
+       "hi": 1.978,
+       "lo": 1.226,
+       "measured": true,
+       "round": 8,
+       "trend": 1.607
+      },
+      {
+       "circuit": "silverstone",
+       "gap": 1.471,
+       "hi": 1.873,
+       "lo": 1.072,
+       "measured": true,
+       "round": 9,
+       "trend": 1.583
+      },
+      {
+       "circuit": "spa-francorchamps",
+       "gap": 1.455,
+       "hi": 1.874,
+       "lo": 1.066,
+       "measured": true,
+       "round": 10,
+       "trend": 1.57
+      },
+      {
+       "circuit": "hungaroring",
+       "gap": 1.503,
+       "hi": 1.927,
+       "lo": 1.085,
+       "measured": true,
+       "round": 11,
+       "trend": 1.552
+      },
+      {
+       "circuit": "zandvoort",
+       "gap": 1.685,
+       "hi": 2.067,
+       "lo": 1.311,
+       "measured": true,
+       "round": 12,
+       "trend": 1.536
+      },
+      {
+       "circuit": "monza",
+       "gap": 1.506,
+       "hi": 1.906,
+       "lo": 1.13,
+       "measured": true,
+       "round": 13,
+       "trend": 1.522
+      },
+      {
+       "circuit": "madring",
+       "gap": 1.44,
+       "hi": 1.84,
+       "lo": 1.027,
+       "measured": true,
+       "round": 14,
+       "trend": 1.509
+      },
+      {
+       "circuit": "baku",
+       "gap": 1.601,
+       "hi": 1.999,
+       "lo": 1.222,
+       "measured": true,
+       "round": 15,
+       "trend": 1.494
+      },
+      {
+       "circuit": "kuala-lumpur",
+       "gap": 1.566,
+       "hi": 2.049,
+       "lo": 1.111,
+       "measured": true,
+       "round": 16,
+       "trend": 1.473
+      },
+      {
+       "circuit": "singapore",
+       "gap": 1.323,
+       "hi": 1.742,
+       "lo": 0.899,
+       "measured": true,
+       "round": 17,
+       "trend": 1.44
+      },
+      {
+       "circuit": "austin",
+       "gap": 1.477,
+       "hi": 1.868,
+       "lo": 1.105,
+       "measured": true,
+       "round": 18,
+       "trend": 1.426
+      },
+      {
+       "circuit": "mexico-city",
+       "gap": 1.494,
+       "hi": 1.884,
+       "lo": 1.114,
+       "measured": true,
+       "round": 19,
+       "trend": 1.41
+      },
+      {
+       "circuit": "las-vegas",
+       "gap": 1.382,
+       "hi": 1.768,
+       "lo": 0.978,
+       "measured": true,
+       "round": 21,
+       "trend": 1.404
+      },
+      {
+       "circuit": "lusail",
+       "gap": 1.338,
+       "hi": 1.735,
+       "lo": 0.944,
+       "measured": true,
+       "round": 22,
+       "trend": 1.419
+      }
+     ],
+     "team": "Audi"
+    },
+    {
+     "gap": 2.098,
+     "hi": 2.314,
+     "lo": 1.881,
+     "races": 21,
+     "rounds": [
+      {
+       "circuit": "melbourne",
+       "gap": 1.73,
+       "hi": 2.127,
+       "lo": 1.307,
+       "measured": true,
+       "round": 1,
+       "trend": 1.972
+      },
+      {
+       "circuit": "shanghai",
+       "gap": 1.703,
+       "hi": 2.101,
+       "lo": 1.291,
+       "measured": true,
+       "round": 2,
+       "trend": 1.981
+      },
+      {
+       "circuit": "suzuka",
+       "gap": 1.846,
+       "hi": 2.236,
+       "lo": 1.44,
+       "measured": true,
+       "round": 3,
+       "trend": 2.011
+      },
+      {
+       "circuit": "miami",
+       "gap": 2.03,
+       "hi": 2.415,
+       "lo": 1.638,
+       "measured": true,
+       "round": 4,
+       "trend": 2.052
+      },
+      {
+       "circuit": "montreal",
+       "gap": 2.21,
+       "hi": 2.608,
+       "lo": 1.829,
+       "measured": true,
+       "round": 5,
+       "trend": 2.087
+      },
+      {
+       "circuit": "monte-carlo",
+       "gap": 2.175,
+       "hi": 2.595,
+       "lo": 1.744,
+       "measured": true,
+       "round": 6,
+       "trend": 2.127
+      },
+      {
+       "circuit": "catalunya",
+       "gap": 2.534,
+       "hi": 2.942,
+       "lo": 2.139,
+       "measured": true,
+       "round": 7,
+       "trend": 2.171
+      },
+      {
+       "circuit": "spielberg",
+       "gap": 2.251,
+       "hi": 2.644,
+       "lo": 1.888,
+       "measured": true,
+       "round": 8,
+       "trend": 2.178
+      },
+      {
+       "circuit": "silverstone",
+       "gap": 2.4,
+       "hi": 2.783,
+       "lo": 2.046,
+       "measured": true,
+       "round": 9,
+       "trend": 2.174
+      },
+      {
+       "circuit": "spa-francorchamps",
+       "gap": 2.145,
+       "hi": 2.519,
+       "lo": 1.766,
+       "measured": true,
+       "round": 10,
+       "trend": 2.15
+      },
+      {
+       "circuit": "hungaroring",
+       "gap": 2.371,
+       "hi": 2.766,
+       "lo": 1.974,
+       "measured": true,
+       "round": 11,
+       "trend": 2.127
+      },
+      {
+       "circuit": "zandvoort",
+       "gap": 2.175,
+       "hi": 2.584,
+       "lo": 1.762,
+       "measured": true,
+       "round": 12,
+       "trend": 2.079
+      },
+      {
+       "circuit": "monza",
+       "gap": 2.011,
+       "hi": 2.387,
+       "lo": 1.659,
+       "measured": true,
+       "round": 13,
+       "trend": 2.022
+      },
+      {
+       "circuit": "madring",
+       "gap": 1.885,
+       "hi": 2.274,
+       "lo": 1.507,
+       "measured": true,
+       "round": 14,
+       "trend": 1.985
+      },
+      {
+       "circuit": "baku",
+       "gap": 1.753,
+       "hi": 2.11,
+       "lo": 1.374,
+       "measured": true,
+       "round": 15,
+       "trend": 1.938
+      },
+      {
+       "circuit": "kuala-lumpur",
+       "gap": 1.818,
+       "hi": 2.324,
+       "lo": 1.36,
+       "measured": true,
+       "round": 16,
+       "trend": 1.907
+      },
+      {
+       "circuit": "singapore",
+       "gap": 1.71,
+       "hi": 2.116,
+       "lo": 1.321,
+       "measured": true,
+       "round": 17,
+       "trend": 1.888
+      },
+      {
+       "circuit": "austin",
+       "gap": 2.239,
+       "hi": 2.639,
+       "lo": 1.859,
+       "measured": true,
+       "round": 18,
+       "trend": 1.889
+      },
+      {
+       "circuit": "mexico-city",
+       "gap": 1.719,
+       "hi": 2.084,
+       "lo": 1.339,
+       "measured": true,
+       "round": 19,
+       "trend": 1.862
+      },
+      {
+       "circuit": "las-vegas",
+       "gap": 1.864,
+       "hi": 2.245,
+       "lo": 1.498,
+       "measured": true,
+       "round": 21,
+       "trend": 1.858
+      },
+      {
+       "circuit": "lusail",
+       "gap": 1.814,
+       "hi": 2.18,
+       "lo": 1.45,
+       "measured": true,
+       "round": 22,
+       "trend": 1.868
+      }
+     ],
+     "team": "Haas F1 Team"
+    },
+    {
+     "gap": 2.261,
+     "hi": 2.516,
+     "lo": 2.035,
+     "races": 21,
+     "rounds": [
+      {
+       "circuit": "melbourne",
+       "gap": 2.304,
+       "hi": 2.727,
+       "lo": 1.906,
+       "measured": true,
+       "round": 1,
+       "trend": 2.194
+      },
+      {
+       "circuit": "shanghai",
+       "gap": 2.274,
+       "hi": 2.704,
+       "lo": 1.851,
+       "measured": true,
+       "round": 2,
+       "trend": 2.178
+      },
+      {
+       "circuit": "suzuka",
+       "gap": 2.111,
+       "hi": 2.497,
+       "lo": 1.719,
+       "measured": true,
+       "round": 3,
+       "trend": 2.145
+      },
+      {
+       "circuit": "miami",
+       "gap": 1.788,
+       "hi": 2.194,
+       "lo": 1.412,
+       "measured": true,
+       "round": 4,
+       "trend": 2.145
+      },
+      {
+       "circuit": "montreal",
+       "gap": 1.876,
+       "hi": 2.313,
+       "lo": 1.45,
+       "measured": true,
+       "round": 5,
+       "trend": 2.152
+      },
+      {
+       "circuit": "monte-carlo",
+       "gap": 2.265,
+       "hi": 2.669,
+       "lo": 1.858,
+       "measured": true,
+       "round": 6,
+       "trend": 2.193
+      },
+      {
+       "circuit": "catalunya",
+       "gap": 2.32,
+       "hi": 2.742,
+       "lo": 1.916,
+       "measured": true,
+       "round": 7,
+       "trend": 2.226
+      },
+      {
+       "circuit": "spielberg",
+       "gap": 2.29,
+       "hi": 2.697,
+       "lo": 1.91,
+       "measured": true,
+       "round": 8,
+       "trend": 2.245
+      },
+      {
+       "circuit": "silverstone",
+       "gap": 2.384,
+       "hi": 2.779,
+       "lo": 1.984,
+       "measured": true,
+       "round": 9,
+       "trend": 2.258
+      },
+      {
+       "circuit": "spa-francorchamps",
+       "gap": 2.112,
+       "hi": 2.503,
+       "lo": 1.721,
+       "measured": true,
+       "round": 10,
+       "trend": 2.256
+      },
+      {
+       "circuit": "hungaroring",
+       "gap": 2.538,
+       "hi": 2.982,
+       "lo": 2.129,
+       "measured": true,
+       "round": 11,
+       "trend": 2.255
+      },
+      {
+       "circuit": "zandvoort",
+       "gap": 2.363,
+       "hi": 2.778,
+       "lo": 1.988,
+       "measured": true,
+       "round": 12,
+       "trend": 2.248
+      },
+      {
+       "circuit": "monza",
+       "gap": 1.967,
+       "hi": 2.354,
+       "lo": 1.588,
+       "measured": true,
+       "round": 13,
+       "trend": 2.221
+      },
+      {
+       "circuit": "madring",
+       "gap": 2.645,
+       "hi": 3.055,
+       "lo": 2.262,
+       "measured": true,
+       "round": 14,
+       "trend": 2.22
+      },
+      {
+       "circuit": "baku",
+       "gap": 1.915,
+       "hi": 2.32,
+       "lo": 1.519,
+       "measured": true,
+       "round": 15,
+       "trend": 2.178
+      },
+      {
+       "circuit": "kuala-lumpur",
+       "gap": 2.222,
+       "hi": 2.724,
+       "lo": 1.733,
+       "measured": true,
+       "round": 16,
+       "trend": 2.158
+      },
+      {
+       "circuit": "singapore",
+       "gap": 2.202,
+       "hi": 2.605,
+       "lo": 1.807,
+       "measured": true,
+       "round": 17,
+       "trend": 2.142
+      },
+      {
+       "circuit": "austin",
+       "gap": 2.292,
+       "hi": 2.667,
+       "lo": 1.909,
+       "measured": true,
+       "round": 18,
+       "trend": 2.139
+      },
+      {
+       "circuit": "mexico-city",
+       "gap": 2.103,
+       "hi": 2.504,
+       "lo": 1.733,
+       "measured": true,
+       "round": 19,
+       "trend": 2.105
+      },
+      {
+       "circuit": "las-vegas",
+       "gap": 1.673,
+       "hi": 2.101,
+       "lo": 1.255,
+       "measured": true,
+       "round": 21,
+       "trend": 2.077
+      },
+      {
+       "circuit": "lusail",
+       "gap": 2.27,
+       "hi": 2.671,
+       "lo": 1.881,
+       "measured": true,
+       "round": 22,
+       "trend": 2.115
+      }
+     ],
+     "team": "Williams"
+    },
+    {
+     "gap": 3.238,
+     "hi": 3.487,
+     "lo": 2.996,
+     "races": 20,
+     "rounds": [
+      {
+       "circuit": "melbourne",
+       "gap": 3.378,
+       "hi": 3.844,
+       "lo": 2.934,
+       "measured": true,
+       "round": 1,
+       "trend": 3.374
+      },
+      {
+       "circuit": "shanghai",
+       "gap": 3.421,
+       "hi": 3.864,
+       "lo": 2.971,
+       "measured": true,
+       "round": 2,
+       "trend": 3.37
+      },
+      {
+       "circuit": "suzuka",
+       "gap": 3.472,
+       "hi": 3.865,
+       "lo": 3.094,
+       "measured": true,
+       "round": 3,
+       "trend": 3.372
+      },
+      {
+       "circuit": "miami",
+       "gap": 3.502,
+       "hi": 3.871,
+       "lo": 3.106,
+       "measured": true,
+       "round": 4,
+       "trend": 3.37
+      },
+      {
+       "circuit": "montreal",
+       "gap": 3.723,
+       "hi": 4.136,
+       "lo": 3.315,
+       "measured": true,
+       "round": 5,
+       "trend": 3.349
+      },
+      {
+       "circuit": "monte-carlo",
+       "gap": 2.492,
+       "hi": 2.906,
+       "lo": 2.089,
+       "measured": true,
+       "round": 6,
+       "trend": 3.305
+      },
+      {
+       "circuit": "catalunya",
+       "gap": 3.476,
+       "hi": 3.917,
+       "lo": 3.025,
+       "measured": true,
+       "round": 7,
+       "trend": 3.34
+      },
+      {
+       "circuit": "spielberg",
+       "gap": 3.233,
+       "hi": 3.622,
+       "lo": 2.851,
+       "measured": true,
+       "round": 8,
+       "trend": 3.347
+      },
+      {
+       "circuit": "silverstone",
+       "gap": 3.95,
+       "hi": 4.329,
+       "lo": 3.571,
+       "measured": true,
+       "round": 9,
+       "trend": 3.362
+      },
+      {
+       "circuit": "spa-francorchamps",
+       "gap": 4.433,
+       "hi": 4.831,
+       "lo": 4.024,
+       "measured": true,
+       "round": 10,
+       "trend": 3.318
+      },
+      {
+       "circuit": "hungaroring",
+       "gap": 2.642,
+       "hi": 3.07,
+       "lo": 2.215,
+       "measured": true,
+       "round": 11,
+       "trend": 3.189
+      },
+      {
+       "circuit": "zandvoort",
+       "gap": 2.525,
+       "hi": 2.922,
+       "lo": 2.146,
+       "measured": true,
+       "round": 12,
+       "trend": 3.114
+      },
+      {
+       "circuit": "monza",
+       "gap": 3.196,
+       "hi": 3.593,
+       "lo": 2.775,
+       "measured": true,
+       "round": 13,
+       "trend": 3.067
+      },
+      {
+       "circuit": "madring",
+       "gap": 2.986,
+       "hi": 3.42,
+       "lo": 2.556,
+       "measured": true,
+       "round": 14,
+       "trend": 3.029
+      },
+      {
+       "circuit": "baku",
+       "gap": 3.534,
+       "hi": 3.966,
+       "lo": 3.093,
+       "measured": true,
+       "round": 15,
+       "trend": 2.977
+      },
+      {
+       "circuit": "kuala-lumpur",
+       "gap": 2.789,
+       "hi": 3.297,
+       "lo": 2.316,
+       "measured": true,
+       "round": 16,
+       "trend": 2.891
+      },
+      {
+       "circuit": "singapore",
+       "gap": 2.459,
+       "hi": 2.865,
+       "lo": 2.037,
+       "measured": true,
+       "round": 17,
+       "trend": 2.814
+      },
+      {
+       "circuit": "austin",
+       "gap": 2.232,
+       "hi": 2.621,
+       "lo": 1.832,
+       "measured": true,
+       "round": 18,
+       "trend": 2.772
+      },
+      {
+       "circuit": "mexico-city",
+       "gap": 2.756,
+       "hi": 3.303,
+       "lo": 2.256,
+       "measured": false,
+       "round": 19,
+       "trend": 2.759
+      },
+      {
+       "circuit": "las-vegas",
+       "gap": 2.824,
+       "hi": 3.226,
+       "lo": 2.432,
+       "measured": true,
+       "round": 21,
+       "trend": 2.766
+      },
+      {
+       "circuit": "lusail",
+       "gap": 2.833,
+       "hi": 3.237,
+       "lo": 2.413,
+       "measured": true,
+       "round": 22,
+       "trend": 2.785
+      }
+     ],
+     "team": "Aston Martin"
+    },
+    {
+     "gap": 3.474,
+     "hi": 3.716,
+     "lo": 3.242,
+     "races": 20,
+     "rounds": [
+      {
+       "circuit": "melbourne",
+       "gap": 4.014,
+       "hi": 4.477,
+       "lo": 3.563,
+       "measured": true,
+       "round": 1,
+       "trend": 3.572
+      },
+      {
+       "circuit": "shanghai",
+       "gap": 3.481,
+       "hi": 3.89,
+       "lo": 3.077,
+       "measured": true,
+       "round": 2,
+       "trend": 3.538
+      },
+      {
+       "circuit": "suzuka",
+       "gap": 3.377,
+       "hi": 3.792,
+       "lo": 3.006,
+       "measured": true,
+       "round": 3,
+       "trend": 3.517
+      },
+      {
+       "circuit": "miami",
+       "gap": 3.942,
+       "hi": 4.333,
+       "lo": 3.57,
+       "measured": true,
+       "round": 4,
+       "trend": 3.509
+      },
+      {
+       "circuit": "montreal",
+       "gap": 3.277,
+       "hi": 3.696,
+       "lo": 2.876,
+       "measured": true,
+       "round": 5,
+       "trend": 3.466
+      },
+      {
+       "circuit": "monte-carlo",
+       "gap": 3.156,
+       "hi": 3.594,
+       "lo": 2.734,
+       "measured": true,
+       "round": 6,
+       "trend": 3.436
+      },
+      {
+       "circuit": "catalunya",
+       "gap": 3.489,
+       "hi": 3.922,
+       "lo": 3.067,
+       "measured": true,
+       "round": 7,
+       "trend": 3.451
+      },
+      {
+       "circuit": "spielberg",
+       "gap": 3.432,
+       "hi": 3.932,
+       "lo": 2.949,
+       "measured": false,
+       "round": 8,
+       "trend": 3.431
+      },
+      {
+       "circuit": "silverstone",
+       "gap": 3.172,
+       "hi": 3.563,
+       "lo": 2.789,
+       "measured": true,
+       "round": 9,
+       "trend": 3.418
+      },
+      {
+       "circuit": "spa-francorchamps",
+       "gap": 3.371,
+       "hi": 3.774,
+       "lo": 2.956,
+       "measured": true,
+       "round": 10,
+       "trend": 3.417
+      },
+      {
+       "circuit": "hungaroring",
+       "gap": 3.629,
+       "hi": 4.081,
+       "lo": 3.181,
+       "measured": true,
+       "round": 11,
+       "trend": 3.419
+      },
+      {
+       "circuit": "zandvoort",
+       "gap": 3.308,
+       "hi": 3.707,
+       "lo": 2.935,
+       "measured": true,
+       "round": 12,
+       "trend": 3.398
+      },
+      {
+       "circuit": "monza",
+       "gap": 3.427,
+       "hi": 3.812,
+       "lo": 3.041,
+       "measured": true,
+       "round": 13,
+       "trend": 3.377
+      },
+      {
+       "circuit": "madring",
+       "gap": 3.736,
+       "hi": 4.146,
+       "lo": 3.348,
+       "measured": true,
+       "round": 14,
+       "trend": 3.367
+      },
+      {
+       "circuit": "baku",
+       "gap": 3.055,
+       "hi": 3.413,
+       "lo": 2.679,
+       "measured": true,
+       "round": 15,
+       "trend": 3.315
+      },
+      {
+       "circuit": "kuala-lumpur",
+       "gap": 3.262,
+       "hi": 3.738,
+       "lo": 2.793,
+       "measured": true,
+       "round": 16,
+       "trend": 3.298
+      },
+      {
+       "circuit": "singapore",
+       "gap": 3.594,
+       "hi": 3.996,
+       "lo": 3.223,
+       "measured": true,
+       "round": 17,
+       "trend": 3.265
+      },
+      {
+       "circuit": "austin",
+       "gap": 3.169,
+       "hi": 3.551,
+       "lo": 2.802,
+       "measured": true,
+       "round": 18,
+       "trend": 3.229
+      },
+      {
+       "circuit": "mexico-city",
+       "gap": 2.844,
+       "hi": 3.25,
+       "lo": 2.47,
+       "measured": true,
+       "round": 19,
+       "trend": 3.186
+      },
+      {
+       "circuit": "las-vegas",
+       "gap": 2.901,
+       "hi": 3.323,
+       "lo": 2.497,
+       "measured": true,
+       "round": 21,
+       "trend": 3.198
+      },
+      {
+       "circuit": "lusail",
+       "gap": 3.583,
+       "hi": 3.99,
+       "lo": 3.212,
+       "measured": true,
+       "round": 22,
+       "trend": 3.244
+      }
+     ],
+     "team": "Cadillac"
+    }
+   ]
+  }
+ }
+}

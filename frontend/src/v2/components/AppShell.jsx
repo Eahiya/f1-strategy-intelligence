@@ -7,6 +7,7 @@ const NAV = [
   { to: '/lab', label: 'Strategy Lab', short: 'Strategy' },
   { to: '/tires', label: 'Tyre Model', short: 'Tyres' },
   { to: '/replay', label: 'Race Replay', short: 'Replay' },
+  { to: '/pace', label: 'Team Pace', short: 'Pace' },
   { to: '/report', label: 'Model Report', short: 'Report' },
 ];
 

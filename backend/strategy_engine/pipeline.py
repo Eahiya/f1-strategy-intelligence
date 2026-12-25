@@ -19,7 +19,7 @@ from strategy_engine.data.openf1 import CachedClient
 from strategy_engine.data.pirelli import scrape_allocations
 from strategy_engine.model.degradation import fit_model
 
-STAGES = ["ingest", "build", "fit", "backtest"]
+STAGES = ["ingest", "build", "fit", "pace", "backtest"]
 EXTRA_STAGES = ["tracks"]   # run on request only: circuit outlines for the track map
 
 
@@ -82,6 +82,13 @@ def run(stages: List[str], seasons: List[int], client_factory: Optional[Callable
         model = fit_model(laps, facts, n_boot=n_boot)
         _write_json(out / "model.json", model)
         _log(f"fuel effect: {model['fuel_s_per_lap']}")
+
+    if "pace" in stages:
+        from strategy_engine.model.pace import fit_pace
+        laps = pd.read_parquet(out / "laps.parquet")
+        pace = fit_pace(laps, json.loads((out / "model.json").read_text()))
+        _write_json(out / "pace.json", pace)
+        _log(f"team pace written for seasons {', '.join(pace['seasons'])}")
 
     if "tracks" in stages:
         from strategy_engine.data.tracks import build_tracks

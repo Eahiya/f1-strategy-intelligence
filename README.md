@@ -67,6 +67,16 @@ what teams actually did in races it never saw.
 - For each past race, the model is refitted with that race left out and asked for a plan. Its plan is shown
   against the top ten's actual strategies, with safety-car laps marked.
 
+**Team Pace**
+- **Who has the pace?** Each team's race pace per season, as its average gap to the fastest car with an 80%
+  range, and round by round: a line for the car's underlying pace (upgrades show as it moves) and a dot for each
+  race (some cars suit some tracks).
+- Teammates compared in the same car, with how often each finished a race ahead on pace.
+- Checked by predicting each race from the races before it: off by 0.34 s/lap per driver in 2023–25, against
+  0.47 for "same as last race" and 0.37 for the season average. In 2026 it only matches the season average.
+- Tested whether some teams wear their tyres faster: on held-out races, no clear difference, so the Strategy Lab
+  plans for an average car.
+
 **Model Report**
 - Shows data coverage, the cleaning funnel, every backtest metric, calibration by decile and the known
   limitations, as measured on held-out races.
@@ -83,9 +93,13 @@ The app works on phones, and has separate models for **2023–25 cars** and the 
 |---|---|
 | ![Tyre Model: wear curves at Qatar 2026, with the unmeasured soft drawn dashed](docs/screenshots/tires.png) | ![Race Replay: the model's plan for the 2023 Saudi Arabian Grand Prix against the top ten](docs/screenshots/replay.png) |
 
-| Model Report | On a phone |
+| Team Pace | Model Report |
 |---|---|
-| ![Model Report: backtest metrics and calibration](docs/screenshots/report.png) | <img src="docs/screenshots/phone-lab.png" width="48%" alt="Strategy Lab on a phone"> <img src="docs/screenshots/phone-race.png" width="48%" alt="A simulated race on a phone"> |
+| ![Team Pace: the 2025 ranking with 80% ranges, round-by-round pace and teammates](docs/screenshots/pace.png) | ![Model Report: backtest metrics and calibration](docs/screenshots/report.png) |
+
+| On a phone |
+|---|
+| <img src="docs/screenshots/phone-lab.png" width="48%" alt="Strategy Lab on a phone"> <img src="docs/screenshots/phone-race.png" width="48%" alt="A simulated race on a phone"> |
 
 ## How it works
 
@@ -124,7 +138,11 @@ flowchart LR
    Every plan runs through the same random races, so the differences between plans are not sampling noise.
 5. **Optimizer.** Enumerates legal 1–3 stop plans, screens them in closed form, simulates the best and refines
    their pit laps.
-6. **Circuit maps.** Each outline is traced from one clean racing lap of real car positions (OpenF1
+6. **Team pace.** Each driver's fuel- and tyre-corrected pace in each race, from the race's tyre fit, is split
+   into the team's trend (a random walk across rounds), a one-race term for how well the car suits the track,
+   the driver's offset within the team and the field's shift. The model is linear and Gaussian, so its
+   posterior is exact; its four spreads are chosen by marginal likelihood.
+7. **Circuit maps.** Each outline is traced from one clean racing lap of real car positions (OpenF1
    `/location`) and resampled to 300 points. All 26 circuits have a map.
 
 The full method, formulas and cleaning counts are in [docs/METHODOLOGY.md](docs/METHODOLOGY.md).
@@ -213,7 +231,7 @@ cd backend
 venv/bin/python -m strategy_engine.pipeline --stage all --workers 4
 ```
 
-Single stages are `--stage fit`, `--stage backtest` and `--stage tracks`.
+Single stages are `--stage fit`, `--stage pace`, `--stage backtest` and `--stage tracks`.
 
 ## API
 
@@ -232,6 +250,7 @@ Base path: `/api/v2`. All responses are JSON.
 | GET | `/races?era=` | Past races available for replay |
 | GET | `/races/{season}/{round}/replay` | The held-out plan against the top ten's actual strategies |
 | GET | `/races/{season}/{round}/trace` | Every car's real lap times, pit stops and tyres, for the track-map replay |
+| GET | `/pace?era=&season=` | Team ranking, round-by-round pace, teammate gaps and the held-out checks for one season |
 | GET | `/model/report` | Dataset, cleaning funnel, backtest metrics and limitations |
 
 The POST endpoints take `era` and `circuit`, plus optional `sc_per_race` and `pit_loss_s` to override the
@@ -248,7 +267,7 @@ curl -X POST https://f1-strategy-engine-api.vercel.app/api/v2/strategy/optimize 
 ```
 backend/strategy_engine/
 ├── data/        # OpenF1 and Jolpica clients, ingest, lap cleaning, Pirelli allocations, circuit outlines
-├── model/       # Bayesian hierarchy, degradation, fuel, tyre management, lap noise, linear and LightGBM baselines
+├── model/       # Bayesian hierarchy, degradation, fuel, tyre management, lap noise, team pace, baselines
 ├── sim/         # Monte Carlo simulator, optimizer, plain-language explanations
 ├── eval/        # Leave-one-race-out backtest
 ├── artifacts/   # Fitted models, backtest results, lap table and circuit outlines (committed)
@@ -257,7 +276,7 @@ backend/strategy_engine/
 ├── runtime.py   # Engine the API calls into
 └── api.py       # FastAPI routes (/api/v2)
 frontend/src/v2/
-├── pages/       # Strategy Lab, Tyre Model, Race Replay, Model Report
+├── pages/       # Strategy Lab, Tyre Model, Race Replay, Team Pace, Model Report
 ├── components/  # Charts, stint bars, the simulated race and track map
 └── *.js         # API client and pure helpers, with Vitest tests
 docs/

@@ -183,6 +183,19 @@ await page.goto(`${BASE}/legacy`, { waitUntil: 'networkidle' });
 if (new URL(page.url()).pathname !== '/lab') failures.push(`/legacy: expected a redirect to /lab, got ${page.url()}`);
 console.log('checked /legacy redirects to /lab');
 
+// Team pace: every team ranked with a gap, a season switch, teammates; a season left in the link from the other
+// era gives way to the era's latest season.
+await page.goto(`${BASE}/pace?era=2023-2025&season=2023`, { waitUntil: 'networkidle' });
+await settle();
+if ((await page.locator('ol[aria-label="Teams, fastest first"] > li').count()) < 10) failures.push('pace: fewer than ten teams ranked');
+if (!(await page.getByRole('heading', { name: /^2023: average gap/ }).count())) failures.push('pace: season from the link not shown');
+if (!(await page.getByRole('radio', { name: '2025', exact: true }).count())) failures.push('pace: no season switch');
+if (!(await page.getByText(/faster than|too close to call/).count())) failures.push('pace: no teammate comparison');
+await page.goto(`${BASE}/pace?era=2026&season=2023`, { waitUntil: 'networkidle' });
+await settle();
+if (!(await page.getByRole('heading', { name: /^2026: average gap/ }).count())) failures.push('pace: 2026 era still shows a 2023 season');
+console.log('checked team pace');
+
 await browser.close();
 for (const r of rejected) failures.push(`the API refused a request the app made: ${r}`);
 if (failures.length) {

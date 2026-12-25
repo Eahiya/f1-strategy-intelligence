@@ -11,7 +11,7 @@ from strategy_engine.tests.test_pipeline import clients
 @pytest.fixture(scope="module")
 def client(tmp_path_factory):
     out = tmp_path_factory.mktemp("artifacts")
-    pipeline.run(["ingest", "build", "fit", "backtest"], [2024], client_factory=clients(), artifact_dir=out,
+    pipeline.run(["ingest", "build", "fit", "pace", "backtest"], [2024], client_factory=clients(), artifact_dir=out,
                  n_boot=10)
     (out / "tracks.json").write_text('{"monza": {"points": [[0, 0], [10, 0], [10, 5]], "viewbox": [10, 5], '
                                      '"session_key": 1, "lap": 20, "driver_number": 1}}')
@@ -195,3 +195,14 @@ def test_track_outline_is_served_for_a_circuit_that_has_one(client):
     assert r.status_code == 200
     assert r.json()["points"][1] == [10, 0] and r.json()["viewbox"] == [10, 5]
     assert client.get("/api/v2/circuits/spa/track").status_code == 404
+
+
+def test_pace_for_the_season_built(client):
+    r = client.get("/api/v2/pace").json()
+    assert r["season"] == 2024 and r["seasons"] == [2024] and r["era"] == "2023-2025"
+    assert r["teams"] and all(t["lo"] <= t["gap"] <= t["hi"] for t in r["teams"])
+    assert r["teams"][0]["gap"] <= r["teams"][-1]["gap"]
+    assert {"forecast", "team_wear"} <= set(r["checks"])
+    assert client.get("/api/v2/pace", params={"era": "2023-2025"}).json()["season"] == 2024
+    assert client.get("/api/v2/pace", params={"season": 1999}).status_code == 404
+    assert client.get("/api/v2/pace", params={"era": "2026"}).status_code == 404
