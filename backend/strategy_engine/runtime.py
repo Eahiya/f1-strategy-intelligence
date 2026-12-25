@@ -68,6 +68,7 @@ class Engine:
                 continue
             out.append({"id": cid, "name": f["name"], "country": f["country"], "race_laps": f["race_laps"],
                         "n_races": f["n_races"], "pit_loss_s": f["pit_loss_s"], "pit_loss_sc_s": f["pit_loss_sc_s"],
+                        "pit_loss_sc_later_s": f.get("pit_loss_sc_later_s", f["pit_loss_sc_s"]),
                         "sc_per_race": f["sc_per_race"], "vsc_per_race": f["vsc_per_race"],
                         "allocation": f["allocation"], "max_stint": f["max_stint"]})
         return sorted(out, key=lambda c: c["name"])
@@ -216,9 +217,9 @@ class Engine:
             laps = res.lap_mean.copy()
             actual = [int(p) for p in res.pit_laps[0]]
             pits, prev_a, prev_p = [], 0, 0
-            for p, planned in zip(actual, s.pit_laps):
+            losses = ctx.stop_losses(sc[None, :], vsc[None, :], np.asarray([actual], int))[0]
+            for p, planned, loss in zip(actual, s.pit_laps, losses):
                 under = "SC" if sc[p - 1] else "VSC" if vsc[p - 1] else None
-                loss = ctx.pit_loss_sc_s if under else ctx.pit_loss_s
                 laps[p - 1] += loss
                 stretch = (p - prev_a) - (planned - prev_p)      # stint made longer (+) or shorter (-)
                 reason = None
@@ -235,6 +236,7 @@ class Engine:
                         "lap_times": [round(float(t), 3) for t in laps], "pits": pits})
         return {"era": era, "circuit": circuit, "race": race, "n_races": SIM_RACES, "race_laps": ctx.race_laps,
                 "pit_loss_s": round(ctx.pit_loss_s, 2), "pit_loss_sc_s": round(ctx.pit_loss_sc_s, 2),
+                "pit_loss_sc_later_s": round(ctx.pit_loss_sc_later_s, 2),
                 "track": _periods(sc, vsc), "plans": out}
 
     # ---- races / report ------------------------------------------------------------------------------

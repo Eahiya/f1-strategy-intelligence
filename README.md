@@ -107,13 +107,15 @@ flowchart LR
    race reports.
 2. **Cleaning.** Opening laps, pit laps, safety-car and red-flag laps, restarts, wet running and laps in traffic
    are removed, leaving 79,411 clean laps. Stops are read from real tyre changes, not the pit-lane table.
-3. **Tyre model.** For each race, lap time = driver pace + compound offset + wear (with a "cliff") + fuel +
-   warm-up. A Bayesian hierarchical model (NumPyro) pools races into circuit curves, with Pirelli grade effects
+3. **Tyre model.** For each race, lap time = driver pace + compound offset + wear + fuel + warm-up. A tyre
+   gets a "cliff" (faster wear after some lap) only if, on races held out of the fit, it predicts wear clearly
+   better than steady wear; on the current data none does. A Bayesian hierarchical model (NumPyro) pools races into circuit curves, with Pirelli grade effects
    and a season-to-season spread, so its 80% bands describe the *next* race at a circuit. 2023–25 and 2026 cars
    are separate eras and are never pooled.
 4. **Simulator.** A vectorised Monte Carlo runs 2,000 races per plan. It includes:
    - safety cars and VSCs at each circuit's measured rate;
-   - measured pit losses, which are lower under a safety car;
+   - measured pit losses: cheaper under a safety car or VSC, and cheapest once the field is already behind the
+     safety car;
    - tyre parameters drawn from the Bayesian model;
    - persistent lap noise;
    - plans that react to tyre wear and safety cars within each race.

@@ -167,3 +167,27 @@ def test_two_stop_plan_reacts_at_each_stop_and_keeps_a_legal_last_stint():
     p = res.pit_laps
     assert (p[:, 0] < 15).all() and (np.diff(p, axis=1) >= 5).all()
     assert ((50 - p[:, 1] >= 5) & (50 - p[:, 1] <= 35)).all()
+
+
+def test_a_stop_is_charged_by_where_it_falls_in_a_safety_car_or_vsc_period():
+    model, facts = tiny_model(b1=0.0, b2=0.0, offsets={"SOFT": 0, "MEDIUM": 0.0, "HARD": 0.0}, pit_loss=20.0)
+    facts["2023-2025"]["monza"].update(pit_loss_sc_s=16.0, pit_loss_sc_later_s=10.0,
+                                       pit_loss_vsc_s=17.0, pit_loss_vsc_later_s=18.0)
+    ctx = make_context(model, facts, "2023-2025", "monza", n=20, seed=0)
+    sc = draw_scenarios(ctx, model)
+    sc.sc[:, :], sc.vsc[:, :] = False, False
+    sc.sc[:, 18:24] = True       # safety car laps 19-24
+    sc.vsc[:, 34:37] = True      # VSC laps 35-37
+    total = lambda lap: simulate(Strategy(("MEDIUM", "HARD"), (lap,)), ctx, model, sc, react=False).total
+    green = total(10)
+    assert np.allclose(green - total(19), 20.0 - 16.0)    # as the safety car comes out
+    assert np.allclose(green - total(22), 20.0 - 10.0)    # with the field already slowed
+    assert np.allclose(green - total(35), 20.0 - 17.0)
+    assert np.allclose(green - total(36), 20.0 - 18.0)
+
+
+def test_facts_without_the_later_costs_fall_back_to_the_first_lap_one():
+    model, facts = tiny_model(pit_loss=20.0, pit_loss_sc=11.0)
+    ctx = make_context(model, facts, "2023-2025", "monza", n=5, seed=0, pit_loss_override=30.0)
+    assert (ctx.pit_loss_sc_s, ctx.pit_loss_sc_later_s, ctx.pit_loss_vsc_s, ctx.pit_loss_vsc_later_s) == \
+        (16.5, 16.5, 16.5, 16.5)                           # scaled with the override, as before

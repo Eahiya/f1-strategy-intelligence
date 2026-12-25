@@ -288,7 +288,13 @@ function Results({ era, circuit, info }) {
         <dl className="flex flex-wrap gap-x-8 gap-y-3 mt-4">
           <Fact label="Race distance">{info.race_laps} laps</Fact>
           <Fact label="Pit stop loss">{formatSec(info.pit_loss_s)}</Fact>
-          <Fact label="Under a safety car">{formatSec(info.pit_loss_sc_s)}</Fact>
+          <Fact label="Under a safety car">
+            {formatSec(info.pit_loss_sc_s)}
+            {info.pit_loss_sc_later_s != null && Math.abs(info.pit_loss_sc_later_s - info.pit_loss_sc_s) >= 0.05 && (
+              <span className="muted font-normal text-[14px]" title="A stop once the field is already behind the safety car">
+                {', then '}{formatSec(info.pit_loss_sc_later_s)}</span>
+            )}
+          </Fact>
           <Fact label={`Safety cars per race (${races})`}>{info.sc_per_race.toFixed(1)}</Fact>
           {info.allocation && (
             <Fact label="Tyre allocation">
