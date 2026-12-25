@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 
-export const API_URL = (process.env.REACT_APP_API_URL || 'http://localhost:8000').replace(/\/$/, '');
+export const API_URL = (import.meta.env.REACT_APP_API_URL || 'http://localhost:8000').replace(/\/$/, '');
 
 async function request(path, options = {}) {
   let res;
@@ -9,7 +9,7 @@ async function request(path, options = {}) {
       headers: { 'Content-Type': 'application/json' },
       ...options,
     });
-  } catch (e) {
+  } catch {
     throw new Error(`Can't reach the strategy server at ${API_URL}. Check that the backend is running.`);
   }
   const body = await res.json().catch(() => ({}));

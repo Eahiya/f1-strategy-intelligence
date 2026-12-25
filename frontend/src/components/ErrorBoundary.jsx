@@ -34,7 +34,7 @@ class ErrorBoundary extends Component {
     });
 
     // Send to error reporting service in production
-    if (process.env.NODE_ENV === 'production' && window.errorReporter) {
+    if (import.meta.env.PROD && window.errorReporter) {
       window.errorReporter.report(error, errorInfo);
     }
   }
@@ -77,7 +77,7 @@ class ErrorBoundary extends Component {
               {errorMessage}
             </p>
             
-            {process.env.NODE_ENV === 'development' && (
+            {import.meta.env.DEV && (
               <div className="mb-6 p-4 bg-black/50 rounded-lg overflow-auto max-h-48">
                 <pre className="text-xs text-red-400 font-mono">
                   {error?.stack}

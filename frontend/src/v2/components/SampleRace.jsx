@@ -159,7 +159,6 @@ export default function SampleRace({ era, circuit, ranked, overrides }) {
   const plansKey = JSON.stringify(plans);
   const [race, setRace] = useState(randomRace);
   const state = useAsync(() => sampleRace({ era, circuit, plans, race, ...overrides }),
-                         // eslint-disable-next-line react-hooks/exhaustive-deps
                          [era, circuit, plansKey, race, overrides]);
   const d = state.data;
   const raceLaps = d?.race_laps || 0;
