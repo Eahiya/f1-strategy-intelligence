@@ -94,6 +94,28 @@ def compare(body: CompareBody, engine: Engine = Depends(get_engine)):
                  body.sc_per_race, body.pit_loss_s)
 
 
+class CarBody(BaseModel):
+    compound: str
+    age: int = Field(..., ge=0, le=70)
+    next: str
+
+
+class UndercutBody(BaseModel):
+    era: str
+    circuit: str
+    lap: int = Field(..., ge=1, le=90)
+    gap_s: float = Field(..., ge=0, le=30)
+    you: CarBody
+    them: CarBody
+    pace_s: float = Field(0.0, ge=-3, le=3)
+
+
+@router.post("/strategy/undercut")
+def undercut(body: UndercutBody, engine: Engine = Depends(get_engine)):
+    return _call(engine.undercut, body.era, body.circuit, body.lap, body.gap_s, body.you.model_dump(),
+                 body.them.model_dump(), body.pace_s)
+
+
 @router.get("/races")
 def races(era: str, engine: Engine = Depends(get_engine)):
     return _call(engine.races, era)

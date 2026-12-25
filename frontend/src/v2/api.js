@@ -36,6 +36,7 @@ export const sampleRace = (body) => request('/strategy/sample-race', { method: '
 export const getRaces = (era) => request(`/races${qs({ era })}`);
 export const getReplay = (season, round) => request(`/races/${season}/${round}/replay`);
 export const getReport = () => request('/model/report');
+export const undercut = (body) => request('/strategy/undercut', { method: 'POST', body: JSON.stringify(body) });
 export const getPace = (era, season) => request(`/pace${qs(season ? { era, season } : { era })}`);
 
 /** Run an async function when deps change; exposes data/error/loading and a retry. */

@@ -14,6 +14,8 @@ import { groupMirrors, isMirror } from '../plans';
 import { clearScenario, readScenario, writeScenario } from '../scenario';
 import HeadToHead from '../components/HeadToHead';
 import CopyLink from '../components/CopyLink';
+import Undercut from '../components/Undercut';
+import { passLine } from '../undercut';
 import { COMPOUND_NAMES, SERIES, TIE_S, TOOLTIP, formatClock, formatGap, formatPct, formatRaceTime, formatSec, planName } from '../theme';
 
 function useDebounced(value, ms) {
@@ -296,6 +298,12 @@ function Results({ era, circuit, info }) {
             )}
           </Fact>
           <Fact label={`Safety cars per race (${races})`}>{info.sc_per_race.toFixed(1)}</Fact>
+          {passLine(info.pass_needs_s) && (
+            <Fact label="To pass here">
+              <span title="The pace edge that gives an even chance of a pass within 5 laps from half a second behind">
+                {passLine(info.pass_needs_s)}</span>
+            </Fact>
+          )}
           {info.allocation && (
             <Fact label="Tyre allocation">
               {['SOFT', 'MEDIUM', 'HARD'].filter((c) => info.allocation[c]).map((c) => (
@@ -345,6 +353,7 @@ function Results({ era, circuit, info }) {
       <BuildYourOwn key={`${era}/${circuit}`} era={era} circuit={circuit} raceLaps={info.race_laps} allowed={allowed}
                     overrides={overrides} linked={scen.plan}
                     onRun={(plan) => { setOwn(plan); record({ plan }); }} />
+      <Undercut key={`uc-${era}/${circuit}`} era={era} circuit={circuit} raceLaps={info.race_laps} allowed={allowed} />
     </div>
   );
 }

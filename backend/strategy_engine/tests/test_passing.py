@@ -83,3 +83,21 @@ def test_undercut_attempts_reads_who_came_out_ahead():
     assert (r.attacker, r.defender, r.attacker_pit, r.defender_pit) == ("B", "A", 10, 11)
     assert r.gap == pytest.approx(1.5)
     assert r.attacker_ahead == (sum(b[:12]) < sum(a[:12]))
+
+
+def test_undercut_check_scores_the_model_against_simple_rules():
+    from strategy_engine.model.passing import undercut_check
+    from strategy_engine.tests.conftest import tiny_model
+    model, facts = tiny_model(b1=0.15, b2=0.0, resid=0.2, pit_loss=20.0, race_laps=50)
+    base = dict(session_key=1, season=2024, round=1, circuit="monza", era="2023-2025", attacker="B", defender="A",
+                lap=20, attacker_pit=20, attacker_compound="MEDIUM", attacker_age=19, attacker_next="HARD",
+                defender_compound="MEDIUM", defender_age=19, defender_next="HARD")
+    att = pd.DataFrame([{**base, "gap": 0.5, "defender_pit": 23, "attacker_ahead": True},
+                        {**base, "gap": 9.0, "defender_pit": 21, "attacker_ahead": False},
+                        {**base, "gap": 8.5, "defender_pit": 21, "attacker_ahead": False},
+                        {**base, "gap": 0.4, "defender_pit": 22, "attacker_ahead": True}])
+    r = undercut_check(att, model, facts)
+    assert r["n"] == 4 and r["model"]["accuracy"] == 1.0
+    assert r["pit_first"]["accuracy"] == 0.5 and r["ahead_keeps"]["accuracy"] == 0.5
+    assert r["model"]["brier"] < r["base_rate"]["brier"]
+    assert [b["n"] for b in r["by_cover"]] == [2, 1, 1]

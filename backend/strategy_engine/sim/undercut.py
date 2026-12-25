@@ -4,7 +4,7 @@ From the line before `lap`, car A runs gap_s behind car D. Each car runs its tyr
 with lap times from the circuit's tyre model (the same draws for both cars: they race on the same track), its
 own pace offset and its own persistent lap noise. Safety cars are not included: this is the green-flag
 question. After both stops, whoever leads has the place unless the car behind passes on track: within a
-second, it tries each lap with the circuit's passing odds; otherwise it is held up 0.3 s behind.
+second, it tries each lap with the circuit's passing odds; otherwise it is held up 0.7 s behind.
 """
 from dataclasses import dataclass
 
@@ -13,7 +13,7 @@ import numpy as np
 from strategy_engine.sim.simulator import SimContext, ar1_noise
 
 ATTACK_S = 1.0       # within this, the car behind can try to pass
-HELD_S = 0.3         # how close a car that cannot pass sits behind
+HELD_S = 0.7         # how close a car that cannot pass sits behind: the median gap of close laps without a pass
 
 
 @dataclass(frozen=True)

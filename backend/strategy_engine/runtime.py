@@ -14,6 +14,8 @@ from strategy_engine.data.trace import IncompleteTiming, race_trace
 PIT_LOSS_FALLBACK_S = 22.0   # a typical stop, for a circuit with no fitted figure in any era
 from strategy_engine.eval.backtest import neutralised_periods, stint_deltas
 from strategy_engine.sim.optimizer import allowed_compounds, is_legal, optimize, ranked_entry
+from strategy_engine.model.passing import passing_params
+from strategy_engine.sim.undercut import Car, Passing, two_car
 from strategy_engine.sim.simulator import (Scenarios, Strategy, compound_params, draw_scenarios, make_context,
                                           pool_key, simulate)
 
@@ -32,9 +34,14 @@ def _read(path: Path, default=None):
     return json.loads(path.read_text()) if path.exists() else default
 
 
+UNDERCUT_COVERS = (1, 2, 3)
+UNDERCUT_RACES = 2000
+
+
 class Engine:
-    def __init__(self, laps, facts, model, backtest, funnel, races, tracks=None, pace=None):
+    def __init__(self, laps, facts, model, backtest, funnel, races, tracks=None, pace=None, passing=None):
         self.laps, self.facts, self.model = laps, facts, model
+        self.passing = passing or {"fit": None, "needs": {}, "check": {}}
         self.tracks = tracks or {}
         self.pace_fits = pace or {"seasons": {}, "checks": {}}
         self.backtest, self.funnel, self.races_meta = backtest or {}, funnel or {}, races or []
@@ -47,7 +54,7 @@ class Engine:
         laps = pd.read_parquet(d / "laps.parquet")
         return cls(laps, _read(d / "circuits.json"), _read(d / "model.json"), _read(d / "backtest.json"),
                    _read(d / "funnel.json"), _read(d / "races.json"), _read(d / "tracks.json"),
-                   _read(d / "pace.json"))
+                   _read(d / "pace.json"), _read(d / "passing.json"))
 
     # ---- lookups -------------------------------------------------------------------------------------
     def eras(self) -> dict:
@@ -72,7 +79,8 @@ class Engine:
                         "n_races": f["n_races"], "pit_loss_s": f["pit_loss_s"], "pit_loss_sc_s": f["pit_loss_sc_s"],
                         "pit_loss_sc_later_s": f.get("pit_loss_sc_later_s", f["pit_loss_sc_s"]),
                         "sc_per_race": f["sc_per_race"], "vsc_per_race": f["vsc_per_race"],
-                        "allocation": f["allocation"], "max_stint": f["max_stint"]})
+                        "allocation": f["allocation"], "max_stint": f["max_stint"],
+                        "pass_needs_s": self.passing["needs"].get(era, {}).get(cid)})
         return sorted(out, key=lambda c: c["name"])
 
     # ---- degradation ---------------------------------------------------------------------------------
@@ -274,6 +282,39 @@ class Engine:
             raise NotFound(f"can't replay this race: {e}") from e
         return {"season": season, "round": rnd, "circuit": circuit, "name": str(race.circuit_name.iloc[0]),
                 **trace}
+
+    # ---- undercut and track position -------------------------------------------------------------------
+    def undercut(self, era: str, circuit: str, lap: int, gap_s: float, you: dict, them: dict,
+                 pace_s: float = 0.0) -> dict:
+        """You run gap_s behind them before `lap`. Undercut: you stop on `lap` and they cover 1-3 laps later.
+        Overcut: they stop on `lap` and you stay out 1-3 laps longer. pace_s: how much quicker you are, s/lap."""
+        fc = self._facts(era, circuit)
+        R = int(fc["race_laps"])
+        if not 1 <= lap <= R - 1 - (UNDERCUT_COVERS[-1] + 1):
+            raise Illegal(f"the first stop must be between lap 1 and lap {R - 2 - UNDERCUT_COVERS[-1]} here")
+        ctx = make_context(self.model, self.facts, era, circuit, n=UNDERCUT_RACES)
+        legal = allowed_compounds(fc, ctx.params)
+        for c in (you["compound"], you["next"], them["compound"], them["next"]):
+            if c.upper() not in legal:
+                raise Illegal(f"{c.lower()} is not a tyre for this race; choose from {', '.join(legal).lower()}")
+        fit = self.passing.get("fit")
+        # Without a passing model (no close laps in the build) nobody passes on track: the order after the stops holds.
+        passing = Passing(*passing_params(fit, era, circuit)) if fit else Passing(-30.0, 0.0, 0.0)
+        car = lambda c, pit, pace: Car(c["compound"].upper(), int(c["age"]), c["next"].upper(), pit, pace)
+
+        def one(you_pit, them_pit, d):
+            try:
+                r = two_car(ctx, car(you, you_pit, -pace_s), car(them, them_pit, 0.0), gap_s, lap, passing, seed=d)
+            except ValueError as e:
+                raise Illegal(str(e)) from e
+            return {"cover_laps": d, **r}
+        local = fit["circuits"].get(era, {}).get(circuit) if fit else None
+        return {"era": era, "circuit": circuit, "lap": lap, "gap_s": gap_s, "pace_s": pace_s,
+                "needs_s": self.passing["needs"].get(era, {}).get(circuit),
+                "passing": {"close_laps": local["close_laps"] if local else 0, "passes": local["passes"] if local else 0},
+                "undercut": [one(lap, lap + d, d) for d in UNDERCUT_COVERS],
+                "overcut": [one(lap + d, lap, d) for d in UNDERCUT_COVERS],
+                "check": self.passing.get("check", {})}
 
     def pace(self, season: Optional[int] = None, era: Optional[str] = None) -> dict:
         """Team and driver race pace for one season (default: the latest of the era, or of all), with the era's

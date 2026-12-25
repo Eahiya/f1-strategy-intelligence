@@ -191,3 +191,86 @@ def needed_advantage(fit: dict, era: str, circuit: str) -> float:
     a, s, g = passing_params(fit, era, circuit)
     p = 1 - (1 - NEED_CHANCE) ** (1 / NEED_LAPS)
     return float((np.log(p / (1 - p)) - a - g * NEED_GAP_S) / s)
+
+
+CHECK_RACES = 400         # simulated races per real attempt
+
+
+def undercut_check(attempts: pd.DataFrame, model: dict, facts: dict) -> dict:
+    """Each real attempt predicted by the two-car simulation from the gap and both cars' tyres and stop laps,
+    with equal pace (nothing measured in that race about the cars). Scored against what happened, and against
+    "the car that stops first wins", "the car ahead keeps it" and the overall share."""
+    from strategy_engine.sim.simulator import make_context
+    from strategy_engine.sim.undercut import Car, Passing, two_car
+    never = Passing(-30.0, 0.0, 0.0)
+    rows = []
+    for _, r in attempts.iterrows():
+        if r.circuit not in facts.get(r.era, {}) or r.circuit not in model["base_lap"].get(r.era, {}):
+            continue
+        ctx = make_context(model, facts, r.era, r.circuit, n=CHECK_RACES, seed=0)
+        try:
+            res = two_car(ctx, Car(r.attacker_compound, int(r.attacker_age), r.attacker_next, int(r.attacker_pit)),
+                          Car(r.defender_compound, int(r.defender_age), r.defender_next, int(r.defender_pit)),
+                          float(r.gap), int(r.lap), never)
+        except ValueError:
+            continue
+        rows.append((res["ahead_after_stops"], bool(r.attacker_ahead), int(r.defender_pit - r.attacker_pit)))
+    if not rows:
+        return {"n": 0}
+    p, y, cover = (np.array(x) for x in zip(*rows))
+    yf = y.astype(float)
+    score = lambda q: {"accuracy": round(float(((q > 0.5) == y).mean()), 3), "brier": round(float(((q - yf) ** 2).mean()), 3)}
+    return {"n": len(y), "attacker_ahead": round(float(yf.mean()), 3), "model": score(p),
+            "pit_first": score(np.ones_like(p)), "ahead_keeps": score(np.zeros_like(p)),
+            "base_rate": score(np.full_like(p, yf.mean())),
+            "by_cover": [{"cover_laps": int(c), "n": int((cover == c).sum()),
+                          "real": round(float(yf[cover == c].mean()), 3), "predicted": round(float(p[cover == c].mean()), 3)}
+                         for c in sorted(set(cover))]}
+
+
+def held_out_log_loss(events: pd.DataFrame, folds: int = 5, seed: int = 0) -> dict:
+    """Log loss per close lap on races left out, for the model, the model without circuit differences, and one
+    pass rate for every lap."""
+    rng = np.random.default_rng(seed)
+    races = rng.permutation(events.session_key.unique())
+    fold = events.session_key.map({s: i % folds for i, s in enumerate(races)})
+    ll = lambda q, y: float(-(y * np.log(np.clip(q, 1e-6, 1)) + (1 - y) * np.log(np.clip(1 - q, 1e-6, 1))).sum())
+    tot = {"model": 0.0, "no_circuit": 0.0, "one_rate": 0.0}
+    for k in range(folds):
+        tr, te = events[fold != k], events[fold == k]
+        y = te.passed.to_numpy(float)
+        for name, sd in (("model", CIRCUIT_SD), ("no_circuit", 1e-3)):
+            f = fit_passing(tr, circuit_sd=sd)
+            a = np.array([passing_params(f, e, c)[0] for e, c in zip(te.era, te.circuit)])
+            tot[name] += ll(1 / (1 + np.exp(-(a + f["slope"] * te.advantage + f["gap"] * te.gap))), y)
+        tot["one_rate"] += ll(np.full(len(te), tr.passed.mean()), y)
+    return {k: round(v / len(events), 4) for k, v in tot.items()}
+
+
+def build_passing(laps: pd.DataFrame, model: dict, facts: dict) -> dict:
+    """passing.json: the passing fit on dry races, what each circuit needs, and the held-out checks."""
+    wet = set(laps.loc[laps.rainfall.astype(bool), "session_key"])
+    events, attempts = [], []
+    for sk, race in laps.groupby("session_key"):
+        if sk in wet:
+            continue
+        era = race.era.iloc[0]
+        adv = race_advantage(race, model["fuel_s_per_lap"][era], model["breakpoints"][era])
+        if adv is not None:
+            events.append(close_pairs(race, adv))
+        attempts.append(undercut_attempts(race))
+    events = [e for e in events if len(e)]
+    events = pd.concat(events, ignore_index=True) if events else pd.DataFrame(columns=["lap"])
+    events = events[events.lap >= 2]
+    if events.empty:
+        return {"fit": None, "needs": {}, "check": {"close_laps": 0, "passes": 0, "races": 0,
+                                                    "wet_races_left_out": len(wet), "undercuts": {"n": 0}}}
+    attempts = [a for a in attempts if len(a)]
+    attempts = pd.concat(attempts, ignore_index=True) if attempts else pd.DataFrame()
+    fit = fit_passing(events)
+    needs = {e: {c: round(needed_advantage(fit, e, c), 2) for c in cs} for e, cs in fit["circuits"].items()}
+    return {"fit": fit, "needs": needs,
+            "check": {"close_laps": int(len(events)), "passes": int(events.passed.sum()),
+                      "races": int(events.session_key.nunique()), "wet_races_left_out": len(wet),
+                      "log_loss": held_out_log_loss(events),
+                      "undercuts": undercut_check(attempts, model, facts) if len(attempts) else {"n": 0}}}

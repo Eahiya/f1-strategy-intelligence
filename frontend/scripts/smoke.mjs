@@ -196,6 +196,15 @@ await settle();
 if (!(await page.getByRole('heading', { name: /^2026: average gap/ }).count())) failures.push('pace: 2026 era still shows a 2023 season');
 console.log('checked team pace');
 
+// Undercut: the Lab's circuit facts say what passing takes, and the tool answers both ways.
+await page.goto(`${BASE}/lab?era=2023-2025&circuit=monte-carlo`, { waitUntil: 'networkidle' });
+await settle();
+if (!(await page.getByText('To pass here').count())) failures.push('undercut: no passing fact for the circuit');
+await page.getByRole('button', { name: 'Compare the options' }).click();
+await page.getByText('Overcut: they pit first, you stay out').waitFor({ timeout: 20000 }).catch(() => {});
+if ((await page.locator('section[aria-labelledby="undercut-title"] tbody tr').count()) !== 6) failures.push('undercut: expected six options');
+console.log('checked undercut');
+
 await browser.close();
 for (const r of rejected) failures.push(`the API refused a request the app made: ${r}`);
 if (failures.length) {

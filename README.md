@@ -51,6 +51,12 @@ what teams actually did in races it never saw.
   recommendation, so the comparison is like-for-like.
 - **Head-to-head.** Pick any two plans, or your own against one, and see how often each finishes ahead on the same
   2,000 races, the typical margin, the race-by-race spread, and how a safety car changes it.
+- **Undercut or overcut?** You're behind a car: set the gap, both cars' tyres and how much quicker you are (or
+  pick two teams from Team Pace). The two cars race 2,000 times: how often you're ahead after both stops and at
+  the flag, if they cover 1, 2 or 3 laps later, and the same if they pit first and you stay out. Each circuit shows
+  how much quicker a car needs to be to pass there: 1.5 s/lap at Monaco, under 0.1 s/lap at Abu Dhabi.
+  On 157 real undercuts in dry races the simulation called 62% right, against 54% for "the car ahead keeps the
+  place" and 47% for "the car that pits first wins".
 - **Share a scenario.** The address keeps every setting: what-if values, your plan, the head-to-head pair and the
   simulated race on screen. **Copy link** copies it, and the link opens on exactly that view.
 
@@ -142,7 +148,13 @@ flowchart LR
    into the team's trend (a random walk across rounds), a one-race term for how well the car suits the track,
    the driver's offset within the team and the field's shift. The model is linear and Gaussian, so its
    posterior is exact; its four spreads are chosen by marginal likelihood.
-7. **Circuit maps.** Each outline is traced from one clean racing lap of real car positions (OpenF1
+7. **Passing and the undercut.** The running order on every lap is rebuilt from cumulative lap times. Each green
+   lap a car starts within a second of the car ahead is a chance to pass (about 14,000 in dry races); the chance
+   is logistic in the follower's expected pace advantage (driver, compound and tyre age, from the race's own fit)
+   and the gap, with circuit intercepts pooled towards the era's average. The undercut tool runs two cars on the
+   circuit's tyre model, pit loss and lap noise; a car that can't pass sits 0.7 s behind, the median gap of
+   close laps without a pass. Safety cars are left out.
+8. **Circuit maps.** Each outline is traced from one clean racing lap of real car positions (OpenF1
    `/location`) and resampled to 300 points. All 26 circuits have a map.
 
 The full method, formulas and cleaning counts are in [docs/METHODOLOGY.md](docs/METHODOLOGY.md).
@@ -171,8 +183,12 @@ from the real ones, so the cliffs stay. The app reports this rather than hiding 
   accurate per lap, but it has no tyre curve the simulator could use.
 - **Single races vary a lot.** One simulated race can swing by tens of seconds between plans. This is mostly
   because each compound's pace is uncertain by about 0.85 s a lap. The averages over 2,000 races are stable.
-- **Not simulated:** overtaking, track position and traffic. Many stop-count misses are races where a safety
-  car fell at a convenient moment.
+- **Not simulated in the full race:** overtaking, track position and traffic; only the two-car undercut tool
+  models them. Many stop-count misses are races where a safety car fell at a convenient moment.
+- **Passing differs less between circuits than you might expect.** Most of the difference comes from pace and
+  the gap; held-out races gain little from a separate rate per circuit, so thinly raced circuits sit close to
+  the average. The undercut check uses the tyre model fitted on all races, including the ones predicted, and
+  treats both cars as equally quick.
 - **2026** has one race per circuit so far, so its circuit curves lean on the era average.
 - **Wet races** are excluded.
 
@@ -231,7 +247,7 @@ cd backend
 venv/bin/python -m strategy_engine.pipeline --stage all --workers 4
 ```
 
-Single stages are `--stage fit`, `--stage pace`, `--stage backtest` and `--stage tracks`.
+Single stages are `--stage fit`, `--stage pace`, `--stage passing`, `--stage backtest` and `--stage tracks`.
 
 ## API
 
@@ -250,6 +266,7 @@ Base path: `/api/v2`. All responses are JSON.
 | GET | `/races?era=` | Past races available for replay |
 | GET | `/races/{season}/{round}/replay` | The held-out plan against the top ten's actual strategies |
 | GET | `/races/{season}/{round}/trace` | Every car's real lap times, pit stops and tyres, for the track-map replay |
+| POST | `/strategy/undercut` | Two cars, one place: the undercut and overcut with 1-3 laps between stops, after the stops and at the flag |
 | GET | `/pace?era=&season=` | Team ranking, round-by-round pace, teammate gaps and the held-out checks for one season |
 | GET | `/model/report` | Dataset, cleaning funnel, backtest metrics and limitations |
 
@@ -267,7 +284,7 @@ curl -X POST https://f1-strategy-engine-api.vercel.app/api/v2/strategy/optimize 
 ```
 backend/strategy_engine/
 ├── data/        # OpenF1 and Jolpica clients, ingest, lap cleaning, Pirelli allocations, circuit outlines
-├── model/       # Bayesian hierarchy, degradation, fuel, tyre management, lap noise, team pace, baselines
+├── model/       # Bayesian hierarchy, degradation, fuel, tyre management, lap noise, team pace, passing, baselines
 ├── sim/         # Monte Carlo simulator, optimizer, plain-language explanations
 ├── eval/        # Leave-one-race-out backtest
 ├── artifacts/   # Fitted models, backtest results, lap table and circuit outlines (committed)

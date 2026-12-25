@@ -11,7 +11,7 @@ from strategy_engine.tests.test_pipeline import clients
 @pytest.fixture(scope="module")
 def client(tmp_path_factory):
     out = tmp_path_factory.mktemp("artifacts")
-    pipeline.run(["ingest", "build", "fit", "pace", "backtest"], [2024], client_factory=clients(), artifact_dir=out,
+    pipeline.run(["ingest", "build", "fit", "pace", "passing", "backtest"], [2024], client_factory=clients(), artifact_dir=out,
                  n_boot=10)
     (out / "tracks.json").write_text('{"monza": {"points": [[0, 0], [10, 0], [10, 5]], "viewbox": [10, 5], '
                                      '"session_key": 1, "lap": 20, "driver_number": 1}}')
@@ -206,3 +206,18 @@ def test_pace_for_the_season_built(client):
     assert client.get("/api/v2/pace", params={"era": "2023-2025"}).json()["season"] == 2024
     assert client.get("/api/v2/pace", params={"season": 1999}).status_code == 404
     assert client.get("/api/v2/pace", params={"era": "2026"}).status_code == 404
+
+
+def test_undercut_from_the_passing_model_built(client):
+    c = client.get("/api/v2/circuits", params={"era": "2023-2025"}).json()[0]
+    assert "pass_needs_s" in c
+    body = {"era": "2023-2025", "circuit": c["id"], "lap": 15, "gap_s": 1.2, "pace_s": 0.1,
+            "you": {"compound": "MEDIUM", "age": 14, "next": "HARD"},
+            "them": {"compound": "MEDIUM", "age": 14, "next": "HARD"}}
+    r = client.post("/api/v2/strategy/undercut", json=body)
+    assert r.status_code == 200, r.text
+    r = r.json()
+    assert len(r["undercut"]) == 3 and len(r["overcut"]) == 3
+    assert all(0 <= o["ahead_at_flag"] <= 1 for o in r["undercut"] + r["overcut"])
+    bad = client.post("/api/v2/strategy/undercut", json={**body, "lap": 200})
+    assert bad.status_code == 422
