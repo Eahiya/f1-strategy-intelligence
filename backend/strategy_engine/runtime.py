@@ -145,6 +145,42 @@ class Engine:
                                     "best_label": best["label"]}
         return entry
 
+    def compare(self, era: str, circuit: str, plans, sc_per_race=None, pit_loss_s=None) -> dict:
+        """Two plans on the same simulated races: how often the first finishes ahead and by how much.
+        Margins are B minus A in seconds, so a positive margin means A was faster."""
+        if len(plans) != 2:
+            raise Illegal("compare exactly two plans")
+        fc = self._facts(era, circuit)
+        ctx = make_context(self.model, self.facts, era, circuit, n=SIM_RACES, sc_override=sc_per_race,
+                           pit_loss_override=pit_loss_s)
+        a, b = (self._strategy(fc, ctx, p["compounds"], p["pit_laps"]) for p in plans)
+        if a == b:
+            raise Illegal("pick two different plans")
+        scen = draw_scenarios(ctx, self.model)
+        ra, rb = simulate(a, ctx, self.model, scen), simulate(b, ctx, self.model, scen)
+        margin = rb.total - ra.total
+        ahead = margin > 0
+        neutral = (scen.sc | scen.vsc).any(axis=1)
+        lo, hi = np.percentile(margin, [1, 99])
+        if hi - lo < 1e-6:
+            lo, hi = lo - 0.5, hi + 0.5
+        edges = np.linspace(lo, hi, COMPARE_BINS + 1)
+        counts, _ = np.histogram(np.clip(margin, lo, hi), bins=edges)
+
+        def split(mask):
+            n = int(mask.sum())
+            return {"races": n, "a_ahead": round(float(ahead[mask].mean()), 4) if n else None}
+
+        return {"era": era, "circuit": circuit, "n_races": SIM_RACES,
+                "plans": [{"label": s.label(), "compounds": list(s.compounds), "pit_laps": list(s.pit_laps),
+                           "stops": s.stops, "mean": round(float(r.total.mean()), 3)}
+                          for s, r in ((a, ra), (b, rb))],
+                "a_ahead": round(float(ahead.mean()), 4),
+                "margin": {q: round(float(np.percentile(margin, v)), 3)
+                           for q, v in (("p10", 10), ("median", 50), ("p90", 90))},
+                "histogram": {"edges": [round(float(e), 3) for e in edges], "counts": [int(c) for c in counts]},
+                "neutralised": split(neutral), "green": split(~neutral)}
+
     @staticmethod
     def _strategy(fc, ctx, compounds, pit_laps) -> Strategy:
         s = Strategy(tuple(c.upper() for c in compounds), tuple(int(p) for p in pit_laps))
@@ -228,6 +264,7 @@ class Engine:
 
 
 SIM_RACES = 2000
+COMPARE_BINS = 30
 
 
 def _periods(sc, vsc) -> List[dict]:

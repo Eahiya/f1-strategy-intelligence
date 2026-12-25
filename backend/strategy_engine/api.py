@@ -84,6 +84,16 @@ def sample_race(body: SampleRaceBody, engine: Engine = Depends(get_engine)):
                  body.sc_per_race, body.pit_loss_s)
 
 
+class CompareBody(OptimizeBody):
+    plans: List[PlanBody] = Field(..., min_length=2, max_length=2)
+
+
+@router.post("/strategy/compare")
+def compare(body: CompareBody, engine: Engine = Depends(get_engine)):
+    return _call(engine.compare, body.era, body.circuit, [p.model_dump() for p in body.plans],
+                 body.sc_per_race, body.pit_loss_s)
+
+
 @router.get("/races")
 def races(era: str, engine: Engine = Depends(get_engine)):
     return _call(engine.races, era)
