@@ -104,6 +104,11 @@ def replay(season: int, rnd: int, engine: Engine = Depends(get_engine)):
     return _call(engine.replay, season, rnd)
 
 
+@router.get("/races/{season}/{rnd}/trace")
+def trace(season: int, rnd: int, engine: Engine = Depends(get_engine)):
+    return _call(engine.trace, season, rnd)
+
+
 @router.get("/model/report")
 def report(engine: Engine = Depends(get_engine)):
     return engine.report()

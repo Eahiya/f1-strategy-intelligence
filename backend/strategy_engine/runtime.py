@@ -9,6 +9,9 @@ import numpy as np
 import pandas as pd
 
 from strategy_engine.config import DEFAULT_ERA, ERAS
+from strategy_engine.data.trace import IncompleteTiming, race_trace
+
+PIT_LOSS_FALLBACK_S = 22.0   # a typical stop, for a circuit with no fitted figure in any era
 from strategy_engine.eval.backtest import neutralised_periods, stint_deltas
 from strategy_engine.sim.optimizer import allowed_compounds, is_legal, optimize, ranked_entry
 from strategy_engine.sim.simulator import (Scenarios, Strategy, compound_params, draw_scenarios, make_context,
@@ -250,6 +253,23 @@ class Engine:
                 race = self.laps[self.laps.session_key == r["session_key"]]
                 return {**r, "neutralised": neutralised_periods(race)}
         raise NotFound(f"no evaluated race for {season} round {rnd}")
+
+    def trace(self, season: int, rnd: int) -> dict:
+        """The real race lap by lap for every car, for the track-map replay."""
+        race = self.laps[(self.laps.season == season) & (self.laps["round"] == rnd)]
+        if race.empty:
+            raise NotFound(f"no lap data for {season} round {rnd}")
+        circuit = str(race.circuit.iloc[0])
+        # A circuit the era's model has no figures for borrows its pit loss from another era.
+        era = str(race.era.iloc[0])
+        losses = [f[circuit]["pit_loss_s"] for e, f in sorted(self.facts.items(), key=lambda kv: kv[0] != era)
+                  if circuit in f]
+        try:
+            trace = race_trace(race, float(losses[0]) if losses else PIT_LOSS_FALLBACK_S)
+        except IncompleteTiming as e:
+            raise NotFound(f"can't replay this race: {e}") from e
+        return {"season": season, "round": rnd, "circuit": circuit, "name": str(race.circuit_name.iloc[0]),
+                **trace}
 
     def report(self) -> dict:
         laps = self.laps
