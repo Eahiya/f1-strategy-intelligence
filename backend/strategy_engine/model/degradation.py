@@ -317,6 +317,10 @@ def fit_model(laps: pd.DataFrame, facts: dict, exclude_session: Optional[int] = 
         model["management"][era] = _management(el if exclude_session is None else el[el.session_key != exclude_session],
                                                 model, facts, era)
         print(f"[pipeline] management {era}: m={model['management'][era]['m']:.2f} per 10 laps")
+    from strategy_engine.model.start import estimate_start_cost
+    start = estimate_start_cost(laps, exclude_session=exclude_session)
+    model["start"] = start
+    model["start_s"] = {era: {c: v["s"] for c, v in d.items() if isinstance(v, dict)} for era, d in start.items()}
     model["sc_lap_factor"] = _status_factor(laps, "SC") or 1.4
     model["vsc_lap_factor"] = _status_factor(laps, "VSC") or 1.3
     return model

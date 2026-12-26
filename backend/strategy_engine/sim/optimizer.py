@@ -79,8 +79,9 @@ def _stint_cost_tables(ctx, race_laps):
     return tables
 
 
-def _det_score(s: Strategy, tables, pit_loss, race_laps):
-    return sum(tables[c][b - a + 1] for c, a, b in s.stints(race_laps)) + pit_loss * s.stops
+def _det_score(s: Strategy, tables, pit_loss, race_laps, start_s=None):
+    return (sum(tables[c][b - a + 1] for c, a, b in s.stints(race_laps)) + pit_loss * s.stops
+            + (start_s or {}).get(s.compounds[0], 0.0))
 
 
 def _neighbours(s: Strategy, fc, race_laps, available=None):
@@ -118,7 +119,7 @@ def optimize(model, facts, era, circuit, sc_override=None, pit_loss_override=Non
     tables = _stint_cost_tables(ctx, R)
     by_stops = {}
     for s in cands:
-        by_stops.setdefault(s.stops, []).append((_det_score(s, tables, ctx.pit_loss_s, R), s))
+        by_stops.setdefault(s.stops, []).append((_det_score(s, tables, ctx.pit_loss_s, R, ctx.start_s), s))
 
     coarse_ctx = make_context(model, facts, era, circuit, n=min(COARSE_N, n), seed=seed,
                               sc_override=sc_override, pit_loss_override=pit_loss_override)

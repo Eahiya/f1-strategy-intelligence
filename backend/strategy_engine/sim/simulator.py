@@ -48,6 +48,7 @@ class SimContext:
     max_stint: Dict[str, int] = field(default_factory=dict)      # label -> longest stint seen
     params: Dict[str, dict] = field(default_factory=dict)        # label -> DegParams used when no bootstrap
     boot: Dict[str, np.ndarray] = field(default_factory=dict)    # label -> (n_boot, 3)
+    start_s: Dict[str, float] = field(default_factory=dict)      # label -> lap-1 cost of starting on it
     pit_loss_sc_later_s: Optional[float] = None    # later in a safety-car period (default: pit_loss_sc_s)
     pit_loss_vsc_s: Optional[float] = None         # on the lap a VSC begins (default: pit_loss_sc_s)
     pit_loss_vsc_later_s: Optional[float] = None   # later in a VSC (default: pit_loss_vsc_s)
@@ -154,7 +155,8 @@ def make_context(model: dict, facts: dict, era: str, circuit: str, n: int = 2000
         warmup_s=model.get("warmup_s", {}).get(era, 0.0),
         management=float(model.get("management", {}).get(era, {}).get("m", 0.0)),
         ar1=float(model.get("noise_ar1", {}).get(era, 0.0)),
-        min_stint=int(fc.get("min_stint", 1)), max_stint=dict(fc.get("max_stint", {})))
+        min_stint=int(fc.get("min_stint", 1)), max_stint=dict(fc.get("max_stint", {})),
+        start_s={k: float(v) for k, v in model.get("start_s", {}).get(era, {}).items()})
     for label in ("SOFT", "MEDIUM", "HARD"):
         p = compound_params(model, fc, era, circuit, label)
         if p is None:
@@ -294,6 +296,7 @@ def _lap_times(strategy: Strategy, ctx: SimContext, sc: Scenarios, react: bool):
     hinge = np.maximum(0.0, age - bp)
     times = off + (b1 * age + b2 * hinge) * wear_multiplier(length, ctx.management)
     times += np.where(age == 1, ctx.warmup_s, 0.0)                  # first flying lap of each stint
+    times[:, 0] += ctx.start_s.get(strategy.compounds[0], 0.0)        # cold tyres off the line
     times += ctx.base_lap + ctx.fuel * (R - laps) + ctx.resid_sd * sc.noise
     times = np.where(sc.sc, times * ctx.sc_factor, np.where(sc.vsc, times * ctx.vsc_factor, times))
     lap_mean = times.mean(axis=0)
