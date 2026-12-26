@@ -105,9 +105,19 @@ const raceNo = async () => (await race.getByText(/^Race [\d,]+ of 2,000$/).textC
 const first = await raceNo();
 if (!first) failures.push('lab: no simulated race shown');
 const lapNow = async () => Number((await race.getByRole('slider', { name: 'Lap' }).inputValue().catch(() => '0')) || 0);
+const clockNow = async () => ((await race.getByTestId('race-clock').textContent().catch(() => '')) || '').match(/\d+:\d\d:\d\d/)?.[0];
+// It plays at the real pace of the race by default: the race clock runs, a lap takes about a minute and a half.
+if ((await race.getByRole('combobox', { name: 'Playback speed' }).inputValue().catch(() => '')) !== '1') {
+  failures.push('lab: the race does not start at real pace');
+}
+const clockAtStart = await clockNow();
+await page.waitForTimeout(2500);
+if (!clockAtStart || (await clockNow()) === clockAtStart) failures.push('lab: the race clock is not running');
+// At the quick speed the laps tick by.
+await race.getByRole('combobox', { name: 'Playback speed' }).selectOption('quick');
 const lapAtStart = await lapNow();
 await page.waitForTimeout(3000);
-if (!((await lapNow()) > lapAtStart)) failures.push('lab: simulated race is not playing');
+if (!((await lapNow()) > lapAtStart)) failures.push('lab: simulated race is not playing at the quick speed');
 if (!(await race.getByRole('img', { name: /^Track map/ }).count())) failures.push('lab: no track map for Jeddah');
 await race.getByRole('slider', { name: 'Lap' }).fill('50');
 await page.waitForTimeout(1500);
@@ -170,6 +180,7 @@ const real = page.locator('section[aria-labelledby="real-title"]');
 await real.locator('ol[aria-label="Running order"] li').nth(19).waitFor({ timeout: 60000 })
   .catch(() => failures.push('real race: no running order for 20 cars'));
 if (!(await real.locator('svg[role="img"] circle').count())) failures.push('real race: no cars on the track map');
+if (!(await real.getByRole('combobox', { name: 'Playback speed' }).count())) failures.push('real race: no playback speed');
 await real.locator('input[type="range"]').fill('57');
 await page.waitForTimeout(500);
 const podium = (await real.locator('ol[aria-label="Running order"]').innerText()).split('\n').slice(0, 6).join(' ');
