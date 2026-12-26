@@ -249,8 +249,13 @@ def _management(era_laps: pd.DataFrame, model: dict, facts: dict, era: str) -> d
     """Tyre management for one era, chosen on within-stint lap-time change against this model's own wear curves
     (see choose_management). Circuits without a fitted base lap are left out, as in the backtest."""
     from strategy_engine.eval.backtest import _model_pred, stint_deltas
+    from strategy_engine.sim.simulator import compound_params
     rows = stint_deltas(era_laps, model["fuel_s_per_lap"])
     rows = rows[rows.circuit.isin(model["base_lap"][era]) & rows.circuit.isin(facts.get(era, {}))]
+    # only compounds with a fitted curve (a few laps on one set give none)
+    has = {(c, k): compound_params(model, facts[era][c], era, c, k) is not None
+           for c, k in rows[["circuit", "compound"]].drop_duplicates().itertuples(index=False)}
+    rows = rows[[has[(c, k)] for c, k in zip(rows.circuit, rows.compound)]]
     if rows.empty or rows.session_key.nunique() < 3:
         return {"m": 0.0, "kept": False}
     plain = {**model, "management": {}, "warmup_s": {}}
