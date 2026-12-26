@@ -108,7 +108,7 @@ wear_multiplier(L) = clip(exp(-m * (L - 20) / 10), 0.5, 1.5)      L = the stint'
 `m` is chosen per era on a grid (0 to 1 in steps of 0.05) by the mean absolute error of within-stint lap-time
 change against the era's own fitted curves, the same quantity the backtest scores; absolute error, because laps
 behind traffic would decide a squared fit. It is refitted in every backtest fold without the held-out race. The
-build gives `m = 0.15` for 2023-25 (each extra 10 planned laps cuts wear by 14%) and `m = 0.45` for 2026 (36%).
+build gives `m = 0.15` for 2023-25 (each extra 10 planned laps cuts wear by 14%) and `m = 0.40` for 2026 (33%).
 Earlier versions fitted per-stint slopes by least squares and set `m = 0` unless a bootstrap interval excluded
 0; it never did, and the model over-predicted long-stint wear by a factor of two. Most races barely constrain
 `m` (their stints are near 20 laps), so the held-out backtest below is the test that decides it.

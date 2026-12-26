@@ -179,7 +179,7 @@ turn, the whole model is refitted without it, and its predictions are compared w
 
 The race-time ranges are well calibrated, and the tyre model now beats a simple linear wear rate on per-lap
 error. That came from measuring tyre management: the longer a stint is planned, the more slowly its tyres wear
-(14% less per extra 10 laps in 2023-25, 36% in 2026). It lifted the stop-count match from 47 to 49 races, but
+(14% less per extra 10 laps in 2023-25, 33% in 2026). It lifted the stop-count match from 47 to 49 races, but
 the recommended first stops moved about a lap further from the real ones. The app reports both.
 
 ## Limitations
