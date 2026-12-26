@@ -46,7 +46,8 @@
    "pit_first": {
     "accuracy": 0.465,
     "brier": 0.535
-   }
+   },
+   "with_pace": 0
   },
   "wet_races_left_out": 20
  },

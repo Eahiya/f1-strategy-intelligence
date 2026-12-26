@@ -196,36 +196,53 @@ def needed_advantage(fit: dict, era: str, circuit: str) -> float:
 CHECK_RACES = 400         # simulated races per real attempt
 
 
-def undercut_check(attempts: pd.DataFrame, model: dict, facts: dict) -> dict:
-    """Each real attempt predicted by the two-car simulation from the gap and both cars' tyres and stop laps,
-    with equal pace (nothing measured in that race about the cars). Scored against what happened, and against
-    "the car that stops first wins", "the car ahead keeps it" and the overall share."""
+def predict_undercuts(attempts: pd.DataFrame, model: dict, facts: dict, pace: Optional[dict] = None) -> pd.DataFrame:
+    """Each real attempt predicted by the two-car simulation from the gap and both cars' tyres and stop laps.
+    pace: {(session_key, driver): s/lap against the field, as it stood before the race}; when both cars have one,
+    the cars run at those paces, otherwise at equal pace. Columns: session_key, p (chance the car that stopped
+    first is ahead after both stops), y (it was), cover (laps between the stops), pace_known."""
     from strategy_engine.sim.simulator import make_context
     from strategy_engine.sim.undercut import Car, Passing, two_car
     never = Passing(-30.0, 0.0, 0.0)
+    pace = pace or {}
     rows = []
     for _, r in attempts.iterrows():
         if r.circuit not in facts.get(r.era, {}) or r.circuit not in model["base_lap"].get(r.era, {}):
             continue
+        pa, pd_ = pace.get((int(r.session_key), r.attacker)), pace.get((int(r.session_key), r.defender))
+        known = pa is not None and pd_ is not None
         ctx = make_context(model, facts, r.era, r.circuit, n=CHECK_RACES, seed=0)
         try:
-            res = two_car(ctx, Car(r.attacker_compound, int(r.attacker_age), r.attacker_next, int(r.attacker_pit)),
-                          Car(r.defender_compound, int(r.defender_age), r.defender_next, int(r.defender_pit)),
+            res = two_car(ctx, Car(r.attacker_compound, int(r.attacker_age), r.attacker_next, int(r.attacker_pit),
+                                   pa if known else 0.0),
+                          Car(r.defender_compound, int(r.defender_age), r.defender_next, int(r.defender_pit),
+                              pd_ if known else 0.0),
                           float(r.gap), int(r.lap), never)
-        except ValueError:
+        except (ValueError, KeyError):
             continue
-        rows.append((res["ahead_after_stops"], bool(r.attacker_ahead), int(r.defender_pit - r.attacker_pit)))
-    if not rows:
+        rows.append(dict(session_key=int(r.session_key), p=res["ahead_after_stops"], y=bool(r.attacker_ahead),
+                         cover=int(r.defender_pit - r.attacker_pit), pace_known=known))
+    return pd.DataFrame(rows, columns=["session_key", "p", "y", "cover", "pace_known"])
+
+
+def score_undercuts(pred: pd.DataFrame) -> dict:
+    """The predictions scored against what happened, and against "the car that stops first wins", "the car ahead
+    keeps it" and the overall share."""
+    if pred.empty:
         return {"n": 0}
-    p, y, cover = (np.array(x) for x in zip(*rows))
+    p, y, cover = pred.p.to_numpy(float), pred.y.to_numpy(bool), pred.cover.to_numpy(int)
     yf = y.astype(float)
     score = lambda q: {"accuracy": round(float(((q > 0.5) == y).mean()), 3), "brier": round(float(((q - yf) ** 2).mean()), 3)}
-    return {"n": len(y), "attacker_ahead": round(float(yf.mean()), 3), "model": score(p),
-            "pit_first": score(np.ones_like(p)), "ahead_keeps": score(np.zeros_like(p)),
+    return {"n": len(y), "with_pace": int(pred.pace_known.sum()), "attacker_ahead": round(float(yf.mean()), 3),
+            "model": score(p), "pit_first": score(np.ones_like(p)), "ahead_keeps": score(np.zeros_like(p)),
             "base_rate": score(np.full_like(p, yf.mean())),
             "by_cover": [{"cover_laps": int(c), "n": int((cover == c).sum()),
                           "real": round(float(yf[cover == c].mean()), 3), "predicted": round(float(p[cover == c].mean()), 3)}
                          for c in sorted(set(cover))]}
+
+
+def undercut_check(attempts: pd.DataFrame, model: dict, facts: dict, pace: Optional[dict] = None) -> dict:
+    return score_undercuts(predict_undercuts(attempts, model, facts, pace))
 
 
 def held_out_log_loss(events: pd.DataFrame, folds: int = 5, seed: int = 0) -> dict:

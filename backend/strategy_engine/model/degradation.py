@@ -15,7 +15,7 @@ import pandas as pd
 from strategy_engine.config import DRY_COMPOUNDS
 from strategy_engine.model.fuel import estimate_fuel_effect
 from strategy_engine.model.linear import RaceFit, fit_race, key_of
-from strategy_engine.model.management import estimate_management
+from strategy_engine.model.management import choose_management
 from strategy_engine.model.noise import estimate_ar1
 
 BP_GRID = range(8, 46)
@@ -245,6 +245,25 @@ def _pool_hierarchically(per: dict, bps: Dict[str, int], n_draws: int, seed_part
     return circuits, boots, glob, diag
 
 
+def _management(era_laps: pd.DataFrame, model: dict, facts: dict, era: str) -> dict:
+    """Tyre management for one era, chosen on within-stint lap-time change against this model's own wear curves
+    (see choose_management). Circuits without a fitted base lap are left out, as in the backtest."""
+    from strategy_engine.eval.backtest import _model_pred, stint_deltas
+    from strategy_engine.sim.simulator import compound_params
+    rows = stint_deltas(era_laps, model["fuel_s_per_lap"])
+    rows = rows[rows.circuit.isin(model["base_lap"][era]) & rows.circuit.isin(facts.get(era, {}))]
+    # only compounds with a fitted curve (a few laps on one set give none)
+    has = {(c, k): compound_params(model, facts[era][c], era, c, k) is not None
+           for c, k in rows[["circuit", "compound"]].drop_duplicates().itertuples(index=False)}
+    rows = rows[[has[(c, k)] for c, k in zip(rows.circuit, rows.compound)]]
+    if rows.empty or rows.session_key.nunique() < 3:
+        return {"m": 0.0, "kept": False}
+    plain = {**model, "management": {}, "warmup_s": {}}
+    rows = rows.assign(wear0=_model_pred(rows, plain, facts),
+                       warm=np.where(rows.anchor_warm, model["warmup_s"].get(era, 0.0), 0.0))
+    return choose_management(rows)
+
+
 def fit_model(laps: pd.DataFrame, facts: dict, exclude_session: Optional[int] = None, n_boot: int = 200,
               seed: int = 0, cache: Optional[dict] = None) -> dict:
     cache = cache if cache is not None else {}
@@ -271,11 +290,8 @@ def fit_model(laps: pd.DataFrame, facts: dict, exclude_session: Optional[int] = 
         model["warmup_s"][era] = round(float(np.median([f.warmup for f in fits.values()])), 4) if fits else 0.0
         model["breakpoints"][era] = bps
         clean_fit = clean if exclude_session is None else clean[clean.session_key != exclude_session]
-        m, ci = estimate_management(clean_fit, fits, bps, fuel)
-        model["management"][era] = {"m": round(m, 3), "ci": [round(ci[0], 3), round(ci[1], 3)]}
         model["noise_ar1"][era] = estimate_ar1(clean_fit, fits, bps, fuel)
         print(f"[pipeline] lap noise persistence {era}: phi={model['noise_ar1'][era]:.2f}")
-        print(f"[pipeline] management {era}: m={m:.2f} per 10 laps (95% interval {ci[0]:.2f} to {ci[1]:.2f})")
 
         # gather per circuit/label
         per = {}
@@ -298,6 +314,9 @@ def fit_model(laps: pd.DataFrame, facts: dict, exclude_session: Optional[int] = 
             base[c] = round(float(np.mean([_top10_base(f, el[el.session_key == f.session_key]) for f in pref])), 4)
         model["circuits"][era], model["bootstrap"][era] = circuits, boots
         model["residual_sd"][era], model["base_lap"][era] = resid, base
+        model["management"][era] = _management(el if exclude_session is None else el[el.session_key != exclude_session],
+                                                model, facts, era)
+        print(f"[pipeline] management {era}: m={model['management'][era]['m']:.2f} per 10 laps")
     model["sc_lap_factor"] = _status_factor(laps, "SC") or 1.4
     model["vsc_lap_factor"] = _status_factor(laps, "VSC") or 1.3
     return model

@@ -193,6 +193,11 @@ def _evaluate_race(meta: dict) -> dict:
             out["pit"].append({"pct": float(np.mean(sim < a["race_time"])),
                                "inside": bool(np.percentile(sim, 10) <= a["race_time"] <= np.percentile(sim, 90))})
 
+    att = _STATE.get("attempts", {}).get(sk)
+    if att is not None and len(att):
+        from strategy_engine.model.passing import predict_undercuts
+        out["undercuts"] = predict_undercuts(att, model, facts, pace=_STATE.get("pre_pace")).to_dict("records")
+
     out["race"] = {
         "season": meta["season"], "round": meta["round"], "circuit": circ, "session_key": sk,
         "name": meta["name"], "era": era,
@@ -217,6 +222,28 @@ def _by_age(ages, preds) -> list:
     return rows
 
 
+def _undercut_inputs(laps: pd.DataFrame, full: dict):
+    """The real undercut attempts of each dry race ({session_key: DataFrame}) and each driver's race pace as it
+    stood before each race ({(session_key, driver): s/lap}, from earlier rounds of the season only)."""
+    from strategy_engine.model.pace import pre_race_pace, race_paces
+    from strategy_engine.model.passing import undercut_attempts
+    wet = set(laps.loc[laps.rainfall.astype(bool), "session_key"])
+    attempts = {}
+    for sk, race in laps.groupby("session_key"):
+        if sk not in wet:
+            a = undercut_attempts(race)
+            if len(a):
+                attempts[int(sk)] = a
+    pace = {}
+    for era, d in laps.groupby("era"):
+        paces = race_paces(d, full["fuel_s_per_lap"][era], full["breakpoints"][era],
+                           phi=(full.get("noise_ar1") or {}).get(era, 0.6))
+        if len(paces):
+            pre = pre_race_pace(paces)
+            pace.update({(int(k), drv): float(v) for k, drv, v in zip(pre.session_key, pre.driver, pre.pace)})
+    return attempts, pace
+
+
 def run_backtest(laps: pd.DataFrame, facts: dict, allocations: Optional[pd.DataFrame] = None, n_boot: int = 30,
                  n_sims: int = 500, lgbm_trees: int = 300, workers: int = 1) -> dict:
     """workers > 1 evaluates held-out races in parallel processes (same results, in race order)."""
@@ -228,8 +255,9 @@ def run_backtest(laps: pd.DataFrame, facts: dict, allocations: Optional[pd.DataF
     # LightGBM stalls inside spawned worker processes.
     lgbm_preds = {int(sk): lgbm.fit_predict(deltas[deltas.session_key != sk], test, lgbm_trees).tolist()
                   for sk, test in deltas.groupby("session_key")}
+    attempts, pre_pace = _undercut_inputs(laps, full)
     state = dict(laps=laps, facts=facts, cache=cache, full=full, deltas=deltas, n_boot=n_boot, n_sims=n_sims,
-                 lgbm_preds=lgbm_preds)
+                 lgbm_preds=lgbm_preds, attempts=attempts, pre_pace=pre_pace)
     metas = [{"session_key": int(m.session_key), "era": m.era, "circuit": m.circuit, "season": int(m.season),
               "round": int(m["round"]), "name": m.get("circuit_name", m.circuit)} for _, m in races.iterrows()]
     if workers > 1:
@@ -256,7 +284,7 @@ def run_backtest(laps: pd.DataFrame, facts: dict, allocations: Optional[pd.DataF
         finally:
             _STATE.clear()
 
-    per_race, excluded, ages, conf, window_err, pit = [], [], [], Counter(), [], []
+    per_race, excluded, ages, conf, window_err, pit, undercuts = [], [], [], Counter(), [], [], []
     preds = {k: [] for k in ("model", "baseline_mean", "baseline_linear", "lgbm", "actual")}
     for o in outs:
         if "excluded" in o:
@@ -271,6 +299,7 @@ def run_backtest(laps: pd.DataFrame, facts: dict, allocations: Optional[pd.DataF
         if o["first_err"] is not None:
             window_err.append(o["first_err"])
         pit += o["pit"]
+        undercuts += o.get("undercuts", [])
 
     labels = [1, 2, 3]
     confusion = [[conf[(a, r)] for r in labels] for a in labels]
@@ -291,9 +320,22 @@ def run_backtest(laps: pd.DataFrame, facts: dict, allocations: Optional[pd.DataF
         "model_terms": {"management": full.get("management", {}), "noise_ar1": full.get("noise_ar1", {}),
                         "hierarchy": full.get("hierarchy", {})},
         "per_race": per_race, "excluded": excluded,
+        "undercut_check": _undercut_check(undercuts),
     }
     result["limitations"] = limitations(result)
     return result
+
+
+def _undercut_check(rows: list) -> dict:
+    """Real undercuts predicted with the tyre model refitted without their race, and each car at its pre-race
+    pace forecast where both cars have one (equal pace otherwise)."""
+    from strategy_engine.model.passing import score_undercuts
+    df = pd.DataFrame(rows, columns=["session_key", "p", "y", "cover", "pace_known"])
+    out = {**score_undercuts(df), "held_out": True}
+    known = df[df.pace_known.astype(bool)]
+    if len(known):
+        out["pace_known"] = score_undercuts(known)
+    return out
 
 
 def limitations(r: dict) -> list:
@@ -322,8 +364,9 @@ def limitations(r: dict) -> list:
     if worst and worst["model_mean"] - worst["actual_mean"] > 0.2:
         out.append(f"Long stints wear less than the model expects: {worst['bucket']} laps into a stint it predicts "
                    f"{worst['model_mean']:.2f} s of wear against {worst['actual_mean']:.2f} s measured. That fits drivers "
-                   f"saving tyres on long stints, or teams only running long stints on tyres that are lasting, "
-                   f"but the stint-length effect the model estimates could not be separated from zero.")
+                   f"saving tyres on long stints, or teams only running long stints on tyres that are lasting. The "
+                   f"model's tyre-saving term (wear slows the longer a stint is planned) narrows the gap but does not "
+                   f"close it.")
     cal = r.get("calibration") or {}
     if cal.get("n") and cal["inside_p10_p90"] < 0.75:
         out.append(f"The simulated race-time range is too narrow: {cal['inside_p10_p90']:.0%} of actual race times "

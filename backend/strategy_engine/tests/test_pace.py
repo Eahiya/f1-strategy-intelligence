@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from strategy_engine.model.pace import fit_season, forecast_check, race_paces, team_wear_check
+from strategy_engine.model.pace import fit_season, forecast_check, pre_race_pace, race_paces, team_wear_check
 from strategy_engine.tests.conftest import make_lap_table
 
 
@@ -130,3 +130,20 @@ def test_the_fastest_teams_good_and_bad_weekends_show_in_its_race_pace():
     a = next(t for t in fit["teams"] if t["team"] == "A")
     race = [r["gap"] for r in a["rounds"]]
     assert min(race) < -0.05 and max(race) > 0.05     # measured against the leading trend, so it can be either side
+
+
+def test_pre_race_pace_uses_only_earlier_rounds_and_matches_the_forecast_check():
+    df = synthetic(TEAMS, SEATS, n_rounds=10, seed=4)
+    pre = pre_race_pace(df)
+    assert set(pre.session_key) == set(range(4, 11))           # from the fourth round on
+    # changing a race's own gaps cannot change its forecast
+    moved = df.copy()
+    moved.loc[moved["round"] == 7, "gap"] += 5.0
+    a = pre[pre.session_key == 7].set_index("driver").pace
+    b = pre_race_pace(moved)
+    assert np.allclose(a, b[b.session_key == 7].set_index("driver").pace.loc[a.index])
+    # centred per race, its error is the forecast check's
+    m = df.merge(pre, on=["session_key", "driver"])
+    m["p"] = m.pace - m.groupby("session_key").pace.transform("mean")
+    m["g"] = m.gap - m.groupby("session_key").gap.transform("mean")
+    assert np.mean(np.abs(m.p - m.g)) == pytest.approx(forecast_check(df)["model"], abs=1e-3)

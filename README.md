@@ -55,8 +55,12 @@ what teams actually did in races it never saw.
   pick two teams from Team Pace). The two cars race 2,000 times: how often you're ahead after both stops and at
   the flag, if they cover 1, 2 or 3 laps later, and the same if they pit first and you stay out. Each circuit shows
   how much quicker a car needs to be to pass there: 1.5 s/lap at Monaco, under 0.1 s/lap at Abu Dhabi.
-  On 157 real undercuts in dry races the simulation called 62% right, against 54% for "the car ahead keeps the
-  place" and 47% for "the car that pits first wins".
+  On 157 real undercuts in dry races, each predicted with the tyre model refitted without that race and both
+  cars at their pre-race pace forecast, the simulation called 61% right (65% where both cars' pace was known),
+  against 54% for "the car ahead keeps the place" and 47% for "the car that pits first wins".
+- **Race the field.** Put a plan on a full grid from any slot, as any driver: the other cars run the plans their
+  drivers used here last time at this season's race pace, and anyone stuck behind a slower car has to pass it at
+  the circuit's measured rate. Shows the finishing place and the time lost in traffic.
 - **Share a scenario.** The address keeps every setting: what-if values, your plan, the head-to-head pair and the
   simulated race on screen. **Copy link** copies it, and the link opens on exactly that view.
 
@@ -153,7 +157,8 @@ flowchart LR
    is logistic in the follower's expected pace advantage (driver, compound and tyre age, from the race's own fit)
    and the gap, with circuit intercepts pooled towards the era's average. The undercut tool runs two cars on the
    circuit's tyre model, pit loss and lap noise; a car that can't pass sits 0.7 s behind, the median gap of
-   close laps without a pass. Safety cars are left out.
+   close laps without a pass. Safety cars are left out. "Race the field" applies the same passing rule to a full
+   grid lap by lap: real plans from the last dry race here, season race pace, a held-up car 0.7 s behind.
 8. **Circuit maps.** Each outline is traced from one clean racing lap of real car positions (OpenF1
    `/location`) and resampled to 300 points. All 26 circuits have a map.
 
@@ -166,29 +171,31 @@ turn, the whole model is refitted without it, and its predictions are compared w
 
 | Check | Result |
 |---|---|
-| Real race times inside the simulated 80% range | **81.6%** of 533 drivers (target 75–85%) |
-| Recommended stop count matches most of the top ten | **56%** of races (47 of 84) |
-| Recommended first stop vs the top ten's median | 8.5 laps median, 10.6 laps mean |
-| Tyre wear: error predicting lap-by-lap slowdown within a stint | 1.027 s, against 1.018 s for a linear wear rate, 1.069 s for "no wear" and 0.948 s for a LightGBM challenger |
+| Real race times inside the simulated 80% range | **82.0%** of 533 drivers (target 75–85%) |
+| Recommended stop count matches most of the top ten | **59%** of races (49 of 83) |
+| Recommended first stop vs the top ten's median | 9.5 laps median, 11.5 laps mean |
+| Tyre wear: error predicting lap-by-lap slowdown within a stint | **0.993 s**, against 1.018 s for a linear wear rate, 1.069 s for "no wear" and 0.948 s for a LightGBM challenger |
+| Real undercuts called right (held out) | **61%** of 157, against 54% for "the car ahead keeps the place" |
 
-The race-time ranges are well calibrated. The tyre model, however, does **not** yet beat a simple linear wear rate
-on per-lap error, because it expects more wear on long stints than happens. Dropping the tyre cliffs fixes that
-(1.002 s, held out), but then the simulator calls most two-stop races one-stop and its first stops land 14 laps
-from the real ones, so the cliffs stay. The app reports this rather than hiding it.
+The race-time ranges are well calibrated, and the tyre model now beats a simple linear wear rate on per-lap
+error. That came from measuring tyre management: the longer a stint is planned, the more slowly its tyres wear
+(14% less per extra 10 laps in 2023-25, 36% in 2026). It lifted the stop-count match from 47 to 49 races, but
+the recommended first stops moved about a lap further from the real ones. The app reports both.
 
 ## Limitations
 
-- **Tyre wear on long stints.** The model over-predicts wear beyond about 20 laps into a stint. A
-  tyre-management effect was tested but could not be separated from zero, so it is not applied. LightGBM is more
-  accurate per lap, but it has no tyre curve the simulator could use.
+- **Tyre wear on long stints.** The model still expects more wear than happens beyond about 20 laps into a stint
+  (30-45 laps in: 1.05 s against 0.83 s), though half the earlier gap. LightGBM is more accurate per lap, but it
+  has no tyre curve the simulator could use.
 - **Single races vary a lot.** One simulated race can swing by tens of seconds between plans. This is mostly
   because each compound's pace is uncertain by about 0.85 s a lap. The averages over 2,000 races are stable.
-- **Not simulated in the full race:** overtaking, track position and traffic; only the two-car undercut tool
-  models them. Many stop-count misses are races where a safety car fell at a convenient moment.
+- **Traffic is a separate tool.** The plan ranking runs on an empty track; "Race the field" and the undercut
+  tool add track position. Race the field leaves out first-lap place changes and the field bunching behind a
+  safety car. Many stop-count misses are races where a safety car fell at a convenient moment.
 - **Passing differs less between circuits than you might expect.** Most of the difference comes from pace and
   the gap; held-out races gain little from a separate rate per circuit, so thinly raced circuits sit close to
-  the average. The undercut check uses the tyre model fitted on all races, including the ones predicted, and
-  treats both cars as equally quick.
+  the average. In the undercut check, 48 of the 157 attempts have no pre-race pace for one of the cars (early
+  rounds), so those run at equal pace.
 - **2026** has one race per circuit so far, so its circuit curves lean on the era average.
 - **Wet races** are excluded.
 
@@ -267,6 +274,7 @@ Base path: `/api/v2`. All responses are JSON.
 | GET | `/races/{season}/{round}/replay` | The held-out plan against the top ten's actual strategies |
 | GET | `/races/{season}/{round}/trace` | Every car's real lap times, pit stops and tyres, for the track-map replay |
 | POST | `/strategy/undercut` | Two cars, one place: the undercut and overcut with 1-3 laps between stops, after the stops and at the flag |
+| POST | `/strategy/field` | Your plan on a full grid from a chosen slot: finishing place and time lost in traffic |
 | GET | `/pace?era=&season=` | Team ranking, round-by-round pace, teammate gaps and the held-out checks for one season |
 | GET | `/model/report` | Dataset, cleaning funnel, backtest metrics and limitations |
 
@@ -285,7 +293,7 @@ curl -X POST https://f1-strategy-engine-api.vercel.app/api/v2/strategy/optimize 
 backend/strategy_engine/
 ├── data/        # OpenF1 and Jolpica clients, ingest, lap cleaning, Pirelli allocations, circuit outlines
 ├── model/       # Bayesian hierarchy, degradation, fuel, tyre management, lap noise, team pace, passing, baselines
-├── sim/         # Monte Carlo simulator, optimizer, plain-language explanations
+├── sim/         # Monte Carlo simulator, optimizer, undercut and full-field traffic races, explanations
 ├── eval/        # Leave-one-race-out backtest
 ├── artifacts/   # Fitted models, backtest results, lap table and circuit outlines (committed)
 ├── tests/       # pytest suite

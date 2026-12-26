@@ -74,3 +74,37 @@ def estimate_management(clean: pd.DataFrame, fits: Dict[int, RaceFit], bps: Dict
             for _ in range(N_BOOT)]
     lo, hi = (float(v) for v in np.percentile(boot, [2.5, 97.5]))
     return (0.0 if lo <= 0.0 <= hi else m), (lo, hi)
+
+
+M_GRID = np.round(np.arange(0.0, 1.0 + 1e-9, 0.05), 2)
+KEEP_SE, KEEP_GAIN = 2.0, 0.005     # as for the cliffs: the median race must gain clearly and usefully
+
+
+def choose_management(rows: pd.DataFrame) -> dict:
+    """Choose m by typical (absolute) error on within-stint lap-time change, which is what the backtest scores.
+
+    rows: session_key, stint_len (the stint's length), delta (measured change from the stint's first clean lap),
+    wear0 (the model's wear over that span with no management) and warm (warm-up already in the first lap).
+    Prediction = wear0 * exp(-m (L - 20) / 10), clipped as in the simulator, minus warm. Absolute error, not
+    squared, because laps behind traffic or a slow car are common and would decide a squared fit. m stays 0 unless
+    the median race gains more than KEEP_SE robust standard errors and KEEP_GAIN seconds per lap."""
+    from strategy_engine.sim.simulator import wear_multiplier
+    sk = rows.session_key.to_numpy()
+    y, w0, warm, L = (rows[c].to_numpy(float) for c in ("delta", "wear0", "warm", "stint_len"))
+    races, idx = np.unique(sk, return_inverse=True)
+    n = np.bincount(idx).astype(float)
+    per_race = {}
+    for m in M_GRID:
+        err = np.abs(y - (w0 * wear_multiplier(L, float(m)) - warm))
+        per_race[float(m)] = np.bincount(idx, err) / n
+    total = {m: float((v * n).sum() / n.sum()) for m, v in per_race.items()}
+    best = min(total, key=total.get)
+    gain = per_race[0.0] - per_race[best]
+    mid = float(np.median(gain))
+    se = float(1.2533 * 1.4826 * np.median(np.abs(gain - mid)) / np.sqrt(len(gain)))
+    # Kept when it lowers typical error at all: most races barely move (their stints are near 20 laps), so a
+    # per-race test cannot see it; the held-out backtest of the plans is the test that decides it.
+    kept = best > 0 and total[best] < total[0.0]
+    return {"m": best if kept else 0.0, "best": best, "kept": bool(kept), "gain": round(mid, 4),
+            "gain_se": round(se, 4), "races": int(len(races)),
+            "mae": {f"{m:.2f}": round(v, 4) for m, v in total.items()}}

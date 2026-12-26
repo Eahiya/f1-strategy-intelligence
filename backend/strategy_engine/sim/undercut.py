@@ -33,7 +33,9 @@ class Passing:
     gap: float
 
     def chance(self, advantage, gap):
-        return 1.0 / (1.0 + np.exp(-(self.intercept + self.slope * advantage + self.gap * gap)))
+        z = self.intercept + self.slope * np.asarray(advantage, float) + self.gap * np.asarray(gap, float)
+        z = np.clip(z, -50.0, 50.0)
+        return 1.0 / (1.0 + np.exp(-z))
 
 
 def _lap_times(car: Car, lap: int, R: int, ctx: SimContext, idx: np.ndarray, noise: np.ndarray):

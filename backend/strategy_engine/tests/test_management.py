@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 
 from strategy_engine.model.degradation import _clean, fit_races
-from strategy_engine.model.management import estimate_management
+from strategy_engine.model.management import choose_management, estimate_management
 from strategy_engine.sim.simulator import (Strategy, draw_scenarios, make_context, simulate, wear_multiplier)
 from strategy_engine.tests.conftest import make_lap_table, tiny_model
 
@@ -39,6 +39,38 @@ def test_recovers_management_from_synthetic_stints():
 def test_management_is_zero_without_length_effect():
     m, _ = _estimate(make_lap_table(n_races=6), {"MEDIUM": 20, "HARD": 30})
     assert m == 0.0
+
+
+def _deltas(m, n_races=40, noise=0.6, seed=0):
+    """Within-stint wear rows: 0.08 s/lap at a 20-lap plan, scaled by exp(-m(L-20)/10), plus lap noise."""
+    rng = np.random.default_rng(seed)
+    rows = []
+    for sk in range(n_races):
+        for L in rng.integers(10, 45, 12):
+            age = np.arange(1, L)
+            true = 0.08 * age * np.exp(-m * (L - 20) / 10)
+            rows.append(pd.DataFrame(dict(session_key=sk, stint_len=L, wear0=0.08 * age, warm=0.0,
+                                          delta=true + noise * rng.standard_normal(len(age)))))
+    return pd.concat(rows, ignore_index=True)
+
+
+def test_choose_management_finds_a_real_stint_length_effect():
+    r = choose_management(_deltas(0.3))
+    assert r["kept"] and abs(r["m"] - 0.3) < 0.1
+    assert r["gain"] > 2 * r["gain_se"]
+
+
+def test_choose_management_keeps_nothing_without_one():
+    r = choose_management(_deltas(0.0))
+    assert not r["kept"] and r["m"] == 0.0
+
+
+def test_choose_management_is_not_swayed_by_a_few_wild_laps():
+    d = _deltas(0.3)
+    wild = d.sample(frac=0.02, random_state=1).index
+    d.loc[wild, "delta"] += 15.0                  # a few laps behind traffic or a slow car
+    r = choose_management(d)
+    assert r["kept"] and abs(r["m"] - 0.3) < 0.15
 
 
 def test_wear_multiplier_is_clipped():

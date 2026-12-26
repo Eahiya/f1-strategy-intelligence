@@ -234,6 +234,29 @@ def forecast_check(df: pd.DataFrame, min_rounds: int = 3) -> dict:
     return {**out, "n": len(errs["model"]), "races": races}
 
 
+def pre_race_pace(df: pd.DataFrame, min_rounds: int = 3) -> pd.DataFrame:
+    """Each driver's pace as it stood before each race (session_key, driver, pace in s/lap against the field),
+    from the season's earlier races only, as forecast_check predicts it. Races before round min_rounds + 1 and
+    drivers with no earlier race that season have none."""
+    rows = []
+    for _, season in df.groupby("season"):
+        rounds = sorted(season["round"].unique())
+        for i in range(min_rounds, len(rounds)):
+            train = season[season["round"].isin(rounds[:i])].reset_index(drop=True)
+            test = season[season["round"] == rounds[i]]
+            des = _Design(train)
+            mean, _, _ = des.best()
+            path, seat = des.team_path(mean), des.seat(mean)
+            ti = {t: j for j, t in enumerate(des.teams)}
+            si = {s: j for j, s in enumerate(des.seats)}
+            seen = set(train.driver)
+            for sk, d, t in zip(test.session_key, test.driver, test.team):
+                if t in ti and d in seen:
+                    rows.append(dict(session_key=int(sk), driver=d, team=t,
+                                     pace=float(path[ti[t], -1] + (seat[si[(d, t)]] if (d, t) in si else 0.0))))
+    return pd.DataFrame(rows, columns=["session_key", "driver", "team", "pace"])
+
+
 # ---- does a team wear its tyres differently? -----------------------------------------------------------
 
 def team_wear_check(laps: pd.DataFrame, fuel: float, bps: Dict[str, int]) -> dict:

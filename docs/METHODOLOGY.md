@@ -96,17 +96,22 @@ g_grade     ~ Normal(0, tau_grade)                        Pirelli grade effect (
 
 ### Tyre management
 
-Drivers who plan a long stint drive it more gently. For every stint with at least 8 clean laps the pipeline
-measures its wear rate (after removing that race's cliff term and warm-up lap) and fits
+Drivers who plan a long stint drive it more gently, and teams only run long stints on tyres that are lasting.
+Either way, the longer a stint is planned, the more slowly its tyres wear from the first lap: the early wear
+rate falls from about 0.12 s/lap in stints of up to 15 laps to 0.03 s/lap in stints of 30 laps or more. The
+model scales each stint's wear by
 
 ```
-slope = b[circuit, compound] * exp(-m * (planned_length - 20) / 10)
+wear_multiplier(L) = clip(exp(-m * (L - 20) / 10), 0.5, 1.5)      L = the stint's planned length
 ```
 
-with a 200-resample bootstrap over races. `m` is used only if its 95% interval excludes 0. It does not:
-the intervals are -0.22 to 0.34 (2023-25) and -0.03 to 0.20 (2026), so `m = 0` in both eras and the simulator
-applies no length effect. The mechanism stays in place (wear multiplied by the clipped factor) so that a
-measurable effect would be used once the data show one.
+`m` is chosen per era on a grid (0 to 1 in steps of 0.05) by the mean absolute error of within-stint lap-time
+change against the era's own fitted curves, the same quantity the backtest scores; absolute error, because laps
+behind traffic would decide a squared fit. It is refitted in every backtest fold without the held-out race. The
+build gives `m = 0.15` for 2023-25 (each extra 10 planned laps cuts wear by 14%) and `m = 0.45` for 2026 (36%).
+Earlier versions fitted per-stint slopes by least squares and set `m = 0` unless a bootstrap interval excluded
+0; it never did, and the model over-predicted long-stint wear by a factor of two. Most races barely constrain
+`m` (their stints are near 20 laps), so the held-out backtest below is the test that decides it.
 
 ## 4. Race simulator
 
@@ -134,6 +139,22 @@ laps. Plans less than 0.5 s apart on average are reported as a tie.
 
 What the simulator does **not** model: overtaking and track position, traffic, and gap compression behind the safety car (why paddock
 rules of thumb put the safety-car pit discount nearer 50% than the 10% measured here for a single car).
+
+### Racing the field (traffic)
+
+The plans above run on an empty track. "Race the field" (`sim/field.py`) puts one plan on a full grid. Every car
+gets free-air lap times from the same simulator: its own plan (reacting to its tyres and safety cars), its own
+pace and its own lap noise, with the track's tyre draw and safety cars shared. The other cars run the plans their
+drivers ran in the latest dry race at the circuit (the quickest car gets the winner's plan) at the season's driver
+race pace from Team Pace. The grid is in pace order with your car in the slot you choose, 0.25 s apart.
+
+The laps are then run in order. A car that would cross the line closer than 0.7 s behind the car ahead on the road
+tries to pass, with the circuit's passing odds for its expected pace advantage (without lap noise, as the odds were
+fitted) and the gap; if it fails, it finishes 0.7 s behind. Nobody passes under a safety car or VSC, and a car on
+its in-lap is in the pit lane, so it neither holds anyone up nor is held up. Over 300 races this gives the
+finishing place and the time lost to traffic. Not modelled: first-lap place changes and the field bunching up
+behind a safety car. As a check, a car of median pace on the same plan as everyone starting last gains about 3
+places at Monte Carlo and about 7 at Monza.
 
 ## 5. Backtest design
 
@@ -169,60 +190,65 @@ noise persistence are all refitted inside every fold, without the held-out race.
 |---|---:|---:|
 | No wear (predict no change) | 1.069 s | 1.439 s |
 | Single linear wear rate per compound | **1.018 s** | 1.402 s |
-| Pitwall Bayesian tyre model (used for strategy) | 1.026 s | 1.452 s |
+| Pitwall Bayesian tyre model (used for strategy) | **0.993 s** | 1.383 s |
 | LightGBM challenger (no tyre curve; not used for strategy) | 0.948 s | 1.383 s |
 
-The goal for this version was to beat the linear wear rate. **It did not**: the error fell from 1.037 s (the
-earlier empirical-Bayes model) to 1.026 s, still above 1.018 s. By laps into the stint, the model is level with the linear
-rate up to 10 laps, better from 10 to 20, and worse beyond 20, because it expects more wear on long stints
-than happens:
+The tyre model now beats the linear wear rate: 0.993 s against 1.018 s (it was 1.027 s before the
+tyre-management fit). It is level up to 10 laps into a stint and better beyond. It still expects more wear on long
+stints than happens, but half as much as before:
 
 | Laps into the stint | Held-out laps | Measured slowdown | Model predicts | Model error | Linear error |
 |---|---:|---:|---:|---:|---:|
-| 0-5 | 18,848 | -0.10 s | 0.01 s | 0.763 s | 0.759 s |
-| 5-10 | 16,592 | 0.22 s | 0.25 s | 0.917 s | 0.913 s |
-| 10-15 | 13,804 | 0.47 s | 0.49 s | 0.978 s | 0.992 s |
-| 15-20 | 10,330 | 0.60 s | 0.76 s | 1.046 s | 1.083 s |
-| 20-30 | 10,676 | 0.64 s | 1.10 s | 1.271 s | 1.255 s |
-| 30-45 | 4,070 | 0.83 s | 1.61 s | 1.630 s | 1.538 s |
-| 45+ | 802 | -0.06 s | 2.64 s | 3.721 s | 3.147 s |
+| 0-5 | 18,848 | -0.10 s | 0.00 s | 0.762 s | 0.758 s |
+| 5-10 | 16,592 | 0.22 s | 0.22 s | 0.910 s | 0.913 s |
+| 10-15 | 13,804 | 0.47 s | 0.42 s | 0.967 s | 0.992 s |
+| 15-20 | 10,330 | 0.60 s | 0.62 s | 1.028 s | 1.083 s |
+| 20-30 | 10,676 | 0.64 s | 0.81 s | 1.210 s | 1.255 s |
+| 30-45 | 4,070 | 0.83 s | 1.05 s | 1.440 s | 1.538 s |
+| 45+ | 802 | -0.06 s | 1.61 s | 2.911 s | 3.147 s |
 
 **Strategy and calibration**
 
 | Check | Result |
 |---|---|
-| Stop count matches what most of the top ten did | **58%** of races (48 of 83 with a recorded top ten) |
-| Recommended first stop vs top-ten median first stop | 9.9 laps apart on average, 7.5 laps median |
-| Real race times inside the simulated 80% range | **82.7%** of 533 drivers (441; target band 75-85%, ideal 80%) |
+| Stop count matches what most of the top ten did | **59%** of races (49 of 83 with a recorded top ten) |
+| Recommended first stop vs top-ten median first stop | 11.5 laps apart on average, 9.5 laps median |
+| Real race times inside the simulated 80% range | **82.0%** of 533 drivers (target band 75-85%, ideal 80%) |
 
-Calibration was 67% before this version: the simulated ranges were far too narrow. Persistent lap noise and
-predictive tyre draws widened them; with tyre wear floored at zero (no draw has a tyre getting faster with
-age) they sit at 82.7%, inside the 75-85% target and slightly wide.
+With the tyre-management fit the stop count improved (from 47 of 83) and calibration held, but the first stop
+moved about one lap further from the real ones (from 10.6 laps mean, 8.5 median): plans now run longer first
+stints than teams do.
+
 Where real race times fall in the simulated distribution (10 equal bins; a calibrated model puts 53 in each):
 
 | Bin (share of simulations faster than the real time) | 0-10% | 10-20% | 20-30% | 30-40% | 40-50% | 50-60% | 60-70% | 70-80% | 80-90% | 90-100% |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Drivers | 36 | 36 | 30 | 70 | 83 | 45 | 39 | 73 | 65 | 56 |
+| Drivers | 30 | 37 | 29 | 39 | 82 | 55 | 51 | 78 | 65 | 67 |
 
-The fast end is under-filled (the ranges are a little wide on that side), and 52% of real times are slower
-than the simulated median (close to centred).
+59% of real times are slower than the simulated median: the simulator is slightly optimistic about race pace.
 
 Stop-count confusion (rows: what most of the top ten did; columns: model recommendation):
 
 | | model 1-stop | model 2-stop | model 3-stop |
 |---|---:|---:|---:|
-| teams 1-stop | 24 | 15 | 1 |
-| teams 2-stop | 10 | 24 | 2 |
-| teams 3-stop | 2 | 5 | 0 |
+| teams 1-stop | 31 | 9 | 0 |
+| teams 2-stop | 18 | 18 | 0 |
+| teams 3-stop | 3 | 4 | 0 |
+
+**Undercuts.** The 157 real undercuts in dry races (a car within 3 s stopping first, the car ahead within 3 laps)
+are predicted inside the backtest: the two-car simulation uses the tyre model refitted without that race, and
+both cars run at their Team Pace forecast from the season's earlier rounds when both have one (109 of 157;
+otherwise equal pace). It calls **61%** right (Brier 0.241), against 54% for "the car ahead keeps the place" and
+47% for "the car that pits first wins"; on the 109 with pace known, 65% (Brier 0.230). It over-rates a one-lap
+cover (predicts 45% success, real 34%) and under-rates a three-lap one (60% against 75%).
 
 ## 7. Limitations
 
-- The tyre model is **still not** more accurate than a single linear wear rate on unseen races (1.026 s against
-  1.018 s). The loss is on long stints: 30-45 laps into a stint it predicts 1.61 s of slowdown against 0.83 s
-  measured. That fits drivers saving tyres on long stints, or teams only running long stints on tyres that are
-  lasting, but the stint-length effect could not be separated from zero, so it is not applied. LightGBM does
-  better on this test, but it has no tyre curve the simulator could use.
-- The simulated spread of race times is slightly wide (82.7% inside the 80% range), mostly on the fast side.
+- The tyre model still expects more wear than happens on long stints (30-45 laps in: 1.05 s against 0.83 s),
+  though half the earlier gap. LightGBM is more accurate per lap (0.948 s), but it has no tyre curve the
+  simulator could use.
+- The simulated spread of race times is slightly wide (82.0% inside the 80% range), and 59% of real times are
+  slower than the simulated median.
 - A single simulated race can swing a long way (tens of seconds between plans), mostly because each compound's
   pace offset is uncertain by about 0.85 s a lap and is drawn independently per compound.
 - **Stop counts often differ** from what teams did, mostly where a safety car fell at a convenient moment:

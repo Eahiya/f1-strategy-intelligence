@@ -101,3 +101,20 @@ def test_undercut_check_scores_the_model_against_simple_rules():
     assert r["pit_first"]["accuracy"] == 0.5 and r["ahead_keeps"]["accuracy"] == 0.5
     assert r["model"]["brier"] < r["base_rate"]["brier"]
     assert [b["n"] for b in r["by_cover"]] == [2, 1, 1]
+
+
+def test_undercut_predictions_use_each_cars_pre_race_pace_when_known():
+    from strategy_engine.model.passing import predict_undercuts, score_undercuts
+    from strategy_engine.tests.conftest import tiny_model
+    model, facts = tiny_model(b1=0.15, b2=0.0, resid=0.2, pit_loss=20.0, race_laps=50)
+    base = dict(session_key=1, season=2024, round=5, circuit="monza", era="2023-2025", attacker="B", defender="A",
+                lap=20, attacker_pit=20, attacker_compound="MEDIUM", attacker_age=19, attacker_next="HARD",
+                defender_compound="MEDIUM", defender_age=19, defender_next="HARD", gap=3.0, defender_pit=21,
+                attacker_ahead=True)
+    att = pd.DataFrame([base])
+    plain = predict_undercuts(att, model, facts)
+    quick = predict_undercuts(att, model, facts, pace={(1, "B"): -0.8, (1, "A"): 0.0})
+    assert quick.p.iloc[0] > plain.p.iloc[0] + 0.2
+    assert not plain.pace_known.iloc[0] and quick.pace_known.iloc[0]
+    s = score_undercuts(pd.concat([plain, quick]))
+    assert s["n"] == 2 and s["with_pace"] == 1

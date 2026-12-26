@@ -20,7 +20,9 @@ export const paceFromTeams = (pace, you, them) => {
 const pct = (x) => `${Math.round(x * 100)}%`;
 
 export const checkLine = (c) => (c && c.n > 0
-  ? `Tested on ${c.n} real undercuts in dry races: the simulation called ${pct(c.model.accuracy)} of them right, `
+  ? `Tested on ${c.n} real undercuts in dry races${c.held_out ? ', each predicted with the tyre model refitted '
+      + `without that race and both cars at their pre-race pace where known (${c.with_pace} of them)` : ''}: `
+    + `the simulation called ${pct(c.model.accuracy)} of them right, `
     + `against ${pct(c.ahead_keeps.accuracy)} for "the car ahead keeps the place" and ${pct(c.pit_first.accuracy)} `
     + 'for "the car that pits first wins".'
   : null);

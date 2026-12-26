@@ -221,3 +221,16 @@ def test_undercut_from_the_passing_model_built(client):
     assert all(0 <= o["ahead_at_flag"] <= 1 for o in r["undercut"] + r["overcut"])
     bad = client.post("/api/v2/strategy/undercut", json={**body, "lap": 200})
     assert bad.status_code == 422
+
+
+def test_field_race_from_the_build(client):
+    c = client.get("/api/v2/circuits", params={"era": "2023-2025"}).json()[0]
+    best = client.post("/api/v2/strategy/optimize", json={"era": "2023-2025", "circuit": c["id"]}).json()["ranked"][0]
+    body = {"era": "2023-2025", "circuit": c["id"], "start": 8,
+            "plan": {"compounds": best["compounds"], "pit_laps": best["pit_laps"]}}
+    r = client.post("/api/v2/strategy/field", json=body)
+    assert r.status_code == 200, r.text
+    r = r.json()
+    assert 1 <= r["position"]["mean"] <= r["cars"]
+    assert r["traffic_loss_s"]["mean"] >= 0
+    assert client.post("/api/v2/strategy/field", json={**body, "start": 0}).status_code == 422
