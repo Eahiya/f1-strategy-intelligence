@@ -15,6 +15,7 @@ import { clearScenario, readScenario, writeScenario } from '../scenario';
 import HeadToHead from '../components/HeadToHead';
 import CopyLink from '../components/CopyLink';
 import Undercut from '../components/Undercut';
+import Traffic from '../components/Traffic';
 import { passLine } from '../undercut';
 import { COMPOUND_NAMES, SERIES, TIE_S, TOOLTIP, formatClock, formatGap, formatPct, formatRaceTime, formatSec, planName } from '../theme';
 
@@ -346,6 +347,7 @@ function Results({ era, circuit, info }) {
           </div>
           <SampleRace era={era} circuit={circuit} ranked={state.data.ranked} overrides={overrides}
                       race={scen.race} onRace={(race, opts) => record({ race }, opts)} />
+          <Traffic key={`tr-${era}/${circuit}`} era={era} circuit={circuit} ranked={state.data.ranked} />
         </div>
       )}
 

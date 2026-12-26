@@ -264,6 +264,18 @@ def simulate(strategy: Strategy, ctx: SimContext, model: dict, sc: Scenarios, re
     """Race times for a plan over every simulated race. With react (the default) the plan moves its stops
     to the tyres and safety cars of each race, as a team would; react=False keeps the stops fixed, for
     replaying strategies that were actually run."""
+    times, P, lap_mean = _lap_times(strategy, ctx, sc, react)
+    return SimResult(total=times.sum(axis=1), lap_mean=lap_mean, pit_laps=P)
+
+
+def lap_times(strategy: Strategy, ctx: SimContext, sc: Scenarios, react: bool = True):
+    """(times, pit_laps): each simulated race's lap times (n, race_laps) in free air, each stop's loss on its
+    in-lap, and the laps it stopped on (n, stops)."""
+    times, P, _ = _lap_times(strategy, ctx, sc, react)
+    return times, P
+
+
+def _lap_times(strategy: Strategy, ctx: SimContext, sc: Scenarios, react: bool):
     R, n = ctx.race_laps, ctx.n
     laps = np.arange(1, R + 1)
     draws = _draws(strategy, ctx, sc)
@@ -284,7 +296,8 @@ def simulate(strategy: Strategy, ctx: SimContext, model: dict, sc: Scenarios, re
     times += np.where(age == 1, ctx.warmup_s, 0.0)                  # first flying lap of each stint
     times += ctx.base_lap + ctx.fuel * (R - laps) + ctx.resid_sd * sc.noise
     times = np.where(sc.sc, times * ctx.sc_factor, np.where(sc.vsc, times * ctx.vsc_factor, times))
-    total = times.sum(axis=1)
+    lap_mean = times.mean(axis=0)
     if strategy.stops:
-        total += ctx.stop_losses(sc.sc, sc.vsc, P).sum(axis=1)
-    return SimResult(total=total, lap_mean=times.mean(axis=0), pit_laps=P)
+        loss = ctx.stop_losses(sc.sc, sc.vsc, P)
+        np.add.at(times, (np.repeat(np.arange(n), P.shape[1]), (P - 1).ravel()), loss.ravel())
+    return times, P, lap_mean

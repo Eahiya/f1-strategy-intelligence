@@ -26,6 +26,11 @@ describe('undercut helpers', () => {
     expect(checkLine(c)).toBe('Tested on 157 real undercuts in dry races: the simulation called 62% of them right, '
       + 'against 54% for "the car ahead keeps the place" and 47% for "the car that pits first wins".');
     expect(checkLine({ n: 0 })).toBe(null);
+    const held = { ...c, held_out: true, with_pace: 120 };
+    expect(checkLine(held)).toBe('Tested on 157 real undercuts in dry races, each predicted with the tyre model '
+      + 'refitted without that race and both cars at their pre-race pace where known (120 of them): the simulation '
+      + 'called 62% of them right, against 54% for "the car ahead keeps the place" and 47% for "the car that pits '
+      + 'first wins".');
   });
 
   it('builds the request, upper-casing tyres and turning text into numbers', () => {

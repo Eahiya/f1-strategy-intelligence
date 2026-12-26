@@ -111,3 +111,13 @@ def test_undercut_refuses_what_cannot_be_raced():
         e.undercut(**body(lap=48))                  # no room for both stops before the flag
     with pytest.raises(ValueError):
         e.undercut(**body(you={"compound": "INTERMEDIATE", "age": 5, "next": "HARD"}))   # dry tyres only
+
+
+def test_engine_prefers_the_held_out_undercut_check_from_the_backtest():
+    model, facts = tiny_model(b1=0.15, b2=0.0, resid=0.2, pit_loss=20.0, race_laps=50)
+    strict = {"n": 9, "held_out": True}
+    e = Engine(pd.DataFrame(), facts, {**model, "fuel_s_per_lap": {"2023-2025": 0.06}},
+               {"undercut_check": strict}, {}, [], passing={**PASSING, "check": {"undercuts": {"n": 50}}})
+    car = {"compound": "MEDIUM", "age": 14, "next": "HARD"}
+    r = e.undercut("2023-2025", "monza", 15, 1.5, car, car)
+    assert r["check"]["undercuts"] == strict

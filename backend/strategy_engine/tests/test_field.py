@@ -1,0 +1,113 @@
+import numpy as np
+import pandas as pd
+import pytest
+
+from strategy_engine.sim.field import field_race, real_plans
+from strategy_engine.sim.simulator import Strategy, make_context
+from strategy_engine.sim.undercut import HELD_S, Passing
+from strategy_engine.tests.conftest import tiny_model
+
+NEVER = Passing(-30.0, 0.0, 0.0)
+EASY = Passing(2.0, 4.0, 0.0)
+
+
+def ctx(n=300, resid=0.1):
+    model, facts = tiny_model(b1=0.08, b2=0.0, resid=resid, pit_loss=20.0, race_laps=50)
+    return make_context(model, facts, "2023-2025", "monza", n=n, seed=0)
+
+
+ONE = Strategy(("MEDIUM", "HARD"), (20,))
+
+
+def race(c, you=ONE, you_pace=0.0, start=10, passing=NEVER, field_pace=None, plans=None):
+    field_pace = np.linspace(-1.0, 1.0, 19) if field_pace is None else np.asarray(field_pace, float)
+    plans = plans or [ONE] * len(field_pace)
+    return field_race(c, you, you_pace, field_pace, plans, start, passing, seed=1)
+
+
+def test_a_car_alone_loses_nothing_to_traffic():
+    r = race(ctx(), field_pace=[], plans=[], start=1)
+    assert r["traffic_loss_s"]["mean"] == pytest.approx(0.0, abs=1e-9)
+    assert r["position"]["mean"] == 1.0
+
+
+def test_a_fast_car_starting_at_the_back_loses_time_where_passing_is_impossible():
+    c = ctx()
+    stuck = race(c, you_pace=-1.5, start=20, passing=NEVER)
+    free = race(c, you_pace=-1.5, start=20, passing=EASY)
+    assert stuck["traffic_loss_s"]["mean"] > 20
+    assert free["traffic_loss_s"]["mean"] < stuck["traffic_loss_s"]["mean"] / 2
+    assert free["position"]["mean"] < stuck["position"]["mean"] - 3
+
+
+def test_the_fastest_car_from_pole_has_clean_air():
+    r = race(ctx(), you_pace=-1.5, start=1, passing=NEVER)
+    assert r["position"]["mean"] == pytest.approx(1.0, abs=0.05)
+    assert r["traffic_loss_s"]["mean"] < 1.0
+
+
+def test_results_are_repeatable_and_positions_are_in_range():
+    c = ctx()
+    a, b = race(c), race(c)
+    assert a == b
+    assert 1 <= a["position"]["p10"] <= a["position"]["mean"] <= a["position"]["p90"] <= 20
+    assert sum(a["position"]["share"].values()) == pytest.approx(1.0, abs=1e-6)
+
+
+def test_cars_held_up_never_overlap_on_track():
+    """A car that cannot pass finishes each lap at least the held-up gap behind the car ahead."""
+    c = ctx(n=50)
+    r = field_race(c, ONE, -1.0, np.linspace(-0.5, 0.5, 9), [ONE] * 9, 10, NEVER, seed=2, keep_times=True)
+    cum = r["_cum"]                                   # (n, cars, laps) cumulative times
+    order = np.sort(cum[:, :, -1], axis=1)
+    assert (np.diff(order, axis=1) >= HELD_S - 1e-9).all()
+
+
+def test_real_plans_reads_each_finishers_stops():
+    rows = []
+    for d, pit in (("A", 20), ("B", 25)):
+        for lap in range(1, 51):
+            rows.append(dict(era="2023-2025", circuit="monza", session_key=1, driver=d, lap=lap,
+                             compound="MEDIUM" if lap <= pit else "HARD", stint=1 if lap <= pit else 2,
+                             pit_in=lap == pit, race_laps=50, finish_pos=1 if d == "A" else 2, rainfall=False))
+    plans = real_plans(pd.DataFrame(rows), "2023-2025", "monza")
+    assert sorted(p.pit_laps for p in plans) == [(20,), (25,)]
+    assert all(p.compounds == ("MEDIUM", "HARD") for p in plans)
+
+
+def _engine(pace=None):
+    from strategy_engine.runtime import Engine
+    from strategy_engine.tests.conftest import make_lap_table
+    model, facts = tiny_model(b1=0.08, b2=0.0, resid=0.2, pit_loss=20.0, race_laps=50)
+    laps = make_lap_table(n_races=1, n_drivers=10)
+    passing = {"fit": None, "needs": {}, "check": {}}
+    return Engine(laps, facts, {**model, "fuel_s_per_lap": {"2023-2025": 0.06}}, {}, {}, [], passing=passing,
+                  pace=pace)
+
+
+PACE = {"seasons": {"2024": {"era": "2023-2025", "drivers": [
+    {"driver": f"D{d:02d}", "team": f"T{d // 2}", "gap": -0.5 + 0.1 * d, "races": 10} for d in range(10)]}},
+    "checks": {}}
+
+
+def test_engine_field_uses_the_real_plans_and_seats():
+    e = _engine(PACE)
+    plan = {"compounds": ["MEDIUM", "HARD"], "pit_laps": [20]}
+    front = e.field("2023-2025", "monza", plan, start=1, driver="D00")
+    back = e.field("2023-2025", "monza", plan, start=10, driver="D00")
+    assert front["cars"] == 10 and front["driver"] == "D00"
+    assert front["position"]["mean"] < back["position"]["mean"]
+    assert back["traffic_loss_s"]["mean"] > front["traffic_loss_s"]["mean"]
+    assert front["field"]["plans_from"]["plans"] == 10 and front["field"]["pace_from"] == 2024
+
+
+def test_engine_field_without_pace_runs_an_equal_field():
+    e = _engine()
+    r = e.field("2023-2025", "monza", {"compounds": ["MEDIUM", "HARD"], "pit_laps": [20]}, start=5)
+    assert r["cars"] == 10 and r["field"]["pace_from"] is None
+
+
+def test_engine_field_rejects_a_bad_grid_slot():
+    from strategy_engine.runtime import Illegal
+    with pytest.raises(Illegal):
+        _engine().field("2023-2025", "monza", {"compounds": ["MEDIUM", "HARD"], "pit_laps": [20]}, start=40)

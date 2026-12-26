@@ -218,3 +218,18 @@ def test_neutralised_periods_empty_for_a_green_race():
     from strategy_engine.eval.backtest import neutralised_periods
     rows = pd.DataFrame([dict(driver=d, lap=lap, track_status="GREEN") for d in "AB" for lap in range(1, 6)])
     assert neutralised_periods(rows) == []
+
+
+def test_backtest_reports_the_held_out_undercut_check(result):
+    _, res, _ = result
+    uc = res["undercut_check"]
+    assert uc["n"] >= 0 and uc["held_out"] is True
+
+
+def test_pre_race_pace_inputs_use_only_earlier_rounds():
+    laps = make_lap_table(PARAMS, n_races=5, noise=0.15)
+    full = backtest.fit_model(laps, circuit_facts(laps, NO_ALLOC), n_boot=5)
+    attempts, pace = backtest._undercut_inputs(laps, full)
+    rounds = laps.drop_duplicates("session_key").set_index("session_key")["round"]
+    assert pace and all(rounds[sk] >= 4 for sk, _ in pace)
+    assert isinstance(attempts, dict)
