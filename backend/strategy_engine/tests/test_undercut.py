@@ -121,3 +121,37 @@ def test_engine_prefers_the_held_out_undercut_check_from_the_backtest():
     car = {"compound": "MEDIUM", "age": 14, "next": "HARD"}
     r = e.undercut("2023-2025", "monza", 15, 1.5, car, car)
     assert r["check"]["undercuts"] == strict
+
+
+def test_the_measured_correction_moves_the_undercut_by_cover_lap():
+    from strategy_engine.sim.undercut import UndercutCorrection
+    c = ctx()
+    a, d = Car("MEDIUM", 19, "HARD", 20), Car("MEDIUM", 19, "HARD", 21)
+    plain = two_car(c, a, d, gap_s=2.0, lap=20, passing=NEVER, seed=3)["ahead_after_stops"]
+    costly = two_car(c, a, d, gap_s=2.0, lap=20, passing=NEVER, seed=3,
+                     correction=UndercutCorrection(at_stop_s=3.0, per_lap_s=0.0))["ahead_after_stops"]
+    assert costly < plain - 0.3
+    late = Car("MEDIUM", 19, "HARD", 23)
+    gain = UndercutCorrection(at_stop_s=0.0, per_lap_s=-2.0)
+    assert (two_car(c, a, late, gap_s=8.0, lap=20, passing=NEVER, seed=3, correction=gain)["ahead_after_stops"]
+            > two_car(c, a, late, gap_s=8.0, lap=20, passing=NEVER, seed=3)["ahead_after_stops"] + 0.3)
+
+
+def test_the_correction_leaves_the_overcut_alone():
+    from strategy_engine.sim.undercut import UndercutCorrection
+    c = ctx()
+    a, d = Car("MEDIUM", 19, "HARD", 22), Car("MEDIUM", 19, "HARD", 20)
+    corr = UndercutCorrection(at_stop_s=3.0, per_lap_s=-1.0)
+    assert (two_car(c, a, d, 1.0, 20, NEVER, seed=3, correction=corr)
+            == two_car(c, a, d, 1.0, 20, NEVER, seed=3))
+
+
+def test_engine_applies_the_measured_undercut_correction():
+    model, facts = tiny_model(b1=0.15, b2=0.0, resid=0.2, pit_loss=20.0, race_laps=50)
+    corr = {"at_stop_s": 4.0, "per_lap_s": 0.0, "n": 150}
+    e = Engine(pd.DataFrame(), facts, {**model, "fuel_s_per_lap": {"2023-2025": 0.06}}, {}, {}, [],
+               passing={**PASSING, "undercut_correction": corr})
+    plain, corrected = engine().undercut(**body()), e.undercut(**body())
+    assert corrected["undercut"][0]["ahead_after_stops"] < plain["undercut"][0]["ahead_after_stops"] - 0.2
+    assert corrected["overcut"] == plain["overcut"]
+    assert corrected["correction"] == corr and plain["correction"] is None

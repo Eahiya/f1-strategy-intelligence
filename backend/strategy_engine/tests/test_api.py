@@ -234,3 +234,13 @@ def test_field_race_from_the_build(client):
     assert 1 <= r["position"]["mean"] <= r["cars"]
     assert r["traffic_loss_s"]["mean"] >= 0
     assert client.post("/api/v2/strategy/field", json={**body, "start": 0}).status_code == 422
+
+
+def test_field_ranking_from_the_build(client):
+    c = client.get("/api/v2/circuits", params={"era": "2023-2025"}).json()[0]
+    body = {"era": "2023-2025", "circuit": c["id"], "start": 6}
+    r = client.post("/api/v2/strategy/field/rank", json=body)
+    assert r.status_code == 200, r.text
+    ranked = r.json()["ranked"]
+    assert ranked and all(1 <= x["position"]["mean"] <= r.json()["cars"] for x in ranked)
+    assert client.post("/api/v2/strategy/field/rank", json={**body, "start": 0}).status_code == 422

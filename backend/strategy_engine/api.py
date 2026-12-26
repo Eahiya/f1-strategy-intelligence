@@ -130,6 +130,19 @@ def field_race(body: FieldBody, engine: Engine = Depends(get_engine)):
     return _call(engine.field, body.era, body.circuit, body.plan.model_dump(), body.start, body.driver, body.pace_s)
 
 
+class FieldRankBody(BaseModel):
+    era: str
+    circuit: str
+    start: int = Field(..., ge=1, le=30)
+    driver: Optional[str] = Field(None, max_length=8)
+    pace_s: float = Field(0.0, ge=-3, le=3)
+
+
+@router.post("/strategy/field/rank")
+def field_rank(body: FieldRankBody, engine: Engine = Depends(get_engine)):
+    return _call(engine.field_ranking, body.era, body.circuit, body.start, body.driver, body.pace_s)
+
+
 @router.get("/races")
 def races(era: str, engine: Engine = Depends(get_engine)):
     return _call(engine.races, era)

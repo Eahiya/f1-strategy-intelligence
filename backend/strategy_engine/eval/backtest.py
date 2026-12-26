@@ -195,8 +195,11 @@ def _evaluate_race(meta: dict) -> dict:
 
     att = _STATE.get("attempts", {}).get(sk)
     if att is not None and len(att):
-        from strategy_engine.model.passing import predict_undercuts
-        out["undercuts"] = predict_undercuts(att, model, facts, pace=_STATE.get("pre_pace")).to_dict("records")
+        from strategy_engine.model.passing import fit_undercut_correction, predict_undercuts
+        sw = _STATE.get("swings")
+        corr = fit_undercut_correction(sw, exclude_session=sk) if sw is not None else None
+        out["undercuts"] = predict_undercuts(att, model, facts, pace=_STATE.get("pre_pace"),
+                                             correction=corr).to_dict("records")
 
     out["race"] = {
         "season": meta["season"], "round": meta["round"], "circuit": circ, "session_key": sk,
@@ -256,8 +259,12 @@ def run_backtest(laps: pd.DataFrame, facts: dict, allocations: Optional[pd.DataF
     lgbm_preds = {int(sk): lgbm.fit_predict(deltas[deltas.session_key != sk], test, lgbm_trees).tolist()
                   for sk, test in deltas.groupby("session_key")}
     attempts, pre_pace = _undercut_inputs(laps, full)
+    from strategy_engine.model.passing import undercut_swings
+    # the undercut correction is refitted without each race; the swings it is fitted on use the full tyre model
+    swings = (pd.concat([undercut_swings(a, full, facts) for a in attempts.values()], ignore_index=True)
+              if attempts else None)
     state = dict(laps=laps, facts=facts, cache=cache, full=full, deltas=deltas, n_boot=n_boot, n_sims=n_sims,
-                 lgbm_preds=lgbm_preds, attempts=attempts, pre_pace=pre_pace)
+                 lgbm_preds=lgbm_preds, attempts=attempts, pre_pace=pre_pace, swings=swings)
     metas = [{"session_key": int(m.session_key), "era": m.era, "circuit": m.circuit, "season": int(m.season),
               "round": int(m["round"]), "name": m.get("circuit_name", m.circuit)} for _, m in races.iterrows()]
     if workers > 1:

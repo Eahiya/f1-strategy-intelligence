@@ -15,8 +15,8 @@ PIT_LOSS_FALLBACK_S = 22.0   # a typical stop, for a circuit with no fitted figu
 from strategy_engine.eval.backtest import neutralised_periods, stint_deltas
 from strategy_engine.sim.optimizer import allowed_compounds, is_legal, optimize, ranked_entry
 from strategy_engine.model.passing import passing_params
-from strategy_engine.sim.field import field_race, real_plans
-from strategy_engine.sim.undercut import Car, Passing, two_car
+from strategy_engine.sim.field import field_race, real_plans, traffic_ranking
+from strategy_engine.sim.undercut import Car, Passing, UndercutCorrection, two_car
 from strategy_engine.sim.simulator import (Scenarios, Strategy, compound_params, draw_scenarios, make_context,
                                           pool_key, simulate)
 
@@ -38,6 +38,7 @@ def _read(path: Path, default=None):
 UNDERCUT_COVERS = (1, 2, 3)
 UNDERCUT_RACES = 2000
 FIELD_RACES = 300
+TRAFFIC_TOP = 5           # plans raced against the field when ranking by finishing place
 FIELD_CARS = 20         # when the build has no driver pace for the era
 
 
@@ -302,11 +303,14 @@ class Engine:
                 raise Illegal(f"{c.lower()} is not a tyre for this race; choose from {', '.join(legal).lower()}")
         fit = self.passing.get("fit")
         passing = self._passing(era, circuit)
+        corr = self.passing.get("undercut_correction")
+        correction = UndercutCorrection.from_dict(corr)
         car = lambda c, pit, pace: Car(c["compound"].upper(), int(c["age"]), c["next"].upper(), pit, pace)
 
         def one(you_pit, them_pit, d):
             try:
-                r = two_car(ctx, car(you, you_pit, -pace_s), car(them, them_pit, 0.0), gap_s, lap, passing, seed=d)
+                r = two_car(ctx, car(you, you_pit, -pace_s), car(them, them_pit, 0.0), gap_s, lap, passing, seed=d,
+                            correction=correction)
             except ValueError as e:
                 raise Illegal(str(e)) from e
             return {"cover_laps": d, **r}
@@ -316,7 +320,7 @@ class Engine:
                 "passing": {"close_laps": local["close_laps"] if local else 0, "passes": local["passes"] if local else 0},
                 "undercut": [one(lap, lap + d, d) for d in UNDERCUT_COVERS],
                 "overcut": [one(lap + d, lap, d) for d in UNDERCUT_COVERS],
-                "check": self._undercut_check()}
+                "correction": corr, "check": self._undercut_check()}
 
     def _undercut_check(self) -> dict:
         """The backtest's held-out check of real undercuts when the build has one, else the passing stage's."""
@@ -330,14 +334,12 @@ class Engine:
         # Without a passing model (no close laps in the build) nobody passes on track.
         return Passing(*passing_params(fit, era, circuit)) if fit else Passing(-30.0, 0.0, 0.0)
 
-    def field(self, era: str, circuit: str, plan: dict, start: int, driver: Optional[str] = None,
-              pace_s: float = 0.0) -> dict:
-        """Your plan raced against a full field from grid slot `start`: the other cars run the plans their
-        drivers ran in the latest dry race here (quickest car, winner's plan) at the season's race pace.
-        driver: take that driver's seat and pace; otherwise you are pace_s quicker than the field median."""
+    def _field(self, era: str, circuit: str, start: int, driver: Optional[str], pace_s: float):
+        """The field you race from grid slot `start`: the other cars run the plans their drivers ran in the latest
+        dry race here (quickest car, winner's plan) at the season's race pace. driver: take that driver's seat
+        and pace; otherwise you are pace_s quicker than the field median."""
         fc = self._facts(era, circuit)
         ctx = make_context(self.model, self.facts, era, circuit, n=FIELD_RACES)
-        you = self._strategy(fc, ctx, plan["compounds"], plan["pit_laps"])
         seasons = sorted((k for k, v in self.pace_fits["seasons"].items() if v["era"] == era), key=int)
         drivers = self.pace_fits["seasons"][seasons[-1]]["drivers"] if seasons else []
         if drivers:
@@ -358,19 +360,48 @@ class Engine:
         if not drivers:
             others = [0.0] * ((len(plans) or FIELD_CARS) - 1)
         others = np.asarray(others, float)
+        if not 1 <= start <= len(others) + 1:
+            raise Illegal(f"the grid slot must be between 1 and {len(others) + 1}")
         order = np.argsort(others, kind="stable")
         field_plans = [None] * len(others)
         for rank, i in enumerate(order):
-            field_plans[i] = plans[rank % len(plans)] if plans else you
-        if not 1 <= start <= len(others) + 1:
-            raise Illegal(f"the grid slot must be between 1 and {len(others) + 1}")
-        r = field_race(ctx, you, you_pace, others, field_plans, start, self._passing(era, circuit), seed=0)
+            field_plans[i] = plans[rank % len(plans)] if plans else None
         race = self.laps[(self.laps.era == era) & (self.laps.circuit == circuit)] if plans else None
         sk = int(race.session_key.max()) if race is not None and len(race) else None
-        return {"era": era, "circuit": circuit, "start": start, "driver": driver, "pace_s": round(float(-you_pace), 3),
-                "plan": {"compounds": list(you.compounds), "pit_laps": list(you.pit_laps)}, **r,
-                "field": {"pace_from": int(seasons[-1]) if drivers else None,
-                          "plans_from": {"session_key": sk, "plans": len(plans)} if plans else None}}
+        about = {"era": era, "circuit": circuit, "start": start, "driver": driver,
+                 "pace_s": round(float(-you_pace), 3), "cars": len(others) + 1,
+                 "field": {"pace_from": int(seasons[-1]) if drivers else None,
+                           "plans_from": {"session_key": sk, "plans": len(plans)} if plans else None}}
+        return fc, ctx, you_pace, others, field_plans, about
+
+    def field(self, era: str, circuit: str, plan: dict, start: int, driver: Optional[str] = None,
+              pace_s: float = 0.0) -> dict:
+        """Your plan raced against a full field from grid slot `start` (see _field)."""
+        fc, ctx, you_pace, others, field_plans, about = self._field(era, circuit, start, driver, pace_s)
+        you = self._strategy(fc, ctx, plan["compounds"], plan["pit_laps"])
+        field_plans = [p or you for p in field_plans]
+        r = field_race(ctx, you, you_pace, others, field_plans, start, self._passing(era, circuit), seed=0)
+        return {**about, "plan": {"compounds": list(you.compounds), "pit_laps": list(you.pit_laps)}, **r,
+                "field": about["field"]}
+
+    def field_ranking(self, era: str, circuit: str, start: int, driver: Optional[str] = None,
+                      pace_s: float = 0.0) -> dict:
+        """The TRAFFIC_TOP quickest plans on an empty track, each raced against the same field from grid slot
+        `start`, best finishing place first."""
+        fc, ctx, you_pace, others, field_plans, about = self._field(era, circuit, start, driver, pace_s)
+        top = self.optimize(era, circuit)["ranked"][:TRAFFIC_TOP]
+        plans = [Strategy(tuple(x["compounds"]), tuple(x["pit_laps"])) for x in top]
+        field_plans = [p or plans[0] for p in field_plans]
+        ranked = traffic_ranking(ctx, plans, you_pace, others, field_plans, self._passing(era, circuit),
+                                 start=start, seed=0)
+        by_plan = {Strategy(tuple(x["compounds"]), tuple(x["pit_laps"])): (i + 1, x) for i, x in enumerate(top)}
+        rows = []
+        for r in ranked:
+            i, x = by_plan[r["plan"]]
+            rows.append({"label": x["label"], "compounds": x["compounds"], "pit_laps": x["pit_laps"],
+                         "stops": x["stops"], "time_rank": i, "gap_to_best": x.get("gap_to_best", 0.0),
+                         "position": r["position"], "traffic_loss_s": r["traffic_loss_s"]})
+        return {**about, "ranked": rows}
 
     def pace(self, season: Optional[int] = None, era: Optional[str] = None) -> dict:
         """Team and driver race pace for one season (default: the latest of the era, or of all), with the era's

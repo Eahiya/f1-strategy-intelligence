@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { getPace, raceField, useAsync } from '../api';
+import { getPace, raceField, rankField, useAsync } from '../api';
 import { planName } from '../theme';
-import { fieldBody, lossLine, placeLine, seatOptions } from '../traffic';
+import { fieldBody, lossLine, placeLine, rankBody, rankNote, seatOptions } from '../traffic';
 import { PlanLabel } from './Tyre';
 
 export default function Traffic({ era, circuit, ranked }) {
@@ -10,6 +10,7 @@ export default function Traffic({ era, circuit, ranked }) {
   const [start, setStart] = useState(10);
   const [driver, setDriver] = useState('');
   const [state, setState] = useState({ loading: false, error: null, data: null });
+  const [rank, setRank] = useState({ loading: false, error: null, data: null });
   const pace = useAsync(() => getPace(era).catch(() => null), [era]);
   const seats = seatOptions(pace.data);
   const cars = Math.max(seats.length, 20);
@@ -19,7 +20,14 @@ export default function Traffic({ era, circuit, ranked }) {
       .then((data) => setState({ loading: false, error: null, data }))
       .catch((error) => setState({ loading: false, error, data: null }));
   };
+  const runRank = () => {
+    setRank({ loading: true, error: null, data: null });
+    rankField(rankBody(era, circuit, start, driver))
+      .then((data) => setRank({ loading: false, error: null, data }))
+      .catch((error) => setRank({ loading: false, error, data: null }));
+  };
   const d = state.data;
+  const busy = state.loading || rank.loading;
   return (
     <section className="panel p-5 md:p-6" aria-labelledby="traffic-title">
       <h2 id="traffic-title" className="section-title">Race the field</h2>
@@ -46,9 +54,16 @@ export default function Traffic({ era, circuit, ranked }) {
           </select>
         </label>
       </div>
-      <button type="button" className="btn btn-primary mt-4" onClick={run} disabled={state.loading || !plans.length}>
-        {state.loading ? 'Simulating…' : 'Race the field'}
-      </button>
+      <div className="flex flex-wrap gap-3 mt-4">
+        <button type="button" className="btn btn-primary" onClick={run} disabled={busy || !plans.length}>
+          {state.loading ? 'Simulating…' : 'Race the field'}
+        </button>
+        <button type="button" className="btn" onClick={runRank} disabled={busy}>
+          {rank.loading ? 'Simulating…' : 'Rank the top plans from this slot'}
+        </button>
+      </div>
+      {rank.error && <div className="mt-4 text-[var(--bad)]" role="alert">{rank.error.message}</div>}
+      {rank.data && <Ranking data={rank.data} />}
       {state.error && <div className="mt-4 text-[var(--bad)]" role="alert">{state.error.message}</div>}
       {d && (
         <div className="mt-6 border-t border-[var(--rule)] pt-5 flex flex-col gap-3">
@@ -61,10 +76,44 @@ export default function Traffic({ era, circuit, ranked }) {
           <p className="muted text-[13px] reading">
             Over 300 simulated races{d.field.pace_from ? `, with ${d.field.pace_from} race pace` : ', with every car equally quick'}
             {d.field.plans_from ? ` and ${d.field.plans_from.plans} real plans from the last dry race here` : ''}.
-            First-lap place changes and the field bunching behind a safety car are not modelled.
+            Behind a safety car the field closes up; first-lap place changes are not modelled.
           </p>
         </div>
       )}
     </section>
+  );
+}
+
+function Ranking({ data }) {
+  const rows = data.ranked;
+  return (
+    <div className="mt-6 border-t border-[var(--rule)] pt-5">
+      <table className="w-full text-[14px]" data-testid="traffic-ranking">
+        <caption className="text-left font-semibold mb-1">
+          The {rows.length} quickest plans, raced from slot {data.start} of {data.cars}
+        </caption>
+        <thead>
+          <tr className="muted text-[13px] text-left">
+            <th className="font-normal py-1">Plan</th>
+            <th className="font-normal py-1 text-right">Finishing place</th>
+            <th className="font-normal py-1 text-right hidden md:table-cell">Lost in traffic</th>
+            <th className="font-normal py-1 text-right">On an empty track</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.label + r.pit_laps.join('-')} className="border-t border-[var(--rule)]">
+              <td className="py-1.5"><PlanLabel plan={r} size={16} /></td>
+              <td className="py-1.5 text-right num font-semibold">P{r.position.mean.toFixed(1)}</td>
+              <td className="py-1.5 text-right num muted hidden md:table-cell">{Math.round(r.traffic_loss_s.mean)} s</td>
+              <td className="py-1.5 text-right num muted">
+                {r.time_rank === 1 ? 'quickest' : `#${r.time_rank}, +${r.gap_to_best.toFixed(1)} s`}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="text-[15px] mt-3">{rankNote(rows)}</p>
+    </div>
   );
 }

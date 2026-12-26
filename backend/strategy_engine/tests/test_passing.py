@@ -83,6 +83,7 @@ def test_undercut_attempts_reads_who_came_out_ahead():
     assert (r.attacker, r.defender, r.attacker_pit, r.defender_pit) == ("B", "A", 10, 11)
     assert r.gap == pytest.approx(1.5)
     assert r.attacker_ahead == (sum(b[:12]) < sum(a[:12]))
+    assert r.gap_after == pytest.approx(sum(b[:12]) - sum(a[:12]))
 
 
 def test_undercut_check_scores_the_model_against_simple_rules():
@@ -118,3 +119,61 @@ def test_undercut_predictions_use_each_cars_pre_race_pace_when_known():
     assert not plain.pace_known.iloc[0] and quick.pace_known.iloc[0]
     s = score_undercuts(pd.concat([plain, quick]))
     assert s["n"] == 2 and s["with_pace"] == 1
+
+
+def _swings(n_races=40, seed=0):
+    rng = np.random.default_rng(seed)
+    rows = []
+    for sk in range(n_races):
+        for _ in range(4):
+            cover = int(rng.integers(1, 4))
+            res = 2.0 - 1.2 * cover + rng.normal(0, 1.0)
+            if rng.random() < 0.1:
+                res += rng.choice([-40.0, 40.0])                 # a slow stop or a spin
+            rows.append(dict(session_key=sk, cover=cover, residual=res))
+    return pd.DataFrame(rows)
+
+
+def test_undercut_correction_is_a_robust_line_in_the_cover_laps():
+    from strategy_engine.model.passing import fit_undercut_correction
+    c = fit_undercut_correction(_swings())
+    assert c["at_stop_s"] == pytest.approx(2.0, abs=0.5) and c["per_lap_s"] == pytest.approx(-1.2, abs=0.25)
+    assert c["n"] == 160
+
+
+def test_undercut_correction_leaves_a_race_out_and_needs_enough_attempts():
+    from strategy_engine.model.passing import fit_undercut_correction
+    sw = _swings()
+    sw.loc[sw.session_key == 0, "residual"] = 500.0
+    assert fit_undercut_correction(sw, exclude_session=0)["n"] == 156
+    none = fit_undercut_correction(sw.head(10))
+    assert none == {"at_stop_s": 0.0, "per_lap_s": 0.0, "n": 10}
+
+
+def test_undercut_swings_are_the_real_gap_change_less_the_predicted_one():
+    from strategy_engine.model.passing import undercut_swings
+    from strategy_engine.tests.conftest import tiny_model
+    model, facts = tiny_model(b1=0.15, b2=0.0, resid=0.2, pit_loss=20.0, race_laps=50)
+    base = dict(session_key=1, season=2024, round=1, circuit="monza", era="2023-2025", attacker="B", defender="A",
+                lap=20, attacker_pit=20, attacker_compound="MEDIUM", attacker_age=19, attacker_next="HARD",
+                defender_compound="MEDIUM", defender_age=19, defender_next="HARD", gap=1.0, defender_pit=21,
+                attacker_ahead=True)
+    sw = undercut_swings(pd.DataFrame([{**base, "gap_after": -2.0}, {**base, "gap_after": 1.0}]), model, facts)
+    assert list(sw.cover) == [1, 1]
+    assert sw.residual.iloc[0] - sw.residual.iloc[1] == pytest.approx(-3.0)
+    assert sw.residual.iloc[1] > 0                  # the model has the new tyres gaining time; here none was gained
+
+
+def test_predictions_take_a_correction_per_race():
+    from strategy_engine.model.passing import predict_undercuts
+    from strategy_engine.tests.conftest import tiny_model
+    model, facts = tiny_model(b1=0.15, b2=0.0, resid=0.2, pit_loss=20.0, race_laps=50)
+    base = dict(season=2024, round=1, circuit="monza", era="2023-2025", attacker="B", defender="A",
+                lap=20, attacker_pit=20, attacker_compound="MEDIUM", attacker_age=19, attacker_next="HARD",
+                defender_compound="MEDIUM", defender_age=19, defender_next="HARD", gap=2.0, defender_pit=21,
+                attacker_ahead=True, gap_after=-1.0)
+    att = pd.DataFrame([{**base, "session_key": 1}, {**base, "session_key": 2}])
+    corr = {1: {"at_stop_s": 5.0, "per_lap_s": 0.0}, 2: None}
+    p = predict_undercuts(att, model, facts, correction=lambda sk: corr[sk]).p.to_numpy()
+    plain = predict_undercuts(att, model, facts).p.to_numpy()
+    assert p[0] < plain[0] - 0.3 and p[1] == plain[1]

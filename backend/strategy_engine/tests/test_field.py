@@ -113,6 +113,26 @@ def test_engine_field_rejects_a_bad_grid_slot():
         _engine().field("2023-2025", "monza", {"compounds": ["MEDIUM", "HARD"], "pit_laps": [20]}, start=40)
 
 
+def test_engine_ranks_the_quickest_plans_by_finishing_place():
+    from strategy_engine.runtime import TRAFFIC_TOP
+    e = _engine(PACE)
+    r = e.field_ranking("2023-2025", "monza", start=5, driver="D04")
+    ranked = r["ranked"]
+    assert 1 <= len(ranked) <= TRAFFIC_TOP and r["cars"] == 10 and r["start"] == 5
+    means = [x["position"]["mean"] for x in ranked]
+    assert means == sorted(means)
+    assert sorted(x["time_rank"] for x in ranked) == list(range(1, len(ranked) + 1))
+    best = e.optimize("2023-2025", "monza")["ranked"][0]
+    assert next(x for x in ranked if x["time_rank"] == 1)["label"] == best["label"]
+    assert {"traffic_loss_s", "gap_to_best", "pit_laps", "compounds"} <= set(ranked[0])
+
+
+def test_engine_ranking_rejects_a_bad_grid_slot():
+    from strategy_engine.runtime import Illegal
+    with pytest.raises(Illegal):
+        _engine().field_ranking("2023-2025", "monza", start=40)
+
+
 def _sc_scenarios(c, laps):
     from strategy_engine.sim.simulator import Scenarios
     sc = np.zeros((c.n, c.race_laps), bool)
