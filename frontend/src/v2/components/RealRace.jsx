@@ -5,6 +5,7 @@ import { pointAlong } from '../sampleRace';
 import { COMPOUND_COLORS, COMPOUND_NAMES } from '../theme';
 import { TrackRow } from './StintBar';
 import { LoadingState } from './States';
+import PlaybackControls from './PlaybackControls';
 import usePlayback from './usePlayback';
 
 const NEUTRAL_NAMES = { SC: 'Safety car', VSC: 'Virtual safety car', RED: 'Red flag' };
@@ -107,7 +108,7 @@ export default function RealRace({ season, round, circuit }) {
   const d = state.data;
   const raceLaps = d?.race_laps || 0;
   const end = d ? raceEnd(d.drivers) : 0;
-  const { t, playing, toggle, seek } = usePlayback(end, raceLaps, d && `${season}-${round}`);
+  const { t, playing, toggle, speed, setSpeed, seek } = usePlayback(end, raceLaps, d && `${season}-${round}`);
   const [picked, setPicked] = useState(null);
   const order = useMemo(() => (d ? runningOrder(d.drivers, t) : []), [d, t]);
   const changes = useMemo(() => (d ? officialChanges(d.drivers) : []), [d]);
@@ -135,9 +136,8 @@ export default function RealRace({ season, round, circuit }) {
               <input type="range" min={1} max={raceLaps} step={1} value={finished ? raceLaps : onLap}
                      onChange={(e) => seek(seekLap(d.drivers, Number(e.target.value), raceLaps))} aria-label="Lap" />
             </label>
-            <button type="button" className="btn" onClick={toggle} aria-label={playing ? 'Pause' : finished ? 'Replay the race' : 'Play'}>
-              {playing ? 'Pause' : finished ? 'Replay' : 'Play'}
-            </button>
+            <PlaybackControls playing={playing} finished={finished} toggle={toggle} speed={speed} setSpeed={setSpeed}
+                              t={t} end={end} />
           </div>
           {d.track.length > 0 && (
             <div className="grid grid-cols-[56px_1fr] items-center gap-x-3">

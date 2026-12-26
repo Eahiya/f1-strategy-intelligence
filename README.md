@@ -43,7 +43,8 @@ what teams actually did in races it never saw.
 - Ranks every other plan by how much time it loses.
 - **Watch one simulated race.** One of the 2,000 races plays on the real circuit outline, with a dot for each of
   the top plans. The track turns yellow under a safety car. Every pit stop is explained: whether it moved from
-  the plan, and why.
+  the plan, and why. Both race views play at the real pace of the race by default, with a race clock; speed up
+  to 2-5x, or play the whole race in 40 s.
 - **Plans that react.** A plan stops sooner when its tyres wear faster than expected, stays out when they last,
   and comes in early for a safety car, as a team would.
 - **What if.** Change the safety-car rate or the pit-stop time loss, and every plan is simulated again.

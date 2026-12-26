@@ -7,6 +7,7 @@ import ChartLegend from './ChartLegend';
 import StintBar, { TrackRow, stintsFromPlan } from './StintBar';
 import { ErrorState, LoadingState } from './States';
 import { PlanLabel } from './Tyre';
+import PlaybackControls from './PlaybackControls';
 import usePlayback from './usePlayback';
 
 const N_RACES = 2000;
@@ -133,7 +134,7 @@ export default function SampleRace({ era, circuit, ranked, overrides, race: chos
   const outline = useAsync(() => getTrack(circuit), [circuit]);
   const cums = useMemo(() => (d ? d.plans.map((p) => cumulative(p.lap_times)) : []), [d]);
   const end = cums.length ? Math.max(...cums.map((c) => c[c.length - 1])) : 0;
-  const { t, playing, toggle, seek } = usePlayback(end, raceLaps, d && `${d.race}-${plansKey}-${JSON.stringify(overrides)}`);
+  const { t, playing, toggle, speed, setSpeed, seek } = usePlayback(end, raceLaps, d && `${d.race}-${plansKey}-${JSON.stringify(overrides)}`);
   const onLap = d ? leaderLap(d.plans, t, raceLaps) : 0;          // the lap the leader is on
   const finished = d && t >= end;
   const lap = finished ? raceLaps : Math.max(1, onLap - 1);       // laps the leader has completed
@@ -158,10 +159,9 @@ export default function SampleRace({ era, circuit, ranked, overrides, race: chos
               <div className="num font-semibold text-[17px]">Race {(d.race + 1).toLocaleString('en-GB')} of {N_RACES.toLocaleString('en-GB')}</div>
               <div className="muted text-[14px]">{describeTrack(d.track)}</div>
             </div>
-            <div className="flex gap-2 ml-auto">
-              <button type="button" className="btn" onClick={toggle} aria-label={playing ? 'Pause' : finished ? 'Replay the race' : 'Play'}>
-                {playing ? 'Pause' : finished ? 'Replay' : 'Play'}
-              </button>
+            <div className="flex flex-wrap gap-3 ml-auto items-center">
+              <PlaybackControls playing={playing} finished={finished} toggle={toggle} speed={speed} setSpeed={setSpeed}
+                                t={t} end={end} />
               <button type="button" className="btn btn-primary" onClick={() => setRace(randomRace())}>Draw another race</button>
             </div>
           </div>
