@@ -22,25 +22,25 @@
     {
      "cover_laps": 1,
      "n": 91,
-     "predicted": 0.428,
+     "predicted": 0.334,
      "real": 0.341
     },
     {
      "cover_laps": 2,
      "n": 42,
-     "predicted": 0.525,
+     "predicted": 0.562,
      "real": 0.571
     },
     {
      "cover_laps": 3,
      "n": 24,
-     "predicted": 0.604,
+     "predicted": 0.714,
      "real": 0.75
     }
    ],
    "model": {
-    "accuracy": 0.624,
-    "brier": 0.229
+    "accuracy": 0.637,
+    "brier": 0.233
    },
    "n": 157,
    "pit_first": {
@@ -322,5 +322,10 @@
    "spielberg": 0.28,
    "suzuka": 0.12
   }
+ },
+ "undercut_correction": {
+  "at_stop_s": 1.923,
+  "n": 157,
+  "per_lap_s": -1.172
  }
 }

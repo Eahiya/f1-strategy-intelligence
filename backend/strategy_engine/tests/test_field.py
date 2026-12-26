@@ -111,3 +111,74 @@ def test_engine_field_rejects_a_bad_grid_slot():
     from strategy_engine.runtime import Illegal
     with pytest.raises(Illegal):
         _engine().field("2023-2025", "monza", {"compounds": ["MEDIUM", "HARD"], "pit_laps": [20]}, start=40)
+
+
+def test_engine_ranks_the_quickest_plans_by_finishing_place():
+    from strategy_engine.runtime import TRAFFIC_TOP
+    e = _engine(PACE)
+    r = e.field_ranking("2023-2025", "monza", start=5, driver="D04")
+    ranked = r["ranked"]
+    assert 1 <= len(ranked) <= TRAFFIC_TOP and r["cars"] == 10 and r["start"] == 5
+    means = [x["position"]["mean"] for x in ranked]
+    assert means == sorted(means)
+    assert sorted(x["time_rank"] for x in ranked) == list(range(1, len(ranked) + 1))
+    best = e.optimize("2023-2025", "monza")["ranked"][0]
+    assert next(x for x in ranked if x["time_rank"] == 1)["label"] == best["label"]
+    assert {"traffic_loss_s", "gap_to_best", "pit_laps", "compounds"} <= set(ranked[0])
+
+
+def test_engine_ranking_rejects_a_bad_grid_slot():
+    from strategy_engine.runtime import Illegal
+    with pytest.raises(Illegal):
+        _engine().field_ranking("2023-2025", "monza", start=40)
+
+
+def _sc_scenarios(c, laps):
+    from strategy_engine.sim.simulator import Scenarios
+    sc = np.zeros((c.n, c.race_laps), bool)
+    sc[:, [x - 1 for x in laps]] = True
+    return Scenarios(param_idx=np.zeros(c.n, int), noise=np.zeros((c.n, c.race_laps)), sc=sc,
+                     vsc=np.zeros_like(sc))
+
+
+def test_a_safety_car_bunches_the_field():
+    from strategy_engine.sim.field import SC_GAP_S
+    c = ctx(n=20, resid=0.0)
+    late = Strategy(("MEDIUM", "HARD"), (40,))
+    r = field_race(c, late, 2.0, [0.0], [late], 2, NEVER, seed=0, keep_times=True,
+                   scenarios=_sc_scenarios(c, range(20, 24)))
+    cum = r["_cum"]                                           # (n, cars, laps); car 0 is you
+    assert (cum[:, 0, 18] - cum[:, 1, 18] > 30).all()        # far behind before it
+    gap = cum[:, 0, 22] - cum[:, 1, 22]                       # last safety-car lap (lap 23)
+    assert (gap <= SC_GAP_S + 1e-9).all() and (gap >= HELD_S - 1e-9).all()
+
+
+def test_a_virtual_safety_car_keeps_the_gaps():
+    from strategy_engine.sim.simulator import Scenarios
+    c = ctx(n=20, resid=0.0)
+    late = Strategy(("MEDIUM", "HARD"), (40,))
+    s = _sc_scenarios(c, range(20, 24))
+    vsc = Scenarios(param_idx=s.param_idx, noise=s.noise, sc=np.zeros_like(s.sc), vsc=s.sc)
+    r = field_race(c, late, 2.0, [0.0], [late], 2, NEVER, seed=0, keep_times=True, scenarios=vsc)
+    assert (r["_cum"][:, 0, 22] - r["_cum"][:, 1, 22] > 30).all()
+
+
+def test_traffic_ranking_prefers_the_plan_that_gets_out_of_traffic():
+    """Behind a slower train where passing is impossible, stopping early to get into clean air beats a plan that
+    is quicker on an empty track but stays stuck behind it."""
+    from strategy_engine.sim.field import traffic_ranking
+    c = ctx(n=100, resid=0.0)
+    train = [Strategy(("MEDIUM", "HARD"), (30,))] * 5
+    early, late = Strategy(("MEDIUM", "HARD"), (8,)), Strategy(("MEDIUM", "HARD"), (30,))
+    r = traffic_ranking(c, [late, early], 0.0, [0.8] * 5, train, NEVER, start=6)
+    assert [x["plan"] for x in r] == [early, late]
+    assert r[0]["position"]["mean"] < r[1]["position"]["mean"]
+    assert {"traffic_loss_s", "time_s"} <= set(r[0])
+
+
+def test_traffic_ranking_keeps_the_time_order_on_an_empty_track():
+    from strategy_engine.sim.field import traffic_ranking
+    c = ctx(n=50, resid=0.0)
+    a, b = Strategy(("MEDIUM", "HARD"), (25,)), Strategy(("MEDIUM", "HARD"), (10,))
+    r = traffic_ranking(c, [a, b], 0.0, [], [], NEVER, start=1)
+    assert r[0]["time_s"] <= r[1]["time_s"]

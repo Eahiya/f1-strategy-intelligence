@@ -55,12 +55,18 @@ what teams actually did in races it never saw.
   pick two teams from Team Pace). The two cars race 2,000 times: how often you're ahead after both stops and at
   the flag, if they cover 1, 2 or 3 laps later, and the same if they pit first and you stay out. Each circuit shows
   how much quicker a car needs to be to pass there: 1.5 s/lap at Monaco, under 0.1 s/lap at Abu Dhabi.
-  On 157 real undercuts in dry races, each predicted with the tyre model refitted without that race and both
-  cars at their pre-race pace forecast, the simulation called 61% right (65% where both cars' pace was known),
-  against 54% for "the car ahead keeps the place" and 47% for "the car that pits first wins".
+  A correction measured on 157 real undercuts is built in: the car behind loses 1.9 s around the stops (the car
+  ahead pushes on its in-lap) and gains 1.2 s for each lap the car ahead waits (it had been held up, its pace
+  hidden until it is in clean air). Each real undercut predicted with the tyre model and that correction refitted
+  without its race, and both cars at their pre-race pace forecast: the simulation called 60% right (63% where
+  both cars' pace was known), against 54% for "the car ahead keeps the place" and 47% for "the car that pits
+  first wins".
 - **Race the field.** Put a plan on a full grid from any slot, as any driver: the other cars run the plans their
   drivers used here last time at this season's race pace, and anyone stuck behind a slower car has to pass it at
-  the circuit's measured rate. Shows the finishing place and the time lost in traffic.
+  the circuit's measured rate. Shows the finishing place and the time lost in traffic. **Rank the top plans from
+  this slot** races the five quickest plans on an empty track against the same field and orders them by
+  finishing place: from pole at Monaco a 1-stop (5th quickest on an empty track) comes out best; from 10th at the
+  Hungaroring a 1-stop beats the quicker 2-stop.
 - **Share a scenario.** The address keeps every setting: what-if values, your plan, the head-to-head pair and the
   simulated race on screen. **Copy link** copies it, and the link opens on exactly that view.
 
@@ -142,6 +148,8 @@ flowchart LR
    - measured pit losses: cheaper under a safety car or VSC, and cheapest once the field is already behind the
      safety car;
    - tyre parameters drawn from the Bayesian model;
+   - the cost of the starting tyre on lap 1, measured against medium starters from the same grid slots (cold
+     hards lose 1.1 s off the line in 2026, 0.15 s in 2023-25);
    - persistent lap noise;
    - plans that react to tyre wear and safety cars within each race.
 
@@ -157,8 +165,9 @@ flowchart LR
    is logistic in the follower's expected pace advantage (driver, compound and tyre age, from the race's own fit)
    and the gap, with circuit intercepts pooled towards the era's average. The undercut tool runs two cars on the
    circuit's tyre model, pit loss and lap noise; a car that can't pass sits 0.7 s behind, the median gap of
-   close laps without a pass. Safety cars are left out. "Race the field" applies the same passing rule to a full
-   grid lap by lap: real plans from the last dry race here, season race pace, a held-up car 0.7 s behind.
+   close laps without a pass, and the measured undercut correction is added. Safety cars are left out. "Race the
+   field" applies the same passing rule to a full grid lap by lap: real plans from the last dry race here, season
+   race pace, a held-up car 0.7 s behind, and the queue closing up to 1 s behind a safety car.
 8. **Circuit maps.** Each outline is traced from one clean racing lap of real car positions (OpenF1
    `/location`) and resampled to 300 points. All 26 circuits have a map.
 
@@ -171,16 +180,17 @@ turn, the whole model is refitted without it, and its predictions are compared w
 
 | Check | Result |
 |---|---|
-| Real race times inside the simulated 80% range | **82.0%** of 533 drivers (target 75–85%) |
+| Real race times inside the simulated 80% range | **81.8%** of 533 drivers (target 75–85%) |
 | Recommended stop count matches most of the top ten | **59%** of races (49 of 83) |
-| Recommended first stop vs the top ten's median | 9.5 laps median, 11.5 laps mean |
+| Recommended first stop vs the top ten's median | 8.5 laps median, 10.9 laps mean |
 | Tyre wear: error predicting lap-by-lap slowdown within a stint | **0.993 s**, against 1.018 s for a linear wear rate, 1.069 s for "no wear" and 0.948 s for a LightGBM challenger |
-| Real undercuts called right (held out) | **61%** of 157, against 54% for "the car ahead keeps the place" |
+| Real undercuts called right (held out) | **60%** of 157, against 54% for "the car ahead keeps the place" |
 
 The race-time ranges are well calibrated, and the tyre model now beats a simple linear wear rate on per-lap
 error. That came from measuring tyre management: the longer a stint is planned, the more slowly its tyres wear
 (14% less per extra 10 laps in 2023-25, 33% in 2026). It lifted the stop-count match from 47 to 49 races, but
-the recommended first stops moved about a lap further from the real ones. The app reports both.
+pushed the recommended first stops about a lap later. Charging the starting tyre on lap 1 brought them back
+(10.9 laps from the real ones on average, from 11.5; median 8.5): fewer plans now start on hards.
 
 ## Limitations
 
@@ -190,8 +200,8 @@ the recommended first stops moved about a lap further from the real ones. The ap
 - **Single races vary a lot.** One simulated race can swing by tens of seconds between plans. This is mostly
   because each compound's pace is uncertain by about 0.85 s a lap. The averages over 2,000 races are stable.
 - **Traffic is a separate tool.** The plan ranking runs on an empty track; "Race the field" and the undercut
-  tool add track position. Race the field leaves out first-lap place changes and the field bunching behind a
-  safety car. Many stop-count misses are races where a safety car fell at a convenient moment.
+  tool add track position, and the Lab can rank its five quickest plans by finishing place from a grid slot.
+  Race the field leaves out first-lap place changes. Many stop-count misses are races where a safety car fell at a convenient moment.
 - **Passing differs less between circuits than you might expect.** Most of the difference comes from pace and
   the gap; held-out races gain little from a separate rate per circuit, so thinly raced circuits sit close to
   the average. In the undercut check, 48 of the 157 attempts have no pre-race pace for one of the cars (early
@@ -275,6 +285,7 @@ Base path: `/api/v2`. All responses are JSON.
 | GET | `/races/{season}/{round}/trace` | Every car's real lap times, pit stops and tyres, for the track-map replay |
 | POST | `/strategy/undercut` | Two cars, one place: the undercut and overcut with 1-3 laps between stops, after the stops and at the flag |
 | POST | `/strategy/field` | Your plan on a full grid from a chosen slot: finishing place and time lost in traffic |
+| POST | `/strategy/field/rank` | The five quickest plans raced against the same field from a slot, best finishing place first |
 | GET | `/pace?era=&season=` | Team ranking, round-by-round pace, teammate gaps and the held-out checks for one season |
 | GET | `/model/report` | Dataset, cleaning funnel, backtest metrics and limitations |
 

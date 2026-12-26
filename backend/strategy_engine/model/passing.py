@@ -18,6 +18,9 @@ from strategy_engine.sim.undercut import ATTACK_S
 
 UNDERCUT_GAP_S = 3.0      # an attempt starts with the car behind within this of the car ahead
 COVER_LAPS = 3            # the car ahead stops within this many laps of the car behind
+HUBER_S = 2.0             # undercut correction: residuals beyond this count less (slow stops, spins)
+BISQUARE_C = 4.685         # Tukey's constant, in robust standard deviations
+MIN_SWINGS = 20           # fewer real attempts than this: no undercut correction
 CIRCUIT_SD = 1.0          # prior spread of circuit intercepts around the era's average (log-odds)
 NEED_GAP_S, NEED_LAPS, NEED_CHANCE = 0.5, 5, 0.5   # "needs X s/lap": an even chance of a pass within 5 laps at 0.5 s
 
@@ -100,7 +103,7 @@ def undercut_attempts(race: pd.DataFrame) -> pd.DataFrame:
     was ahead once both had been out a lap."""
     cols = ["session_key", "season", "round", "circuit", "era", "attacker", "defender", "gap", "lap",
             "attacker_pit", "defender_pit", "attacker_compound", "attacker_age", "attacker_next",
-            "defender_compound", "defender_age", "defender_next", "attacker_ahead"]
+            "defender_compound", "defender_age", "defender_next", "attacker_ahead", "gap_after"]
     t = _race_table(race)
     if t is None:
         return pd.DataFrame(columns=cols)
@@ -138,7 +141,8 @@ def undercut_attempts(race: pd.DataFrame) -> pd.DataFrame:
                              circuit=first.circuit, era=first.era, attacker=att, defender=dfd, gap=gap, lap=k,
                              attacker_pit=k, defender_pit=j, attacker_compound=ac, attacker_age=int(aa),
                              attacker_next=an, defender_compound=dc, defender_age=int(da), defender_next=dn,
-                             attacker_ahead=bool(cum[att][j] < cum[dfd][j])))
+                             attacker_ahead=bool(cum[att][j] < cum[dfd][j]),
+                             gap_after=float(cum[att][j] - cum[dfd][j])))
     return pd.DataFrame(rows, columns=cols)
 
 
@@ -196,14 +200,62 @@ def needed_advantage(fit: dict, era: str, circuit: str) -> float:
 CHECK_RACES = 400         # simulated races per real attempt
 
 
-def predict_undercuts(attempts: pd.DataFrame, model: dict, facts: dict, pace: Optional[dict] = None) -> pd.DataFrame:
+def undercut_swings(attempts: pd.DataFrame, model: dict, facts: dict) -> pd.DataFrame:
+    """Each real attempt's change in gap (gap_after - gap) less the model's noise-free one, at equal pace.
+    Columns: session_key, cover, residual (> 0: the car that stopped first did worse than the model said)."""
+    from strategy_engine.sim.simulator import make_context
+    from strategy_engine.sim.undercut import Car, expected_swing
+    rows = []
+    for _, r in attempts.iterrows():
+        if r.circuit not in facts.get(r.era, {}) or r.circuit not in model["base_lap"].get(r.era, {}):
+            continue
+        ctx = make_context(model, facts, r.era, r.circuit, n=1, seed=0)
+        try:
+            pred = expected_swing(ctx, Car(r.attacker_compound, int(r.attacker_age), r.attacker_next,
+                                           int(r.attacker_pit)),
+                                  Car(r.defender_compound, int(r.defender_age), r.defender_next, int(r.defender_pit)),
+                                  int(r.lap))
+        except (ValueError, KeyError):
+            continue
+        rows.append(dict(session_key=int(r.session_key), cover=int(r.defender_pit - r.attacker_pit),
+                         residual=float(r.gap_after - r.gap - pred)))
+    return pd.DataFrame(rows, columns=["session_key", "cover", "residual"])
+
+
+def fit_undercut_correction(swings: pd.DataFrame, exclude_session: Optional[int] = None) -> dict:
+    """residual = at_stop_s + per_lap_s * cover, by robust regression: Huber, then Tukey's bisquare, so slow
+    stops and spins (residuals far from the line, nearly all one way) carry no weight. Fewer than MIN_SWINGS
+    attempts: no correction."""
+    sw = swings if exclude_session is None else swings[swings.session_key != exclude_session]
+    n = int(len(sw))
+    if n < MIN_SWINGS:
+        return {"at_stop_s": 0.0, "per_lap_s": 0.0, "n": n}
+    X = np.column_stack([np.ones(n), sw.cover.to_numpy(float)])
+    y = sw.residual.to_numpy(float)
+    w = np.ones(n)
+    for _ in range(50):
+        b = np.linalg.lstsq(X * np.sqrt(w)[:, None], y * np.sqrt(w), rcond=None)[0]
+        r = np.abs(y - X @ b)
+        w = np.where(r <= HUBER_S, 1.0, HUBER_S / np.maximum(r, 1e-9))
+    for _ in range(50):
+        r = y - X @ b
+        c = BISQUARE_C * max(1.4826 * float(np.median(np.abs(r - np.median(r)))), 1e-6)
+        w = np.where(np.abs(r) < c, (1 - (r / c) ** 2) ** 2, 0.0)
+        b = np.linalg.lstsq(X * np.sqrt(w)[:, None], y * np.sqrt(w), rcond=None)[0]
+    return {"at_stop_s": round(float(b[0]), 3), "per_lap_s": round(float(b[1]), 3), "n": n}
+
+
+def predict_undercuts(attempts: pd.DataFrame, model: dict, facts: dict, pace: Optional[dict] = None,
+                      correction=None) -> pd.DataFrame:
     """Each real attempt predicted by the two-car simulation from the gap and both cars' tyres and stop laps.
     pace: {(session_key, driver): s/lap against the field, as it stood before the race}; when both cars have one,
-    the cars run at those paces, otherwise at equal pace. Columns: session_key, p (chance the car that stopped
+    the cars run at those paces, otherwise at equal pace. correction: an UndercutCorrection dict, or a function
+    of the session_key giving one (to leave each race out of its own). Columns: session_key, p (chance the car that stopped
     first is ahead after both stops), y (it was), cover (laps between the stops), pace_known."""
     from strategy_engine.sim.simulator import make_context
-    from strategy_engine.sim.undercut import Car, Passing, two_car
+    from strategy_engine.sim.undercut import Car, Passing, UndercutCorrection, two_car
     never = Passing(-30.0, 0.0, 0.0)
+    corr_for = correction if callable(correction) else (lambda sk: correction)
     pace = pace or {}
     rows = []
     for _, r in attempts.iterrows():
@@ -217,7 +269,8 @@ def predict_undercuts(attempts: pd.DataFrame, model: dict, facts: dict, pace: Op
                                    pa if known else 0.0),
                           Car(r.defender_compound, int(r.defender_age), r.defender_next, int(r.defender_pit),
                               pd_ if known else 0.0),
-                          float(r.gap), int(r.lap), never)
+                          float(r.gap), int(r.lap), never,
+                          correction=UndercutCorrection.from_dict(corr_for(int(r.session_key))))
         except (ValueError, KeyError):
             continue
         rows.append(dict(session_key=int(r.session_key), p=res["ahead_after_stops"], y=bool(r.attacker_ahead),
@@ -241,8 +294,9 @@ def score_undercuts(pred: pd.DataFrame) -> dict:
                          for c in sorted(set(cover))]}
 
 
-def undercut_check(attempts: pd.DataFrame, model: dict, facts: dict, pace: Optional[dict] = None) -> dict:
-    return score_undercuts(predict_undercuts(attempts, model, facts, pace))
+def undercut_check(attempts: pd.DataFrame, model: dict, facts: dict, pace: Optional[dict] = None,
+                   correction=None) -> dict:
+    return score_undercuts(predict_undercuts(attempts, model, facts, pace, correction))
 
 
 def held_out_log_loss(events: pd.DataFrame, folds: int = 5, seed: int = 0) -> dict:
@@ -286,8 +340,13 @@ def build_passing(laps: pd.DataFrame, model: dict, facts: dict) -> dict:
     attempts = pd.concat(attempts, ignore_index=True) if attempts else pd.DataFrame()
     fit = fit_passing(events)
     needs = {e: {c: round(needed_advantage(fit, e, c), 2) for c in cs} for e, cs in fit["circuits"].items()}
-    return {"fit": fit, "needs": needs,
+    swings = undercut_swings(attempts, model, facts) if len(attempts) else pd.DataFrame(
+        columns=["session_key", "cover", "residual"])
+    held = {}                                            # each race's correction, fitted without it
+    held_out = lambda sk: held.setdefault(sk, fit_undercut_correction(swings, exclude_session=sk))
+    return {"fit": fit, "needs": needs, "undercut_correction": fit_undercut_correction(swings),
             "check": {"close_laps": int(len(events)), "passes": int(events.passed.sum()),
                       "races": int(events.session_key.nunique()), "wet_races_left_out": len(wet),
                       "log_loss": held_out_log_loss(events),
-                      "undercuts": undercut_check(attempts, model, facts) if len(attempts) else {"n": 0}}}
+                      "undercuts": (undercut_check(attempts, model, facts, correction=held_out)
+                                  if len(attempts) else {"n": 0})}}

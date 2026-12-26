@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { getPace, undercut, useAsync } from '../api';
 import { COMPOUND_NAMES, formatPct } from '../theme';
-import { checkLine, coverLabel, paceFromTeams, undercutBody } from '../undercut';
+import { checkLine, correctionLine, coverLabel, paceFromTeams, undercutBody } from '../undercut';
 import { TyreGlyph } from './Tyre';
 
 function CarInputs({ who, value, allowed, onChange }) {
@@ -141,7 +141,7 @@ export default function Undercut({ era, circuit, raceLaps, allowed }) {
           <p className="muted text-[13px] reading">
             "At the flag" lets the car behind pass on track when it is within a second and quicker, at this circuit's
             measured rate{d.passing.close_laps > 0 ? ` (${d.passing.passes} ${d.passing.passes === 1 ? 'pass' : 'passes'} in ${d.passing.close_laps} close laps)` : ''}.
-            No safety cars here: they reshuffle stops for everyone. {checkLine(d.check.undercuts)}
+            No safety cars here: they reshuffle stops for everyone. {correctionLine(d.correction)} {checkLine(d.check.undercuts)}
           </p>
         </div>
       )}

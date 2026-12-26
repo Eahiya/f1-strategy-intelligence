@@ -5,6 +5,11 @@ with lap times from the circuit's tyre model (the same draws for both cars: they
 own pace offset and its own persistent lap noise. Safety cars are not included: this is the green-flag
 question. After both stops, whoever leads has the place unless the car behind passes on track: within a
 second, it tries each lap with the circuit's passing odds; otherwise it is held up 0.7 s behind.
+
+A measured correction (UndercutCorrection) can be added to the undercut, when the car behind stops first: the
+time swing of real undercuts against this model's is a line in the laps until the cover, for what the model
+leaves out (the car ahead pushing on its in-lap; the car behind held up in dirty air, its pace hidden until it
+is in clean air).
 """
 from dataclasses import dataclass
 
@@ -23,6 +28,17 @@ class Car:
     next: str         # tyres fitted at the stop
     pit_lap: int      # the in-lap
     pace: float = 0.0  # s/lap added to this car (negative: quicker)
+
+
+@dataclass(frozen=True)
+class UndercutCorrection:
+    """Seconds added to the gap of the car that stops first: at_stop_s + per_lap_s * laps until the cover."""
+    at_stop_s: float = 0.0
+    per_lap_s: float = 0.0
+
+    @classmethod
+    def from_dict(cls, d):
+        return cls(float(d.get("at_stop_s", 0.0)), float(d.get("per_lap_s", 0.0))) if d else None
 
 
 @dataclass(frozen=True)
@@ -61,7 +77,19 @@ def _lap_times(car: Car, lap: int, R: int, ctx: SimContext, idx: np.ndarray, noi
     return out, out + ctx.resid_sd * noise
 
 
-def two_car(ctx: SimContext, a: Car, d: Car, gap_s: float, lap: int, passing: Passing, seed: int = 0) -> dict:
+def expected_swing(ctx: SimContext, a: Car, d: Car, lap: int) -> float:
+    """Noise-free change in A's gap behind D from `lap` to the later car's out-lap (negative: A gains)."""
+    R = ctx.race_laps
+    idx = np.zeros(1, int)
+    z = np.zeros((1, R - lap + 1))
+    ea, _ = _lap_times(a, lap, R, ctx, idx, z)
+    ed, _ = _lap_times(d, lap, R, ctx, idx, z)
+    j = max(a.pit_lap, d.pit_lap) + 1 - lap
+    return float(ea[0, :j + 1].sum() - ed[0, :j + 1].sum())
+
+
+def two_car(ctx: SimContext, a: Car, d: Car, gap_s: float, lap: int, passing: Passing, seed: int = 0,
+            correction: "UndercutCorrection | None" = None) -> dict:
     R, n = ctx.race_laps, ctx.n
     last_stop = max(a.pit_lap, d.pit_lap)
     if min(a.pit_lap, d.pit_lap) < lap or last_stop + 1 > R - 1:
@@ -78,6 +106,8 @@ def two_car(ctx: SimContext, a: Car, d: Car, gap_s: float, lap: int, passing: Pa
 
     j = last_stop + 1 - lap                       # column of the later car's out-lap
     G = gap_s + ta[:, :j + 1].sum(axis=1) - td[:, :j + 1].sum(axis=1)   # > 0: A behind
+    if correction is not None and d.pit_lap > a.pit_lap:
+        G = G + correction.at_stop_s + correction.per_lap_s * (d.pit_lap - a.pit_lap)
     ahead_after = G < 0
     margin = -G
     for k in range(j + 1, R - lap + 1):           # racing to the flag

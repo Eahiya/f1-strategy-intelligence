@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkLine, coverLabel, passLine, paceFromTeams, undercutBody } from './undercut';
+import { checkLine, correctionLine, coverLabel, passLine, paceFromTeams, undercutBody } from './undercut';
 
 describe('undercut helpers', () => {
   it('says how much quicker a car must be to pass', () => {
@@ -28,9 +28,16 @@ describe('undercut helpers', () => {
     expect(checkLine({ n: 0 })).toBe(null);
     const held = { ...c, held_out: true, with_pace: 120 };
     expect(checkLine(held)).toBe('Tested on 157 real undercuts in dry races, each predicted with the tyre model '
-      + 'refitted without that race and both cars at their pre-race pace where known (120 of them): the simulation '
+      + 'and the undercut correction refitted without that race and both cars at their pre-race pace where known (120 of them): the simulation '
       + 'called 62% of them right, against 54% for "the car ahead keeps the place" and 47% for "the car that pits '
       + 'first wins".');
+  });
+
+  it('describes the measured correction', () => {
+    expect(correctionLine({ at_stop_s: 1.923, per_lap_s: -1.172, n: 157 })).toBe('Corrected by 157 real undercuts: '
+      + 'the car ahead pushing on its in-lap costs the car behind 1.9 s, and each lap the car ahead waits gives the '
+      + 'car behind 1.2 s back (it had been held up, its pace hidden until it was in clean air).');
+    expect(correctionLine(null)).toBe(null);
   });
 
   it('builds the request, upper-casing tyres and turning text into numbers', () => {

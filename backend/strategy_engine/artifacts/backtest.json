@@ -1,15 +1,15 @@
 {
  "calibration": {
-  "inside_p10_p90": 0.8199,
+  "inside_p10_p90": 0.818,
   "n": 533,
   "pit_hist": [
    30,
    37,
-   29,
+   30,
    39,
-   82,
-   55,
-   51,
+   81,
+   54,
+   52,
    78,
    65,
    67
@@ -580,7 +580,7 @@
      "SOFT"
     ],
     "label": "H-H-S",
-    "mean": 5655.167,
+    "mean": 5655.3,
     "pit_laps": [
      24,
      48
@@ -1330,7 +1330,7 @@
      "SOFT"
     ],
     "label": "H-S",
-    "mean": 5617.253,
+    "mean": 5617.413,
     "pit_laps": [
      32
     ],
@@ -1547,7 +1547,7 @@
      "MEDIUM"
     ],
     "label": "H-M",
-    "mean": 5483.81,
+    "mean": 5483.966,
     "pit_laps": [
      37
     ],
@@ -1825,7 +1825,7 @@
      "SOFT"
     ],
     "label": "H-H-S",
-    "mean": 5373.781,
+    "mean": 5373.901,
     "pit_laps": [
      26,
      53
@@ -2586,18 +2586,18 @@
    ],
    "circuit": "silverstone",
    "era": "2023-2025",
-   "first_stop_error": 2.5,
+   "first_stop_error": 6.5,
    "lap_mae": 0.9294,
    "name": "British Grand Prix",
    "recommended": {
     "compounds": [
-     "HARD",
-     "MEDIUM"
+     "SOFT",
+     "HARD"
     ],
-    "label": "H-M",
+    "label": "S-H",
     "mean": 5056.845,
     "pit_laps": [
-     28
+     24
     ],
     "stops": 1
    },
@@ -2873,7 +2873,7 @@
      "MEDIUM"
     ],
     "label": "H-H-M",
-    "mean": 5814.924,
+    "mean": 5815.103,
     "pit_laps": [
      24,
      52
@@ -3145,7 +3145,7 @@
      "HARD"
     ],
     "label": "S-H",
-    "mean": 4804.355,
+    "mean": 4804.214,
     "pit_laps": [
      12
     ],
@@ -3362,7 +3362,7 @@
      "SOFT"
     ],
     "label": "H-S",
-    "mean": 4473.294,
+    "mean": 4473.425,
     "pit_laps": [
      34
     ],
@@ -3591,7 +3591,7 @@
      "SOFT"
     ],
     "label": "H-S",
-    "mean": 6123.426,
+    "mean": 6123.566,
     "pit_laps": [
      37
     ],
@@ -4206,7 +4206,7 @@
      "SOFT"
     ],
     "label": "H-H-S",
-    "mean": 5223.619,
+    "mean": 5223.808,
     "pit_laps": [
      24,
      49
@@ -4490,7 +4490,7 @@
      "MEDIUM"
     ],
     "label": "S-M",
-    "mean": 5671.995,
+    "mean": 5671.849,
     "pit_laps": [
      24
     ],
@@ -4738,7 +4738,7 @@
      "MEDIUM"
     ],
     "label": "S-S-M",
-    "mean": 5913.503,
+    "mean": 5913.365,
     "pit_laps": [
      30,
      60
@@ -5077,10 +5077,10 @@
      "HARD"
     ],
     "label": "S-H-H",
-    "mean": 5253.745,
+    "mean": 5253.409,
     "pit_laps": [
      5,
-     44
+     50
     ],
     "stops": 2
    },
@@ -5343,7 +5343,7 @@
      "SOFT"
     ],
     "label": "H-S",
-    "mean": 5024.396,
+    "mean": 5024.325,
     "pit_laps": [
      27
     ],
@@ -5614,7 +5614,7 @@
      "SOFT"
     ],
     "label": "H-S",
-    "mean": 5171.759,
+    "mean": 5171.935,
     "pit_laps": [
      37
     ],
@@ -6110,7 +6110,7 @@
      "MEDIUM"
     ],
     "label": "H-M",
-    "mean": 4874.735,
+    "mean": 4874.868,
     "pit_laps": [
      30
     ],
@@ -6388,7 +6388,7 @@
      "SOFT"
     ],
     "label": "S-H-S",
-    "mean": 5095.262,
+    "mean": 5095.135,
     "pit_laps": [
      20,
      42
@@ -6690,7 +6690,7 @@
      "MEDIUM"
     ],
     "label": "H-M",
-    "mean": 5158.499,
+    "mean": 5158.649,
     "pit_laps": [
      32
     ],
@@ -6955,7 +6955,7 @@
      "SOFT"
     ],
     "label": "H-S",
-    "mean": 5704.244,
+    "mean": 5704.397,
     "pit_laps": [
      40
     ],
@@ -7178,7 +7178,7 @@
      "SOFT"
     ],
     "label": "H-S",
-    "mean": 5487.547,
+    "mean": 5487.724,
     "pit_laps": [
      41
     ],
@@ -7392,20 +7392,20 @@
    ],
    "circuit": "imola",
    "era": "2023-2025",
-   "first_stop_error": 4.5,
+   "first_stop_error": 0.5,
    "lap_mae": 1.0192,
    "name": "Emilia Romagna Grand Prix",
    "recommended": {
     "compounds": [
-     "MEDIUM",
      "SOFT",
+     "MEDIUM",
      "SOFT"
     ],
-    "label": "M-S-S",
-    "mean": 5284.997,
+    "label": "S-M-S",
+    "mean": 5284.886,
     "pit_laps": [
-     20,
-     43
+     24,
+     44
     ],
     "stops": 2
    },
@@ -7562,7 +7562,7 @@
      "HARD"
     ],
     "label": "S-S-S-H",
-    "mean": 5989.157,
+    "mean": 5989.016,
     "pit_laps": [
      22,
      44,
@@ -7848,7 +7848,7 @@
      "SOFT"
     ],
     "label": "H-H-S",
-    "mean": 5379.808,
+    "mean": 5379.958,
     "pit_laps": [
      31,
      56
@@ -8123,20 +8123,20 @@
    ],
    "circuit": "spielberg",
    "era": "2023-2025",
-   "first_stop_error": 4.0,
+   "first_stop_error": 6.0,
    "lap_mae": 0.8032,
    "name": "Austrian Grand Prix",
    "recommended": {
     "compounds": [
-     "HARD",
      "MEDIUM",
+     "SOFT",
      "MEDIUM"
     ],
-    "label": "H-M-M",
-    "mean": 5169.804,
+    "label": "M-S-M",
+    "mean": 5169.811,
     "pit_laps": [
-     25,
-     50
+     27,
+     42
     ],
     "stops": 2
    },
@@ -8396,20 +8396,20 @@
    ],
    "circuit": "hungaroring",
    "era": "2023-2025",
-   "first_stop_error": 11.0,
+   "first_stop_error": 8.0,
    "lap_mae": 1.0163,
    "name": "Hungarian Grand Prix",
    "recommended": {
     "compounds": [
+     "SOFT",
      "HARD",
-     "HARD",
-     "SOFT"
+     "HARD"
     ],
-    "label": "H-H-S",
-    "mean": 5840.668,
+    "label": "S-H-H",
+    "mean": 5840.802,
     "pit_laps": [
-     32,
-     58
+     13,
+     46
     ],
     "stops": 2
    },
@@ -8916,7 +8916,7 @@
      "SOFT"
     ],
     "label": "H-H-S",
-    "mean": 5660.42,
+    "mean": 5660.552,
     "pit_laps": [
      28,
      58
@@ -9170,7 +9170,7 @@
      "SOFT"
     ],
     "label": "H-S",
-    "mean": 4510.688,
+    "mean": 4510.859,
     "pit_laps": [
      34
     ],
@@ -9610,7 +9610,7 @@
      "HARD"
     ],
     "label": "S-H",
-    "mean": 6193.593,
+    "mean": 6193.459,
     "pit_laps": [
      28
     ],
@@ -10050,7 +10050,7 @@
      "HARD"
     ],
     "label": "S-H",
-    "mean": 6008.68,
+    "mean": 6008.563,
     "pit_laps": [
      30
     ],
@@ -10333,7 +10333,7 @@
      "SOFT"
     ],
     "label": "H-S",
-    "mean": 5048.593,
+    "mean": 5048.741,
     "pit_laps": [
      31
     ],
@@ -10563,7 +10563,7 @@
      "SOFT"
     ],
     "label": "H-H-S",
-    "mean": 5269.094,
+    "mean": 5269.333,
     "pit_laps": [
      22,
      44
@@ -10793,7 +10793,7 @@
      "SOFT"
     ],
     "label": "H-S",
-    "mean": 5210.278,
+    "mean": 5210.394,
     "pit_laps": [
      35
     ],
@@ -11010,7 +11010,7 @@
      "HARD"
     ],
     "label": "S-H",
-    "mean": 5836.087,
+    "mean": 5835.944,
     "pit_laps": [
      11
     ],
@@ -11228,7 +11228,7 @@
      "SOFT"
     ],
     "label": "H-H-S",
-    "mean": 5253.733,
+    "mean": 5253.876,
     "pit_laps": [
      23,
      38
@@ -11497,20 +11497,20 @@
    ],
    "circuit": "sakhir",
    "era": "2023-2025",
-   "first_stop_error": 14.0,
+   "first_stop_error": 4.0,
    "lap_mae": 0.8706,
    "name": "Bahrain Grand Prix",
    "recommended": {
     "compounds": [
-     "MEDIUM",
      "SOFT",
+     "MEDIUM",
      "MEDIUM"
     ],
-    "label": "M-S-M",
-    "mean": 5630.013,
+    "label": "S-M-M",
+    "mean": 5629.957,
     "pit_laps": [
-     26,
-     33
+     8,
+     34
     ],
     "stops": 2
    },
@@ -11725,7 +11725,7 @@
      "SOFT"
     ],
     "label": "H-S",
-    "mean": 4871.916,
+    "mean": 4872.09,
     "pit_laps": [
      35
     ],
@@ -11942,7 +11942,7 @@
      "HARD"
     ],
     "label": "S-H",
-    "mean": 5487.73,
+    "mean": 5487.589,
     "pit_laps": [
      22
     ],
@@ -12214,7 +12214,7 @@
      "SOFT"
     ],
     "label": "S-M-S",
-    "mean": 5260.186,
+    "mean": 5260.049,
     "pit_laps": [
      26,
      40
@@ -12492,7 +12492,7 @@
      "MEDIUM"
     ],
     "label": "H-M",
-    "mean": 6408.392,
+    "mean": 6408.524,
     "pit_laps": [
      57
     ],
@@ -12836,7 +12836,7 @@
      "MEDIUM"
     ],
     "label": "H-H-M",
-    "mean": 5368.208,
+    "mean": 5368.34,
     "pit_laps": [
      26,
      53
@@ -13102,7 +13102,7 @@
      "SOFT"
     ],
     "label": "H-S",
-    "mean": 5611.722,
+    "mean": 5611.872,
     "pit_laps": [
      44
     ],
@@ -13646,7 +13646,7 @@
      "SOFT"
     ],
     "label": "H-S",
-    "mean": 4866.148,
+    "mean": 4866.298,
     "pit_laps": [
      32
     ],
@@ -13888,7 +13888,7 @@
      "MEDIUM"
     ],
     "label": "H-H-M",
-    "mean": 5900.73,
+    "mean": 5900.853,
     "pit_laps": [
      24,
      51
@@ -14154,7 +14154,7 @@
      "SOFT"
     ],
     "label": "H-S",
-    "mean": 5674.267,
+    "mean": 5674.424,
     "pit_laps": [
      50
     ],
@@ -14371,7 +14371,7 @@
      "SOFT"
     ],
     "label": "H-S",
-    "mean": 4535.696,
+    "mean": 4535.901,
     "pit_laps": [
      37
     ],
@@ -14588,7 +14588,7 @@
      "SOFT"
     ],
     "label": "H-S",
-    "mean": 5654.069,
+    "mean": 5654.24,
     "pit_laps": [
      32
     ],
@@ -14812,7 +14812,7 @@
      "MEDIUM"
     ],
     "label": "S-S-M",
-    "mean": 6222.127,
+    "mean": 6221.986,
     "pit_laps": [
      24,
      48
@@ -15030,7 +15030,7 @@
      "SOFT"
     ],
     "label": "H-S",
-    "mean": 5725.801,
+    "mean": 5725.94,
     "pit_laps": [
      39
     ],
@@ -15278,7 +15278,7 @@
      "SOFT"
     ],
     "label": "S-M-S",
-    "mean": 5973.018,
+    "mean": 5972.81,
     "pit_laps": [
      28,
      45
@@ -15550,7 +15550,7 @@
      "HARD"
     ],
     "label": "S-H",
-    "mean": 5555.414,
+    "mean": 5555.215,
     "pit_laps": [
      26
     ],
@@ -15773,7 +15773,7 @@
      "SOFT"
     ],
     "label": "H-S",
-    "mean": 5082.9,
+    "mean": 5083.097,
     "pit_laps": [
      27
     ],
@@ -16041,19 +16041,19 @@
    ],
    "circuit": "lusail",
    "era": "2023-2025",
-   "first_stop_error": 18.0,
+   "first_stop_error": 1.0,
    "lap_mae": 0.5015,
    "name": "Qatar Grand Prix",
    "recommended": {
     "compounds": [
-     "HARD",
      "SOFT",
+     "HARD",
      "HARD"
     ],
-    "label": "H-S-H",
-    "mean": 5270.256,
+    "label": "S-H-H",
+    "mean": 5270.157,
     "pit_laps": [
-     25,
+     8,
      32
     ],
     "stops": 2
@@ -16284,20 +16284,20 @@
    ],
    "circuit": "yas-marina-circuit",
    "era": "2023-2025",
-   "first_stop_error": 2.0,
+   "first_stop_error": 6.0,
    "lap_mae": 0.7127,
    "name": "Abu Dhabi Grand Prix",
    "recommended": {
     "compounds": [
-     "MEDIUM",
      "SOFT",
+     "MEDIUM",
      "SOFT"
     ],
-    "label": "M-S-S",
-    "mean": 5207.917,
+    "label": "S-M-S",
+    "mean": 5207.848,
     "pit_laps": [
-     14,
-     37
+     22,
+     36
     ],
     "stops": 2
    },
@@ -16521,18 +16521,18 @@
    ],
    "circuit": "melbourne",
    "era": "2026",
-   "first_stop_error": 16.0,
+   "first_stop_error": 8.0,
    "lap_mae": 0.9644,
    "name": "Australian Grand Prix",
    "recommended": {
     "compounds": [
-     "HARD",
-     "SOFT"
+     "SOFT",
+     "HARD"
     ],
-    "label": "H-S",
-    "mean": 5010.125,
+    "label": "S-H",
+    "mean": 5010.74,
     "pit_laps": [
-     33
+     25
     ],
     "stops": 1
    },
@@ -16753,7 +16753,7 @@
      "HARD"
     ],
     "label": "S-H",
-    "mean": 5656.193,
+    "mean": 5656.29,
     "pit_laps": [
      36
     ],
@@ -18318,20 +18318,20 @@
    ],
    "circuit": "spielberg",
    "era": "2026",
-   "first_stop_error": 5.5,
+   "first_stop_error": 6.5,
    "lap_mae": 0.7745,
    "name": "Austrian Grand Prix",
    "recommended": {
     "compounds": [
-     "SOFT",
      "MEDIUM",
+     "SOFT",
      "SOFT"
     ],
-    "label": "S-M-S",
-    "mean": 5114.436,
+    "label": "M-S-S",
+    "mean": 5114.57,
     "pit_laps": [
-     24,
-     49
+     25,
+     48
     ],
     "stops": 2
    },
@@ -18853,7 +18853,7 @@
      "HARD"
     ],
     "label": "S-H",
-    "mean": 5240.288,
+    "mean": 5240.239,
     "pit_laps": [
      37
     ],
@@ -19133,18 +19133,18 @@
    ],
    "circuit": "hungaroring",
    "era": "2026",
-   "first_stop_error": 18.0,
+   "first_stop_error": 14.0,
    "lap_mae": 0.9593,
    "name": "Hungarian Grand Prix",
    "recommended": {
     "compounds": [
-     "HARD",
-     "SOFT"
+     "SOFT",
+     "HARD"
     ],
-    "label": "H-S",
-    "mean": 5971.241,
+    "label": "S-H",
+    "mean": 5971.592,
     "pit_laps": [
-     37
+     33
     ],
     "stops": 1
    },
@@ -19480,7 +19480,7 @@
      "HARD"
     ],
     "label": "S-S-H",
-    "mean": 5541.977,
+    "mean": 5542.12,
     "pit_laps": [
      28,
      57
@@ -19710,7 +19710,7 @@
      "MEDIUM"
     ],
     "label": "S-M",
-    "mean": 4607.855,
+    "mean": 4607.865,
     "pit_laps": [
      37
     ],
@@ -19933,7 +19933,7 @@
      "HARD"
     ],
     "label": "S-H",
-    "mean": 5741.85,
+    "mean": 5741.986,
     "pit_laps": [
      20
     ],
@@ -20499,7 +20499,7 @@
      "HARD"
     ],
     "label": "S-H",
-    "mean": 6362.587,
+    "mean": 6362.73,
     "pit_laps": [
      35
     ],
@@ -20969,7 +20969,7 @@
      "HARD"
     ],
     "label": "S-H",
-    "mean": 5717.967,
+    "mean": 5718.066,
     "pit_laps": [
      29
     ],
@@ -21276,7 +21276,7 @@
      "MEDIUM"
     ],
     "label": "S-M",
-    "mean": 5887.304,
+    "mean": 5887.345,
     "pit_laps": [
      36
     ],
@@ -21761,18 +21761,18 @@
    ],
    "circuit": "lusail",
    "era": "2026",
-   "first_stop_error": 25.0,
+   "first_stop_error": 11.0,
    "lap_mae": 0.948,
    "name": "Qatar Grand Prix",
    "recommended": {
     "compounds": [
-     "SOFT",
-     "MEDIUM"
+     "MEDIUM",
+     "SOFT"
     ],
-    "label": "S-M",
-    "mean": 5156.43,
+    "label": "M-S",
+    "mean": 5156.439,
     "pit_laps": [
-     36
+     22
     ],
     "stops": 1
    },
@@ -21783,8 +21783,8 @@
   }
  ],
  "pit_window": {
-  "mae_laps": 11.49,
-  "median_laps": 9.5
+  "mae_laps": 10.9,
+  "median_laps": 8.5
  },
  "stop_count": {
   "accuracy": 0.5904,
@@ -21825,25 +21825,25 @@
    {
     "cover_laps": 1,
     "n": 91,
-    "predicted": 0.449,
+    "predicted": 0.394,
     "real": 0.341
    },
    {
     "cover_laps": 2,
     "n": 42,
-    "predicted": 0.501,
+    "predicted": 0.504,
     "real": 0.571
    },
    {
     "cover_laps": 3,
     "n": 24,
-    "predicted": 0.599,
+    "predicted": 0.626,
     "real": 0.75
    }
   ],
   "held_out": true,
   "model": {
-   "accuracy": 0.611,
+   "accuracy": 0.605,
    "brier": 0.241
   },
   "n": 157,
@@ -21861,7 +21861,7 @@
     {
      "cover_laps": 1,
      "n": 62,
-     "predicted": 0.444,
+     "predicted": 0.396,
      "real": 0.323
     },
     {
@@ -21873,13 +21873,13 @@
     {
      "cover_laps": 3,
      "n": 18,
-     "predicted": 0.595,
+     "predicted": 0.615,
      "real": 0.778
     }
    ],
    "model": {
-    "accuracy": 0.651,
-    "brier": 0.23
+    "accuracy": 0.633,
+    "brier": 0.228
    },
    "n": 109,
    "pit_first": {

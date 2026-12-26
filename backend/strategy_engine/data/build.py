@@ -120,6 +120,7 @@ def build_lap_table(ref: RaceRef, raw: RawRace, era: str) -> pd.DataFrame:
             "track_status": status.get(lap, "GREEN"), "rainfall": rainfall, "track_temp": track_temp,
             "race_laps": race_laps,
             "finish_pos": int(pos) if pos and res.get("status", "Finished") else None,
+            "grid": int(res["grid"]) if str(res.get("grid", "")).isdigit() else None,   # 0: pit-lane start
         })
     df = pd.DataFrame(rows)
     df["lap_time"] = pd.to_numeric(df["lap_time"], errors="coerce")
