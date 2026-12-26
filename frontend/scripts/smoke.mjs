@@ -211,6 +211,13 @@ await page.getByTestId('traffic-place').waitFor({ timeout: 30000 }).catch(() => 
 if (!/^P\d+/.test((await page.getByTestId('traffic-place').textContent().catch(() => '')) || '')) failures.push('traffic: no finishing place');
 console.log('checked race the field');
 
+// Rank the top plans from that slot: a table with one row per plan.
+await page.getByRole('button', { name: 'Rank the top plans from this slot' }).click();
+await page.getByTestId('traffic-ranking').waitFor({ timeout: 60000 }).catch(() => {});
+const rows = await page.getByTestId('traffic-ranking').locator('tbody tr').count().catch(() => 0);
+if (rows < 1) failures.push('traffic ranking: no plans ranked');
+console.log(`checked the traffic ranking (${rows} plans)`);
+
 await browser.close();
 for (const r of rejected) failures.push(`the API refused a request the app made: ${r}`);
 if (failures.length) {
