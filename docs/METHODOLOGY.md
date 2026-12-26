@@ -118,6 +118,12 @@ Earlier versions fitted per-stint slopes by least squares and set `m = 0` unless
 A vectorised Monte Carlo simulator runs each candidate strategy over 2,000 simulated races:
 
 - lap time = base pace + tyre model + fuel + warm-up + lap-to-lap noise;
+- lap 1 adds the cost of the starting tyre. Opening laps are dropped from the tyre fits, so the tyre model cannot
+  see what a standing start on cold tyres costs. Per era, the lap-1 times of dry races are regressed on the race
+  (one intercept each), the grid slot and the starting compound, against medium starters; pit-lane starts and
+  lap-1 times more than 15 s from the race median are left out (`model/start.py`). Hards cost 1.12 s (± 0.46,
+  36 starters) in 2026 and 0.15 s (± 0.28, 134) in 2023-25; softs -0.14 s and +0.14 s, within noise. Each slot
+  further back costs about 0.6 s. It is refitted in every backtest fold without the held-out race;
 - the noise has the circuit's residual spread and is **persistent**: a slow lap tends to be followed by another
   (AR(1), phi = 0.62 for 2023-25 and 0.60 for 2026). Independent noise averages out over 50+ laps and made
   simulated race times far too certain; phi is estimated from the lag 1-5 autocorrelations of clean-lap
@@ -137,8 +143,9 @@ The optimizer enumerates legal 1 to 3 stop plans (at least two dry compounds, st
 life), pre-screens them with closed-form stint costs, simulates the best candidates and refines pit laps by ±1-2
 laps. Plans less than 0.5 s apart on average are reported as a tie.
 
-What the simulator does **not** model: overtaking and track position, traffic, and gap compression behind the safety car (why paddock
-rules of thumb put the safety-car pit discount nearer 50% than the 10% measured here for a single car).
+What the simulator does **not** model: overtaking and track position, traffic, and gap compression behind the
+safety car (why paddock rules of thumb put the safety-car pit discount nearer 50% than the 10% measured here for
+a single car). "Racing the field" below adds all three.
 
 ### Racing the field (traffic)
 
@@ -151,9 +158,15 @@ race pace from Team Pace. The grid is in pace order with your car in the slot yo
 The laps are then run in order. A car that would cross the line closer than 0.7 s behind the car ahead on the road
 tries to pass, with the circuit's passing odds for its expected pace advantage (without lap noise, as the odds were
 fitted) and the gap; if it fails, it finishes 0.7 s behind. Nobody passes under a safety car or VSC, and a car on
-its in-lap is in the pit lane, so it neither holds anyone up nor is held up. Over 300 races this gives the
-finishing place and the time lost to traffic. Not modelled: first-lap place changes and the field bunching up
-behind a safety car. As a check, a car of median pace on the same plan as everyone starting last gains about 3
+its in-lap is in the pit lane, so it neither holds anyone up nor is held up. Behind a safety car the queue closes
+up: a car more than 1 s behind the car ahead on the road is brought up to 1 s (a VSC keeps the gaps). Over 300
+races this gives the finishing place and the time lost to traffic. Not modelled: first-lap place changes.
+
+**Ranking plans in traffic.** The Lab's five quickest plans on an empty track are each raced against the same
+field (same seats, same simulated races) from the chosen slot and ordered by mean finishing place, then race time.
+Track position changes the answer often: from pole at Monte Carlo a 1-stop, 5th quickest on an empty track,
+finishes best (P2.1 on average against P4.6 for the quickest 3-stop); from 10th at the Hungaroring the 1-stop
+(P7.0) beats the quicker 2-stop (P10.2). As a check, a car of median pace on the same plan as everyone starting last gains about 3
 places at Monte Carlo and about 7 at Monza.
 
 ## 5. Backtest design
@@ -212,12 +225,13 @@ stints than happens, but half as much as before:
 | Check | Result |
 |---|---|
 | Stop count matches what most of the top ten did | **59%** of races (49 of 83 with a recorded top ten) |
-| Recommended first stop vs top-ten median first stop | 11.5 laps apart on average, 9.5 laps median |
-| Real race times inside the simulated 80% range | **82.0%** of 533 drivers (target band 75-85%, ideal 80%) |
+| Recommended first stop vs top-ten median first stop | 10.9 laps apart on average, 8.5 laps median |
+| Real race times inside the simulated 80% range | **81.8%** of 533 drivers (target band 75-85%, ideal 80%) |
 
-With the tyre-management fit the stop count improved (from 47 of 83) and calibration held, but the first stop
-moved about one lap further from the real ones (from 10.6 laps mean, 8.5 median): plans now run longer first
-stints than teams do.
+The tyre-management fit improved the stop count (from 47 of 83) but moved the first stop about a lap later
+(11.5 laps mean, 9.5 median). The cause: a third of the plans started on hards, which cost nothing on lap 1 in
+the model, while most teams start on mediums. With the lap-1 cost of the starting tyre, plans starting on hards
+fell from 38 to 32 and the first stop came back to 10.9 laps mean, 8.5 median; the stop count stayed at 49.
 
 Where real race times fall in the simulated distribution (10 equal bins; a calibrated model puts 53 in each):
 
@@ -238,16 +252,27 @@ Stop-count confusion (rows: what most of the top ten did; columns: model recomme
 **Undercuts.** The 157 real undercuts in dry races (a car within 3 s stopping first, the car ahead within 3 laps)
 are predicted inside the backtest: the two-car simulation uses the tyre model refitted without that race, and
 both cars run at their Team Pace forecast from the season's earlier rounds when both have one (109 of 157;
-otherwise equal pace). It calls **61%** right (Brier 0.241), against 54% for "the car ahead keeps the place" and
-47% for "the car that pits first wins"; on the 109 with pace known, 65% (Brier 0.230). It over-rates a one-lap
-cover (predicts 45% success, real 34%) and under-rates a three-lap one (60% against 75%).
+otherwise equal pace).
+
+Without correction the simulation over-rated a one-lap cover (predicted 45% success, real 34%) and under-rated a
+three-lap one (60% against 75%). Each attempt's real change in gap, less the model's noise-free one, is close to a
+line in the laps between the stops: by robust regression (Huber, then Tukey's bisquare, so slow stops and spins
+carry no weight) the car behind loses **1.9 s** at the stops and gains **1.2 s** per lap of cover. Plausible
+causes: the car ahead pushes on its in-lap, and the car behind had been held up in dirty air, its pace hidden
+until it is in clean air. The line is added to undercuts in the app (`sim/undercut.py`, `UndercutCorrection`)
+and, in the backtest, refitted without each held-out race.
+
+With it, the predicted success by cover is 39% / 50% / 63% against a real 34% / 57% / 75% (from 45% / 50% / 60%).
+The calls themselves barely moved: **60%** right (Brier 0.241, was 61% and 0.241), against 54% for "the car ahead
+keeps the place" and 47% for "the car that pits first wins"; on the 109 with pace known, 63% (Brier 0.228, was
+65% and 0.230). The correction makes the probabilities more honest more than it makes the calls better.
 
 ## 7. Limitations
 
 - The tyre model still expects more wear than happens on long stints (30-45 laps in: 1.05 s against 0.83 s),
   though half the earlier gap. LightGBM is more accurate per lap (0.948 s), but it has no tyre curve the
   simulator could use.
-- The simulated spread of race times is slightly wide (82.0% inside the 80% range), and 59% of real times are
+- The simulated spread of race times is slightly wide (81.8% inside the 80% range), and 59% of real times are
   slower than the simulated median.
 - A single simulated race can swing a long way (tens of seconds between plans), mostly because each compound's
   pace offset is uncertain by about 0.85 s a lap and is drawn independently per compound.
