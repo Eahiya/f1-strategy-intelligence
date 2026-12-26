@@ -49,12 +49,12 @@ const navigate = async (path) => {
 // A pit lap typed for a long race must not carry over to a shorter one.
 await page.goto(`${BASE}/lab?era=2023-2025&circuit=monte-carlo`, { waitUntil: 'networkidle' });
 await settle();
-await page.locator('input[type="number"]').first().fill('60');
+await page.locator('section[aria-labelledby="own-title"] input[type="number"]').first().fill('60');
 await navigate('/lab?era=2023-2025&circuit=spa-francorchamps');
 await page.getByRole('button', { name: 'Simulate plan' }).click();
 await settle();
 if (await page.locator('[role="alert"]').count()) {
-  const laps = await page.locator('input[type="number"]').evaluateAll((els) => els.map((e) => e.value));
+  const laps = await page.locator('section[aria-labelledby="own-title"] input[type="number"]').evaluateAll((els) => els.map((e) => e.value));
   failures.push(`own plan after a circuit change: ${await page.locator('[role="alert"]').first().innerText()} `
     + `(at ${page.url()}, pit laps ${laps})`);
 }
@@ -133,7 +133,7 @@ await page.goto(SHARED, { waitUntil: 'networkidle', timeout: 120000 });
 await settle();
 const sliders = await page.locator('input[type="range"]').evaluateAll((els) => els.map((e) => e.value));
 if (!(sliders.includes('2.5') && sliders.includes('24'))) failures.push(`shared link: sliders show ${sliders}`);
-if ((await page.locator('input[type="number"]').first().inputValue()) !== '21') failures.push('shared link: own plan not restored');
+if ((await page.locator('section[aria-labelledby="own-title"] input[type="number"]').first().inputValue()) !== '21') failures.push('shared link: own plan not restored');
 if (!(await page.getByText('Race 127 of 2,000').count())) failures.push('shared link: simulated race 127 not shown');
 const h2h = page.locator('[data-testid="h2h-result"]');
 await h2h.waitFor({ timeout: 60000 }).catch(() => failures.push('head-to-head: no result'));
@@ -204,6 +204,12 @@ await page.getByRole('button', { name: 'Compare the options' }).click();
 await page.getByText('Overcut: they pit first, you stay out').waitFor({ timeout: 20000 }).catch(() => {});
 if ((await page.locator('section[aria-labelledby="undercut-title"] tbody tr').count()) !== 6) failures.push('undercut: expected six options');
 console.log('checked undercut');
+
+// Race the field: the plan on a full grid gives a finishing place.
+await page.getByRole('button', { name: 'Race the field' }).click();
+await page.getByTestId('traffic-place').waitFor({ timeout: 30000 }).catch(() => {});
+if (!/^P\d+/.test((await page.getByTestId('traffic-place').textContent().catch(() => '')) || '')) failures.push('traffic: no finishing place');
+console.log('checked race the field');
 
 await browser.close();
 for (const r of rejected) failures.push(`the API refused a request the app made: ${r}`);

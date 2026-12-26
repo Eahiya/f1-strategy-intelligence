@@ -364,8 +364,9 @@ def limitations(r: dict) -> list:
     if worst and worst["model_mean"] - worst["actual_mean"] > 0.2:
         out.append(f"Long stints wear less than the model expects: {worst['bucket']} laps into a stint it predicts "
                    f"{worst['model_mean']:.2f} s of wear against {worst['actual_mean']:.2f} s measured. That fits drivers "
-                   f"saving tyres on long stints, or teams only running long stints on tyres that are lasting, "
-                   f"but the stint-length effect the model estimates could not be separated from zero.")
+                   f"saving tyres on long stints, or teams only running long stints on tyres that are lasting. The "
+                   f"model's tyre-saving term (wear slows the longer a stint is planned) narrows the gap but does not "
+                   f"close it.")
     cal = r.get("calibration") or {}
     if cal.get("n") and cal["inside_p10_p90"] < 0.75:
         out.append(f"The simulated race-time range is too narrow: {cal['inside_p10_p90']:.0%} of actual race times "
