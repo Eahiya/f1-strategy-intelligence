@@ -38,6 +38,9 @@ what teams actually did in races it never saw.
 ## Features
 
 **Strategy Lab**
+- Four tabs: **Plan** (the recommendation, with the what-if sliders beside it), **Watch** (one simulated race),
+  **Compare** (head-to-head and your own plan) and **Race craft** (undercuts and racing the field). Each section
+  opens with one line; the details sit behind "How this works".
 - Shows the fastest plan for any circuit, with its expected race time, likely range and win rate against the
   next-best plan.
 - Ranks every other plan by how much time it loses.
@@ -69,7 +72,8 @@ what teams actually did in races it never saw.
   finishing place: from pole at Monaco a 1-stop (5th quickest on an empty track) comes out best; from 10th at the
   Hungaroring a 1-stop beats the quicker 2-stop.
 - **Share a scenario.** The address keeps every setting: what-if values, your plan, the head-to-head pair and the
-  simulated race on screen. **Copy link** copies it, and the link opens on exactly that view.
+  simulated race on screen, and the tab you are on (`?tab=plan|watch|compare|craft`). **Copy link** copies it, and
+  the link opens on exactly that view.
 
 **Tyre Model**
 - Shows fitted wear curves for each compound at each circuit, with 80% bands and the clean laps behind them.
