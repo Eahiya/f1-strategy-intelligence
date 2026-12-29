@@ -17,6 +17,9 @@ import CopyLink from '../components/CopyLink';
 import Undercut from '../components/Undercut';
 import Traffic from '../components/Traffic';
 import { passLine } from '../undercut';
+import LabTabs from '../components/LabTabs';
+import About from '../components/About';
+import { pickTab } from '../tabs';
 import { COMPOUND_NAMES, SERIES, TIE_S, TOOLTIP, formatClock, formatGap, formatPct, formatRaceTime, formatSec, planName } from '../theme';
 
 function useDebounced(value, ms) {
@@ -172,8 +175,9 @@ function BuildYourOwn({ era, circuit, raceLaps, allowed, overrides, linked, onRu
   return (
     <section className="panel p-5 md:p-6" aria-labelledby="own-title">
       <h2 id="own-title" className="section-title">Try your own plan</h2>
-      <p className="muted text-[14px] reading mt-1">Pick each stint's tyre and the lap you pit on. Your plan runs on the
-        same simulated races as the recommendation, so the comparison is like for like.</p>
+      <p className="muted text-[14px] reading mt-1">Pick each stint's tyre and the lap you pit on.</p>
+      <About>Your plan runs on the same simulated races as the recommendation, so the comparison is like for like.
+        Once simulated, it is offered in the head-to-head above.</About>
       <ol className="flex flex-col gap-2 mt-4">
         {stints.map((s, i) => (
           <li key={i} className="flex flex-wrap items-center gap-3">
@@ -239,8 +243,8 @@ function WhatIf({ info, sc, pit, setSc, setPit }) {
   return (
     <section className="panel p-5 md:p-6" aria-labelledby="whatif-title">
       <h2 id="whatif-title" className="section-title">What if</h2>
-      <p className="muted text-[14px] reading mt-1">Change the measured conditions; every plan above is re-simulated.</p>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4">
+      <p className="muted text-[14px] reading mt-1">Change the measured conditions and every plan is re-simulated.</p>
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-1 gap-6 mt-4">
         <label className="flex flex-col gap-1">
           <span className="flex justify-between"><span>Safety cars per race</span>
             <span className="num font-semibold">{Number(scVal).toFixed(1)}{sc == null && <span className="muted font-normal">{measured}</span>}</span></span>
@@ -280,9 +284,13 @@ function Results({ era, circuit, info }) {
   const state = { ...optimized, data: fresh ? optimized.data : null };
   const allowed = ['SOFT', 'MEDIUM', 'HARD'].filter((c) => c in info.max_stint && (!info.allocation || c in info.allocation));
   const races = `${info.n_races} ${info.n_races === 1 ? 'race' : 'races'}`;
+  const tab = pickTab(params);
+  const busy = `transition-opacity ${state.loading ? 'opacity-60' : ''}`;
+  const status = state.error ? <ErrorState error={state.error} onRetry={state.retry} />
+    : !state.data && state.loading ? <LoadingState label="Simulating 2,000 races per plan" /> : null;
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-6">
       <header>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <h1 className="text-[40px] md:text-[56px] font-bold leading-[0.95]">{info.name}</h1>
@@ -317,45 +325,74 @@ function Results({ era, circuit, info }) {
           <p className="mt-4 text-[14px] reading border-l-2 border-[var(--rule-strong)] pl-3" role="note">
             Measured from {races} only, so treat the pit loss and safety-car rate as rough: a single race can easily
             have no safety car, or three. {info.sc_per_race < 0.05
-              ? 'With none measured, the plans below assume a clean race; try the safety-car slider under What if to see how that changes them.'
-              : 'Try the What if sliders below to see how much the plan depends on them.'}
+              ? 'With none measured, the plans assume a clean race; try the safety-car slider under What if to see how that changes them.'
+              : 'Try the What if sliders beside the plan to see how much it depends on them.'}
           </p>
         )}
       </header>
 
-      {state.error && <ErrorState error={state.error} onRetry={state.retry} />}
-      {!state.data && state.loading && <LoadingState label="Simulating 2,000 races per plan" />}
-      {state.data && (
-        <div className={`flex flex-col gap-8 transition-opacity ${state.loading ? 'opacity-60' : ''}`} aria-busy={state.loading}>
-          <Recommendation data={state.data} />
-          <OtherPlans data={state.data} />
-          <HeadToHead era={era} circuit={circuit} ranked={state.data.ranked} own={own} overrides={overrides}
-                      pair={scen.vs} onPair={(vs) => record({ vs })} />
-          <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-            <section className="panel p-5" aria-labelledby="dist-title">
-              <h2 id="dist-title" className="section-title">How the top plans finish</h2>
-              <p className="muted text-[13px] mb-3 mt-1">Share of simulated races by finishing time. Safety cars, tyre wear
-                uncertainty and lap-to-lap noise spread the outcomes.</p>
-              <DistributionChart ranked={state.data.ranked} n={state.data.n_simulations} />
-            </section>
-            <section className="panel p-5" aria-labelledby="trace-title">
-              <h2 id="trace-title" className="section-title">Average lap time through the race</h2>
-              <p className="muted text-[13px] mb-3 mt-1">Laps get quicker as fuel burns off and slower as tyres wear;
-                safety-car laps lift the average.</p>
-              <LapTrace ranked={state.data.ranked} raceLaps={state.data.race_laps} />
-            </section>
+      <LabTabs tab={tab} onTab={(id) => record({ tab: id })} panels={{
+        plan: (
+          <>
+            <div className="grid grid-cols-1 xl:grid-cols-[1fr_320px] gap-6 items-start">
+              <div className="min-w-0">
+                {status}
+                {state.data && <div className={busy}><Recommendation data={state.data} /></div>}
+              </div>
+              <div className="xl:sticky xl:top-[124px]">
+                <WhatIf info={info} sc={sc} pit={pit} setSc={setSc} setPit={setPit} />
+              </div>
+            </div>
+            {state.data && (
+              <div className={`flex flex-col gap-8 ${busy}`}>
+                <OtherPlans data={state.data} />
+                <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+                  <section className="panel p-5" aria-labelledby="dist-title">
+                    <h2 id="dist-title" className="section-title">How the top plans finish</h2>
+                    <p className="muted text-[13px] mb-3 mt-1">Share of simulated races by finishing time. Safety cars, tyre wear
+                      uncertainty and lap-to-lap noise spread the outcomes.</p>
+                    <DistributionChart ranked={state.data.ranked} n={state.data.n_simulations} />
+                  </section>
+                  <section className="panel p-5" aria-labelledby="trace-title">
+                    <h2 id="trace-title" className="section-title">Average lap time through the race</h2>
+                    <p className="muted text-[13px] mb-3 mt-1">Laps get quicker as fuel burns off and slower as tyres wear;
+                      safety-car laps lift the average.</p>
+                    <LapTrace ranked={state.data.ranked} raceLaps={state.data.race_laps} />
+                  </section>
+                </div>
+              </div>
+            )}
+          </>
+        ),
+        watch: state.data ? (
+          <div className={busy}>
+            <SampleRace era={era} circuit={circuit} ranked={state.data.ranked} overrides={overrides} active={tab === 'watch'}
+                        race={scen.race} onRace={(race, opts) => record({ race }, opts)} />
           </div>
-          <SampleRace era={era} circuit={circuit} ranked={state.data.ranked} overrides={overrides}
-                      race={scen.race} onRace={(race, opts) => record({ race }, opts)} />
-          <Traffic key={`tr-${era}/${circuit}`} era={era} circuit={circuit} ranked={state.data.ranked} />
-        </div>
-      )}
-
-      <WhatIf info={info} sc={sc} pit={pit} setSc={setSc} setPit={setPit} />
-      <BuildYourOwn key={`${era}/${circuit}`} era={era} circuit={circuit} raceLaps={info.race_laps} allowed={allowed}
-                    overrides={overrides} linked={scen.plan}
-                    onRun={(plan) => { setOwn(plan); record({ plan }); }} />
-      <Undercut key={`uc-${era}/${circuit}`} era={era} circuit={circuit} raceLaps={info.race_laps} allowed={allowed} />
+        ) : status,
+        compare: (
+          <>
+            {status}
+            {state.data && (
+              <div className={busy}>
+                <HeadToHead era={era} circuit={circuit} ranked={state.data.ranked} own={own} overrides={overrides}
+                            pair={scen.vs} onPair={(vs) => record({ vs })} />
+              </div>
+            )}
+            <BuildYourOwn key={`${era}/${circuit}`} era={era} circuit={circuit} raceLaps={info.race_laps} allowed={allowed}
+                          overrides={overrides} linked={scen.plan}
+                          onRun={(plan) => { setOwn(plan); record({ plan }); }} />
+          </>
+        ),
+        craft: (
+          <>
+            {state.data
+              ? <Traffic key={`tr-${era}/${circuit}`} era={era} circuit={circuit} ranked={state.data.ranked} />
+              : status}
+            <Undercut key={`uc-${era}/${circuit}`} era={era} circuit={circuit} raceLaps={info.race_laps} allowed={allowed} />
+          </>
+        ),
+      }} />
     </div>
   );
 }

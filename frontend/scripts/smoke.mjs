@@ -47,10 +47,10 @@ const navigate = async (path) => {
 };
 
 // A pit lap typed for a long race must not carry over to a shorter one.
-await page.goto(`${BASE}/lab?era=2023-2025&circuit=monte-carlo`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/lab?era=2023-2025&circuit=monte-carlo&tab=compare`, { waitUntil: 'networkidle' });
 await settle();
 await page.locator('section[aria-labelledby="own-title"] input[type="number"]').first().fill('60');
-await navigate('/lab?era=2023-2025&circuit=spa-francorchamps');
+await navigate('/lab?era=2023-2025&circuit=spa-francorchamps&tab=compare');
 await page.getByRole('button', { name: 'Simulate plan' }).click();
 await settle();
 if (await page.locator('[role="alert"]').count()) {
@@ -98,7 +98,7 @@ if (!(await page.getByText(/Soft was not run here/).count())) failures.push('tyr
 console.log('checked unmeasured tyres');
 
 // Strategy Lab plays one of the simulated races and can draw another.
-await page.goto(`${BASE}/lab?era=2023-2025&circuit=jeddah`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/lab?era=2023-2025&circuit=jeddah&tab=watch`, { waitUntil: 'networkidle' });
 await settle();
 const race = page.locator('section[aria-labelledby=sample-title]');
 const raceNo = async () => (await race.getByText(/^Race [\d,]+ of 2,000$/).textContent().catch(() => null));
@@ -141,10 +141,9 @@ console.log('checked report diagnostics');
 const SHARED = `${BASE}/lab?era=2023-2025&circuit=miami&sc=2.5&pit=24&plan=M21-H&race=126`;
 await page.goto(SHARED, { waitUntil: 'networkidle', timeout: 120000 });
 await settle();
-const sliders = await page.locator('input[type="range"]').evaluateAll((els) => els.map((e) => e.value));
-if (!(sliders.includes('2.5') && sliders.includes('24'))) failures.push(`shared link: sliders show ${sliders}`);
+// A link from before the tabs, with a plan in it, opens on Compare.
+if ((await page.getByRole('tab', { selected: true }).textContent().catch(() => '')) !== 'Compare') failures.push('shared link: did not open on Compare');
 if ((await page.locator('section[aria-labelledby="own-title"] input[type="number"]').first().inputValue()) !== '21') failures.push('shared link: own plan not restored');
-if (!(await page.getByText('Race 127 of 2,000').count())) failures.push('shared link: simulated race 127 not shown');
 const h2h = page.locator('[data-testid="h2h-result"]');
 await h2h.waitFor({ timeout: 60000 }).catch(() => failures.push('head-to-head: no result'));
 if (!/finishes ahead in \d+% of 2,000 races/.test(await h2h.innerText().catch(() => ''))) failures.push('head-to-head: no win rate');
@@ -160,16 +159,27 @@ if (!vs || !vs.endsWith(`~${third}`)) failures.push(`head-to-head: pair not in t
 await page.reload({ waitUntil: 'networkidle', timeout: 120000 });
 await settle();
 if ((await pickB.inputValue()) !== third) failures.push('head-to-head: pair lost on reload');
+await page.getByRole('tab', { name: 'Plan' }).click();
+await page.locator('#panel-plan input[type="range"]').first().waitFor({ timeout: 30000 }).catch(() => {});
+const sliders = await page.locator('#panel-plan input[type="range"]').evaluateAll((els) => els.map((e) => e.value));
+if (!(sliders.includes('2.5') && sliders.includes('24'))) failures.push(`shared link: sliders show ${sliders}`);
+// Arrow keys move along the tabs; the Watch tab shows the race from the link.
+await page.getByRole('tab', { name: 'Plan' }).press('ArrowRight');
+await settle();
+if ((await page.getByRole('tab', { selected: true }).textContent()) !== 'Watch') failures.push('tabs: ArrowRight did not move to Watch');
+await page.getByText('Race 127 of 2,000').waitFor({ timeout: 60000 }).catch(() => failures.push('shared link: simulated race 127 not shown'));
 await page.getByRole('button', { name: 'Copy link to this scenario' }).click();
 const copied = await page.evaluate(() => navigator.clipboard.readText()).catch(() => '');
 const cp = new URL(copied || 'http://x/');
-if (cp.searchParams.get('circuit') !== 'miami' || cp.searchParams.get('vs') !== vs || cp.searchParams.get('race') !== '126') {
+if (cp.searchParams.get('circuit') !== 'miami' || cp.searchParams.get('vs') !== vs || cp.searchParams.get('race') !== '126'
+    || cp.searchParams.get('tab') !== 'watch') {
   failures.push(`copy link: copied "${copied}"`);
 }
 await page.getByRole('option', { name: /Belgian Grand Prix/ }).click();
 await settle();
 const left = [...new URL(page.url()).searchParams.keys()].filter((k) => ['sc', 'pit', 'plan', 'vs'].includes(k));
 if (left.length) failures.push(`circuit change kept ${left.join(', ')} from the last circuit`);
+if (new URL(page.url()).searchParams.get('tab') !== 'watch') failures.push('circuit change: left the Watch tab');
 console.log('checked shared scenario links and head-to-head');
 
 // The real race plays on the track map from the real lap times: Bahrain 2023 ends with the real result, and a race
@@ -208,7 +218,7 @@ if (!(await page.getByRole('heading', { name: /^2026: average gap/ }).count())) 
 console.log('checked team pace');
 
 // Undercut: the Lab's circuit facts say what passing takes, and the tool answers both ways.
-await page.goto(`${BASE}/lab?era=2023-2025&circuit=monte-carlo`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/lab?era=2023-2025&circuit=monte-carlo&tab=craft`, { waitUntil: 'networkidle' });
 await settle();
 if (!(await page.getByText('To pass here').count())) failures.push('undercut: no passing fact for the circuit');
 await page.getByRole('button', { name: 'Compare the options' }).click();
