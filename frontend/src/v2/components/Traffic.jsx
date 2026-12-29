@@ -3,6 +3,7 @@ import { getPace, raceField, rankField, useAsync } from '../api';
 import { planName } from '../theme';
 import { fieldBody, lossLine, placeLine, rankBody, rankNote, seatOptions } from '../traffic';
 import { PlanLabel } from './Tyre';
+import About from './About';
 
 export default function Traffic({ era, circuit, ranked }) {
   const plans = ranked.slice(0, 3);
@@ -31,9 +32,10 @@ export default function Traffic({ era, circuit, ranked }) {
   return (
     <section className="panel p-5 md:p-6" aria-labelledby="traffic-title">
       <h2 id="traffic-title" className="section-title">Race the field</h2>
-      <p className="muted text-[14px] reading mt-1">The plans above assume an empty track. Here your plan races a full
-        grid: the other cars run the strategies their drivers used here last time, at this season's race pace, and
-        anyone stuck behind a slower car has to pass it at this circuit's measured rate.</p>
+      <p className="muted text-[14px] reading mt-1">Run your plan against a full grid and see where you finish.</p>
+      <About>The Plan tab assumes an empty track. Here your plan races a full grid: the other cars run the strategies
+        their drivers used here last time, at this season's race pace, and anyone stuck behind a slower car has to
+        pass it at this circuit's measured rate.</About>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mt-4 text-[14px]">
         <label className="flex flex-col gap-1">
           <span>Your plan</span>

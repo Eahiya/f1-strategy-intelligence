@@ -5,6 +5,7 @@ import { describeMargin, describeSplit, planOption } from '../compare';
 import { encodePlan } from '../scenario';
 import { SERIES, TOOLTIP, formatPct, planName } from '../theme';
 import { ErrorState, LoadingState } from './States';
+import About from './About';
 
 const plain = ({ compounds, pit_laps }) => ({ compounds, pit_laps });
 
@@ -64,8 +65,8 @@ export default function HeadToHead({ era, circuit, ranked, own, overrides, pair,
   return (
     <section className="panel p-5 md:p-6" aria-labelledby="h2h-title">
       <h2 id="h2h-title" className="section-title">Head-to-head</h2>
-      <p className="muted text-[14px] reading mt-1">Pick any two plans. Both run through the same simulated races,
-        so every race is a straight fight between them.</p>
+      <p className="muted text-[14px] reading mt-1">Pick any two plans and see how often each one wins.</p>
+      <About>Both plans run through the same 2,000 simulated races, so every race is a straight fight between them.</About>
       <div className="flex flex-col md:flex-row gap-3 md:items-end mt-4">
         <PlanSelect id="h2h-a" label="Plan A" value={encodePlan(a)} options={options} onChange={(c) => pick(0, c)} />
         <button type="button" className="btn self-start md:self-end" onClick={() => onPair([b, a])}>Swap</button>

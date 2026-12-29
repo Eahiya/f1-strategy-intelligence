@@ -3,6 +3,7 @@ import { getPace, undercut, useAsync } from '../api';
 import { COMPOUND_NAMES, formatPct } from '../theme';
 import { checkLine, correctionLine, coverLabel, paceFromTeams, undercutBody } from '../undercut';
 import { TyreGlyph } from './Tyre';
+import About from './About';
 
 function CarInputs({ who, value, allowed, onChange }) {
   const set = (patch) => onChange({ ...value, ...patch });
@@ -91,9 +92,9 @@ export default function Undercut({ era, circuit, raceLaps, allowed }) {
   return (
     <section className="panel p-5 md:p-6" aria-labelledby="undercut-title">
       <h2 id="undercut-title" className="section-title">Undercut or overcut?</h2>
-      <p className="muted text-[14px] reading mt-1">You're right behind a car. Pit first and use new tyres to jump it,
-        or stay out and let it pit into your path? Each answer runs 2,000 green-flag races between the two cars, with
-        this circuit's tyre wear, pit loss and how hard it is to pass here.</p>
+      <p className="muted text-[14px] reading mt-1">You're right behind a car. Pit first to jump it, or stay out?</p>
+      <About>Pit first and use new tyres to jump it, or stay out and let it pit into your path? Each answer runs 2,000
+        green-flag races between the two cars, with this circuit's tyre wear, pit loss and how hard it is to pass here.</About>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mt-4">
         <label className="flex flex-col gap-1 text-[14px]">

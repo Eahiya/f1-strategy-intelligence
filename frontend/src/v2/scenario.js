@@ -8,6 +8,7 @@ export const N_RACES = 2000;
 export const SC_RANGE = [0, 3];
 export const PIT_RANGE = [5, 60];
 const KEYS = ['sc', 'pit', 'plan', 'race', 'vs'];
+const WRITABLE = [...KEYS, 'tab'];   // the open tab is written like a scenario key but kept across circuits
 
 /** {compounds, pit_laps} -> "M21-H": each stint's tyre letter, then the lap it ends on (none for the last). */
 export function encodePlan({ compounds, pit_laps }) {
@@ -61,7 +62,7 @@ export function readScenario(params, info) {
 /** New search params with the given scenario keys set; null or undefined values remove the key. */
 export function writeScenario(params, patch) {
   const next = new URLSearchParams(params);
-  for (const key of KEYS) {
+  for (const key of WRITABLE) {
     if (!(key in patch)) continue;
     const v = patch[key];
     if (v === null || v === undefined) next.delete(key);

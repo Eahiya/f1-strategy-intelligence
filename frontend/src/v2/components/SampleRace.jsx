@@ -9,6 +9,7 @@ import { ErrorState, LoadingState } from './States';
 import { PlanLabel } from './Tyre';
 import PlaybackControls from './PlaybackControls';
 import usePlayback from './usePlayback';
+import About from './About';
 
 const N_RACES = 2000;
 const randomRace = () => Math.floor(Math.random() * N_RACES);
@@ -28,7 +29,7 @@ function TrackMap({ outline, plans, t, neutral }) {
   const colour = neutral ? TRACK_COLOUR[neutral] : '#59636d';
   return (
     <figure className="m-0">
-      <svg viewBox={`${-pad} ${-pad} ${w + 2 * pad} ${h + 2 * pad}`} className="w-full max-h-[420px]" role="img"
+      <svg viewBox={`${-pad} ${-pad} ${w + 2 * pad} ${h + 2 * pad}`} className="w-full max-h-[640px]" role="img"
            aria-label={`Track map${neutral ? `, ${neutral === 'SC' ? 'safety car' : 'virtual safety car'} out` : ''}`}>
         <path d={d} fill="none" stroke="#252c33" strokeWidth={84} strokeLinejoin="round" />
         <path d={d} fill="none" stroke={colour} strokeWidth={8} strokeLinejoin="round" />
@@ -118,7 +119,7 @@ const Standings = memo(function Standings({ plans, lap, raceLaps }) {
 });
 
 /** One of the 2,000 simulated races, played on the real circuit for the best plan and its two nearest rivals. */
-export default function SampleRace({ era, circuit, ranked, overrides, race: chosen, onRace }) {
+export default function SampleRace({ era, circuit, ranked, overrides, race: chosen, onRace, active = true }) {
   const plans = useMemo(() => samplePlans(ranked).map((r) => ({ compounds: r.compounds, pit_laps: r.pit_laps })),
                         [ranked]);
   const plansKey = JSON.stringify(plans);
@@ -135,6 +136,8 @@ export default function SampleRace({ era, circuit, ranked, overrides, race: chos
   const cums = useMemo(() => (d ? d.plans.map((p) => cumulative(p.lap_times)) : []), [d]);
   const end = cums.length ? Math.max(...cums.map((c) => c[c.length - 1])) : 0;
   const { t, playing, toggle, speed, setSpeed, seek } = usePlayback(end, raceLaps, d && `${d.race}-${plansKey}-${JSON.stringify(overrides)}`);
+  // Hidden behind another tab, the race pauses rather than playing on unseen.
+  useEffect(() => { if (!active && playing) toggle(); }, [active]); // eslint-disable-line react-hooks/exhaustive-deps
   const onLap = d ? leaderLap(d.plans, t, raceLaps) : 0;          // the lap the leader is on
   const finished = d && t >= end;
   const lap = finished ? raceLaps : Math.max(1, onLap - 1);       // laps the leader has completed
@@ -145,11 +148,10 @@ export default function SampleRace({ era, circuit, ranked, overrides, race: chos
   return (
     <section className="panel p-5 md:p-6" aria-labelledby="sample-title">
       <h2 id="sample-title" className="section-title">Watch one simulated race</h2>
-      <p className="muted text-[14px] reading mt-1">
-        The figures above average 2,000 simulated races. This is one of them, played on the real circuit. Safety cars fall at random,
-        at this circuit's rate, and all three plans run through the same race. Each plan reacts as a team would: it
-        stops sooner when its tyres wear faster than expected, later when they last, and comes in early for a safety car.
-      </p>
+      <p className="muted text-[14px] reading mt-1">One of the 2,000 simulated races, with the top three plans on the real circuit.</p>
+      <About>The Plan tab averages all 2,000 races; this is one of them. Safety cars fall at random, at this circuit's
+        rate, and all three plans run through the same race. Each plan reacts as a team would: it stops sooner when its
+        tyres wear faster than expected, later when they last, and comes in early for a safety car.</About>
       {state.error && <div className="mt-4"><ErrorState error={state.error} onRetry={state.retry} /></div>}
       {!d && state.loading && <LoadingState label="Drawing a race" />}
       {d && (
@@ -174,7 +176,7 @@ export default function SampleRace({ era, circuit, ranked, overrides, race: chos
           </label>
 
           {outline.data && (
-            <div className="grid grid-cols-1 lg:grid-cols-[1fr_280px] gap-6 items-start">
+            <div className="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-6 items-center">
               <TrackMap outline={outline.data} plans={d.plans} t={t} neutral={neutral} />
               <Standings plans={d.plans} lap={lap} raceLaps={raceLaps} />
             </div>
