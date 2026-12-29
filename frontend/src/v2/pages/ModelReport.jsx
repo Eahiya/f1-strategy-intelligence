@@ -50,19 +50,19 @@ function Confusion({ sc }) {
   const max = Math.max(...sc.confusion.flat(), 1);
   return (
     <div>
-      <table className="text-[14px] num border-separate border-spacing-1">
+      <div className="overflow-x-auto"><table className="text-[13px] md:text-[14px] num border-separate border-spacing-1">
         <thead>
           <tr>
             <th />
-            {sc.labels.map((l) => <th key={l} className="muted font-normal px-2 whitespace-nowrap">model {l}-stop</th>)}
+            {sc.labels.map((l) => <th key={l} className="muted font-normal px-1 md:px-2 whitespace-nowrap"><span className="hidden md:inline">model </span>{l}-stop</th>)}
           </tr>
         </thead>
         <tbody>
           {sc.confusion.map((row, i) => (
             <tr key={i}>
-              <th className="muted font-normal text-right pr-2 whitespace-nowrap">teams {sc.labels[i]}-stop</th>
+              <th className="muted font-normal text-right pr-2 whitespace-nowrap"><span className="hidden md:inline">teams </span>{sc.labels[i]}-stop</th>
               {row.map((v, j) => (
-                <td key={j} className="w-20 h-12 text-center rounded"
+                <td key={j} className="w-14 md:w-20 h-12 text-center rounded"
                     style={{ background: `rgba(${i === j ? '92,207,138' : '231,233,236'},${0.08 + (0.5 * v) / max})` }}>
                   {v}
                 </td>
@@ -70,7 +70,8 @@ function Confusion({ sc }) {
             </tr>
           ))}
         </tbody>
-      </table>
+      </table></div>
+      <p className="md:hidden muted text-[12px] mt-1">Rows: what most of the top ten did. Columns: the model's plan.</p>
     </div>
   );
 }
@@ -180,8 +181,8 @@ export default function ModelReport() {
                                style={{ width: `${(100 * ld[k].mae) / Math.max(...Object.values(ld).map((v) => v.mae))}%` }} />
                         </div>
                       </td>
-                      <td className="num text-right">{ld[k].mae.toFixed(3)} s</td>
-                      <td className="num text-right">{ld[k].rmse.toFixed(3)} s</td>
+                      <td className="num text-right whitespace-nowrap">{ld[k].mae.toFixed(3)} s</td>
+                      <td className="num text-right whitespace-nowrap pl-2">{ld[k].rmse.toFixed(3)} s</td>
                       <td className="num text-right hidden md:table-cell">{ld[k].n.toLocaleString()}</td>
                     </tr>
                   ))}

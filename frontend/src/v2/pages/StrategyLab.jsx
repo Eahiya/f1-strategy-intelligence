@@ -19,6 +19,7 @@ import Traffic from '../components/Traffic';
 import { passLine } from '../undercut';
 import LabTabs from '../components/LabTabs';
 import About from '../components/About';
+import Welcome from '../components/Welcome';
 import { pickTab } from '../tabs';
 import { COMPOUND_NAMES, SERIES, TIE_S, TOOLTIP, formatClock, formatGap, formatPct, formatRaceTime, formatSec, planName } from '../theme';
 
@@ -331,6 +332,7 @@ function Results({ era, circuit, info }) {
         )}
       </header>
 
+      <Welcome onWatch={() => record({ tab: 'watch' })} />
       <LabTabs tab={tab} onTab={(id) => record({ tab: id })} panels={{
         plan: (
           <>
