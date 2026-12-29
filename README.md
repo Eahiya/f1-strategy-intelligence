@@ -108,7 +108,7 @@ The app works on phones, and has separate models for **2023–25 cars** and the 
 
 | Strategy Lab | One simulated race |
 |---|---|
-| ![Strategy Lab: the recommended plan for the Miami Grand Prix](docs/screenshots/lab.png) | ![A simulated Miami race paused under the safety car, with each plan's pit stops explained](docs/screenshots/race.png) |
+| ![Strategy Lab: the recommended plan for the Miami Grand Prix](docs/screenshots/lab.png) | ![A simulated Miami race paused under the safety car on the Watch tab, with each plan's pit stops explained](docs/screenshots/race.png) |
 
 | Tyre Model | Race Replay |
 |---|---|
