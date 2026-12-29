@@ -7,6 +7,7 @@ import { TrackRow } from './StintBar';
 import { LoadingState } from './States';
 import PlaybackControls from './PlaybackControls';
 import usePlayback from './usePlayback';
+import About from './About';
 
 const NEUTRAL_NAMES = { SC: 'Safety car', VSC: 'Virtual safety car', RED: 'Red flag' };
 const ordinal = (n) => `${n}${['th', 'st', 'nd', 'rd'][(n % 100 > 10 && n % 100 < 14) ? 0 : n % 10] || 'th'}`;
@@ -119,11 +120,12 @@ export default function RealRace({ season, round, circuit }) {
   return (
     <section className="panel p-5 md:p-6" aria-labelledby="real-title">
       <h2 id="real-title" className="section-title">Watch the race</h2>
-      <p className="muted text-[14px] reading mt-1">
+      <p className="muted text-[14px] reading mt-1">The real race, replayed from every car's lap times.</p>
+      <About>
         Every car crosses the line at its real time on every lap, so the running order, gaps, pit stops and safety cars
         are as they happened. Within a lap each car moves at that lap's average speed.
         {d?.red_flag_cut_s > 0 && ` The ${Math.round(d.red_flag_cut_s / 60)} minutes stopped under the red flag are cut.`}
-      </p>
+      </About>
       {state.error && <p className="mt-4 text-[14px]" data-testid="trace-unavailable">
         {state.error.message.replace(/^./, (c) => c.toUpperCase())}.</p>}
       {!d && state.loading && <LoadingState label="Loading lap timing" />}

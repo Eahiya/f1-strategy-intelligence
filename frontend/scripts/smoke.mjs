@@ -49,6 +49,12 @@ const navigate = async (path) => {
 // A pit lap typed for a long race must not carry over to a shorter one.
 await page.goto(`${BASE}/lab?era=2023-2025&circuit=monte-carlo&tab=compare`, { waitUntil: 'networkidle' });
 await settle();
+// The first-visit guide shows once; closing it keeps it closed after a reload.
+if (!(await page.getByTestId('welcome').count())) failures.push('welcome: no first-visit guide');
+await page.getByRole('button', { name: 'Got it' }).click();
+await page.reload({ waitUntil: 'networkidle' });
+await settle();
+if (await page.getByTestId('welcome').count()) failures.push('welcome: guide came back after being closed');
 await page.locator('section[aria-labelledby="own-title"] input[type="number"]').first().fill('60');
 await navigate('/lab?era=2023-2025&circuit=spa-francorchamps&tab=compare');
 await page.getByRole('button', { name: 'Simulate plan' }).click();

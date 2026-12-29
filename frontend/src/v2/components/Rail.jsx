@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 /** Page layout with a picker: a sticky, searchable list beside the content on wide screens, and a compact
  *  dropdown above it on narrow ones so the content isn't pushed below a long list.
@@ -10,6 +10,17 @@ export default function RailLayout({ label, items, value, onChange, searchable =
     [items, q],
   );
   const groups = [...new Set(shown.map((i) => i.group ?? ''))];
+  // Keep the chosen item in view in the list, e.g. a 2023 race opened from a link, without scrolling the page.
+  const list = useRef(null);
+  useEffect(() => {
+    const box = list.current;
+    const el = box?.querySelector('[aria-selected="true"]');
+    if (!box || !el) return;
+    const top = el.offsetTop - box.offsetTop;
+    if (top < box.scrollTop || top + el.offsetHeight > box.scrollTop + box.clientHeight) {
+      box.scrollTop = Math.max(0, top - box.clientHeight / 3);
+    }
+  }, [value, items.length]);
   return (
     <div className="grid grid-cols-1 lg:grid-cols-[264px_minmax(0,1fr)] gap-5 lg:gap-10">
       <label className="lg:hidden flex flex-col gap-1 text-[13px] muted">
@@ -31,7 +42,7 @@ export default function RailLayout({ label, items, value, onChange, searchable =
           <input className="field" placeholder={`Find a ${label.toLowerCase()}`} value={q}
                  onChange={(e) => setQ(e.target.value)} aria-label={`Find a ${label.toLowerCase()}`} />
         )}
-        <div className="rail overflow-y-auto pr-1 -mr-1 flex flex-col gap-3" role="listbox" aria-label={label}>
+        <div ref={list} className="rail relative overflow-y-auto pr-1 -mr-1 flex flex-col gap-3" role="listbox" aria-label={label}>
           {groups.map((g) => (
             <div key={g || 'all'}>
               {g && <div className="muted text-[12px] font-semibold px-3 pt-1 pb-1 num">{g}</div>}
