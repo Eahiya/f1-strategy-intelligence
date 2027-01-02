@@ -46,7 +46,8 @@ individual is officially representing the project in public spaces.
 
 ## Reporting
 
-Report unacceptable behaviour to the maintainer, [Eahiya Azad](https://github.com/Eahiya). All complaints will
+Report unacceptable behaviour to the maintainer, Eahiya Azad, at
+[eahiyaazad@gmail.com](mailto:eahiyaazad@gmail.com). All complaints will
 be reviewed and investigated promptly and fairly, and the maintainer will respect the privacy and security of
 the person reporting any incident.
 
