@@ -33,6 +33,8 @@ what teams actually did in races it never saw.
 - [Testing](#testing)
 - [Deployment](#deployment)
 - [Data sources and acknowledgements](#data-sources-and-acknowledgements)
+- [Contributing](#contributing)
+- [Code of Conduct](#code-of-conduct)
 - [License](#license)
 
 ## Features
@@ -362,6 +364,16 @@ the browser smoke test against a local API.
 
 The MIT licence covers this project's code. The race data belongs to its respective sources and is used under
 their terms.
+
+## Contributing
+
+Bug reports, questions about a result and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) covers
+setting up, the checks to run before a pull request, and what model changes need to show.
+
+## Code of Conduct
+
+Everyone taking part is expected to follow the [Code of Conduct](CODE_OF_CONDUCT.md), adapted from the
+Contributor Covenant.
 
 ## License
 
